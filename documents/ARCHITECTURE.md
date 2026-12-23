@@ -25,6 +25,8 @@ Bốn nguyên tắc dưới đây áp dụng theo thứ tự ưu tiên khi lựa
 | Tối đa khả năng mở rộng (scaling) | Hệ thống chạy được trên một máy và mở rộng lên nhiều node mà không phải viết lại. | Ứng dụng không giữ trạng thái phiên, có điểm cắm để thay cache, bus sự kiện và công cụ tìm kiếm. |
 | Tối thiểu áp lực vận hành | Số thành phần hạ tầng phải cài đặt và theo dõi ở mức ít nhất. | Khởi đầu với PostgreSQL. Redis, công cụ tìm kiếm và message broker chỉ thêm khi số đo cho thấy cần. |
 
+Các ứng dụng tuân theo [quy tắc quốc tế hóa và bản địa hóa](LOCALIZATION.md) để tách nội dung hiển thị khỏi logic nghiệp vụ, và [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ) để cấu hình tường minh các dịch vụ do Inuz quản lý.
+
 ## 2. Kiến trúc tổng thể
 
 ### 2.1. Modular Monolith làm điểm xuất phát

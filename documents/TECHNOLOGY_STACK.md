@@ -120,6 +120,8 @@ Sản phẩm có thanh toán, nhiều loại tiền, số điện thoại hoặc
 
 | **Thư viện** | **Vai trò trong Inuz** | **Quyết định** | **Lý do và điều kiện kích hoạt** |
 | --- | --- | --- | --- |
+| [Spring Boot MessageSource](https://docs.spring.io/spring-boot/reference/features/internationalization.html) | Tra cứu chuỗi theo locale từ tài nguyên của module. | Ưu tiên | Dùng khả năng có sẵn của Spring; [quy tắc quốc tế hóa](LOCALIZATION.md) xác định khóa, locale, fallback và kiểm thử. |
+| [General Translation](https://generaltranslation.com/en-GB/docs/overview/get-started) | Công cụ tạo và bảo trì bản dịch. | Dùng khi cần | Đánh giá định dạng bundle và quy trình duyệt bản dịch; không là phụ thuộc runtime Java. |
 | Stripe Java [43](https://github.com/stripe/stripe-java) | Cổng thanh toán Stripe. | Dùng khi cần | Hiện thực một giao diện PaymentGateway của feature/payment; cổng khác (ví dụ cổng nội địa) cũng hiện thực cùng giao diện. |
 | Moneta [44](https://github.com/JavaMoney/jsr354-ri) | Hiện thực tham chiếu của JSR 354 cho tiền tệ và quy đổi. | Dùng khi cần | Khi sản phẩm cần nhiều loại tiền hoặc quy đổi tỷ giá. Sản phẩm một loại tiền chỉ cần kiểu Money của Inuz với BigDecimal và mã tiền tệ. |
 | libphonenumber [45](https://github.com/google/libphonenumber) | Phân tích, kiểm tra và chuẩn hóa số điện thoại. | Ưu tiên | Số điện thoại là định danh phổ biến; chuẩn hóa về dạng E.164 trước khi lưu. |

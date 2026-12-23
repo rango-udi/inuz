@@ -2,6 +2,7 @@
 
 # Bản ghi cập nhật
 
+- [0.1.2.0 — Bổ sung quốc tế hóa và quy tắc phân bổ cổng](0.1.2.0_23122026_localization-and-port-policy.md).
 - [0.1.1.2 — Chuẩn hóa thuật ngữ bản ghi cập nhật phiên bản](0.1.1.2_23122026_version-record-terminology.md).
 - [0.1.1.1 — Làm rõ điều kiện tăng thành phần phiên bản thứ nhất](0.1.1.1_23122026_exceptional-version-increments.md).
 - [0.1.1.0 — Chuẩn hóa quy tắc phiên bản bốn số](0.1.1.0_23122026_four-part-versioning.md).

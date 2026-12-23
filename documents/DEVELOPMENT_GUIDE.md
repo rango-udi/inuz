@@ -25,6 +25,8 @@ Mã do dự án soạn tuân theo [quy tắc ngôn ngữ](DOCUMENTATION_GUIDE.md
 
 Hàm hoặc lớp có hợp đồng phức tạp cần mô tả mục đích, đầu vào, kết quả, lỗi, quyền và tác dụng phụ cần biết. Comment giải thích điều kiện bất biến hoặc lý do, không kể lại từng dòng mã. Giữ logic nghiệp vụ ở nơi có thể kiểm thử độc lập; tránh chuỗi helper chỉ chuyển tiếp tham số mà không có trách nhiệm rõ.
 
+Các chuỗi thông báo hướng đến người dùng được viết bằng tiếng Anh ở bundle nguồn và tra cứu bằng khóa, theo [quy tắc quốc tế hóa](LOCALIZATION.md); không đưa chuỗi đã dịch vào logic nghiệp vụ. Cấu hình service tuân theo [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ), không để framework hay image chọn cổng mặc định do thiếu cấu hình.
+
 Thông báo lỗi cho biết điều gì không hợp lệ và cách xử lý khi có thể. Dùng mã lỗi ổn định đối với client; không trả stack trace, password, token hoặc dữ liệu người khác. Không trả thành công giả cho chức năng chưa hỗ trợ.
 
 ## Quy trình thực hiện và đồng bộ tài liệu

@@ -137,6 +137,8 @@ Hiển thị phiên bản Inuz CLI, phiên bản schema cấu hình và thông t
 
 Chuẩn bị môi trường để backend có thể được build và khởi chạy. Lệnh kiểm tra công cụ phụ thuộc, tạo cấu trúc runtime, khởi tạo file biến môi trường, sinh secret còn thiếu, kiểm tra port, chuẩn bị Docker resources và tùy chọn build image.
 
+Kiểm tra [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ) của profile trước khi chuẩn bị tài nguyên; chỉ khởi tạo từ giá trị phân bổ hợp lệ, giữ cấu hình đã có và báo lỗi nếu cổng thiếu, dùng giá trị mặc định của công nghệ hoặc xung đột.
+
 Bootstrap không được tự xóa dữ liệu, ghi đè secret đã tồn tại hoặc khởi động dịch vụ ngoài phạm vi option được chọn.
 
 **Cú pháp**
@@ -192,6 +194,8 @@ Khởi động container theo dependency được khai báo trong Docker Compose
 | `--build` | Build image trước khi khởi động. |
 | `--wait` | Chờ các health check đạt trạng thái sẵn sàng hoặc hết thời gian chờ. |
 | `--dry-run` | Hiển thị các dịch vụ dự kiến khởi động mà không thực thi. |
+
+Trước khi khởi động, kiểm tra cổng của dịch vụ trong phạm vi được chọn theo [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ). Nếu cổng không hợp lệ hoặc bị chiếm bởi tài nguyên khác, dừng thao tác và trả mã thoát 3; không tự đổi port, dừng dịch vụ khác hoặc dùng cổng mặc định.
 
 Không kết hợp các option phạm vi loại trừ nhau như `--all` và `--db`. CLI phải báo lỗi cú pháp thay vì tự chọn một option.
 
@@ -513,7 +517,7 @@ Kiểm tra cấu hình ứng dụng và Docker Compose sau khi nội suy biến 
 |---|---|
 | `show` | Hiển thị cấu hình đã chuẩn hóa, che secret và password. |
 | `validate` | Kiểm tra schema và tính hợp lệ của cấu hình. |
-| `check` | Kiểm tra các tham chiếu giữa dịch vụ, network, port và volume. |
+| `check` | Kiểm tra các tham chiếu giữa dịch vụ, network, port và volume; đối chiếu port với phân bổ và kiểm tra xung đột. |
 
 **Ví dụ**
 
@@ -525,7 +529,7 @@ Kiểm tra cấu hình ứng dụng và Docker Compose sau khi nội suy biến 
 
 ### `validate` — Kiểm tra điều kiện vận hành
 
-Chạy các bước kiểm tra trước khi bootstrap hoặc start. Lệnh chỉ đọc trạng thái và cấu hình; không tự sửa lỗi.
+Chạy các bước kiểm tra trước khi bootstrap hoặc start. Lệnh chỉ đọc trạng thái và cấu hình; không tự sửa lỗi. Với phạm vi kiểm tra mạng và cấu hình, xác nhận port lắng nghe, port công bố, endpoint kết nối, giá trị mặc định bị cấm và xung đột theo [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ). Báo mã thoát 3 nếu cấu hình không đạt.
 
 **Cú pháp**
 

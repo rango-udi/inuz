@@ -46,6 +46,7 @@ Các quy ước dưới đây áp dụng cho mọi module, để máy khách h�
 | Định danh | Kiểu ID chứa UUID. Cursor là chuỗi base64 của khóa sắp xếp, nên máy khách không phụ thuộc vào cấu trúc bên trong. |
 | Thời gian và tiền | DateTime theo ISO-8601 UTC. Tiền dùng Money { amount: Decimal!, currency: String! } để tránh sai số của số thực. |
 | Phân quyền trong schema | Directive @auth(permission: "order:read") ghi yêu cầu quyền ngay cạnh trường để người đọc thấy; việc thực thi do Spring Security đảm nhận ở gói application. |
+| Thông báo lỗi và locale | Mã lỗi, enum và tên trường giữ nguyên. Thông báo hướng đến người dùng được tra cứu theo locale của request, từ khóa và tham số, theo [quy tắc quốc tế hóa](LOCALIZATION.md#tra-cứu-nội-dung-và-locale). |
 | Đặt tên | Truy vấn dùng danh từ (order, myOrders); mutation dùng động từ (placeOrder, cancelOrder); enum viết hoa toàn bộ. |
 
 ### 6.3. Vấn đề N+1 và truy vấn quá tải

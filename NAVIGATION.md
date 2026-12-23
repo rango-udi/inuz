@@ -9,7 +9,8 @@ Chọn tài liệu theo nội dung cần tra cứu.
 | Công nghệ | [Công nghệ và thư viện](documents/TECHNOLOGY_STACK.md) |
 | Dữ liệu và quyền | [Cô lập tenant và quản lý dữ liệu](documents/TENANCY_AND_DATA.md), [danh tính, phân quyền và bảo mật](documents/IDENTITY_AND_SECURITY.md) |
 | API | [Hợp đồng GraphQL](documents/GRAPHQL_CONTRACT.md) |
-| Vận hành | [Hợp đồng CLI](documents/CLI_CONTRACT.md), [vận hành và kiểm thử](documents/OPERATIONS_AND_TESTING.md) |
+| Quốc tế hóa và bản dịch | [Quốc tế hóa và bản địa hóa](documents/LOCALIZATION.md) |
+| Vận hành | [Hợp đồng CLI](documents/CLI_CONTRACT.md), [vận hành và kiểm thử](documents/OPERATIONS_AND_TESTING.md), [phân bổ cổng](documents/OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ) |
 | Quy ước phát triển | [Nguyên tắc phát triển và bảo trì mã nguồn](documents/DEVELOPMENT_GUIDE.md), [quy ước Java](documents/CODE_CONVENTIONS.md), [quy tắc phiên bản](documents/VERSIONING.md) |
 | Biên soạn, rà soát và quản lý bản ghi | [Nguyên tắc tài liệu](documents/DOCUMENTATION_GUIDE.md), [quản lý bản ghi cập nhật phiên bản](documents/RECORDS_GUIDE.md) |
 | Kế hoạch, tiến độ và lịch sử | [Bản ghi cập nhật phiên bản](documents/records/INDEX.md) |

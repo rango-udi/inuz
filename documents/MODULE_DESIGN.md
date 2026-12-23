@@ -14,7 +14,7 @@ Mỗi module nền tảng cung cấp trách nhiệm và một hoặc nhiều đi
 
 | **Module** | **Trách nhiệm** | **Điểm mở rộng** |
 | --- | --- | --- |
-| platform/core | Lớp entity cơ sở, audit, xóa mềm, phân trang, mã lỗi chuẩn, kiểu Money, sinh slug. | Thêm mã lỗi bằng enum hiện thực ErrorCode. |
+| platform/core | Lớp entity cơ sở, audit, xóa mềm, phân trang, mã lỗi chuẩn, kiểu Money, sinh slug, quy ước khóa thông báo dùng chung. | Thêm mã lỗi bằng enum hiện thực ErrorCode. |
 | platform/tenancy | Nhận diện tenant, TenantContext, RLS, quản lý tenant. | TenantResolver, TenantDataSourceResolver. |
 | platform/iam | Đăng ký, đăng nhập, refresh token, vai trò, quyền, mời thành viên vào tenant. | PermissionProvider để module khác đăng ký quyền. |
 | platform/graphql | Scalar, kiểu dùng chung, xử lý lỗi, giới hạn độ sâu và độ phức tạp. | GraphQlConfigurer. |
@@ -24,6 +24,8 @@ Mỗi module nền tảng cung cấp trách nhiệm và một hoặc nhiều đi
 | platform/jobs | Tác vụ nền, lịch chạy, thử lại, bảng điều khiển. | @Job trên phương thức. |
 | platform/settings | Cấu hình theo tenant, feature flag, công tắc bật tắt module. | SettingDefinition khai báo khóa cấu hình. |
 | platform/realtime | Subscription, trạng thái hiện diện (presence). | RealtimeBus. |
+
+Mỗi module sở hữu bundle thông báo và lỗi của mình theo [quy tắc quốc tế hóa](LOCALIZATION.md). Dùng dịch vụ tra cứu thông báo của Spring ở rìa ứng dụng; không tạo module dịch, database lưu khóa dịch hoặc kết nối nhà cung cấp trong domain chỉ để hỗ trợ nhiều ngôn ngữ. `platform/notification` sử dụng locale đã truyền khi dựng nội dung thông báo.
 
 ### 7.2. Dữ liệu thuộc tính linh hoạt
 
@@ -87,9 +89,11 @@ dependencies {
 }
 ```
 
-**Ví dụ 15.** application.yml: chế độ một tenant và công tắc module (YAML)
+**Ví dụ 15.** application.yml: cổng lắng nghe, chế độ một tenant và công tắc module (YAML). Cổng được cung cấp theo [bảng phân bổ cổng dịch vụ](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ).
 
 ```yaml
+server:
+  port: ${INUZ_API_PORT}
 platform:
   tenancy:
     mode: single              # single or multi
