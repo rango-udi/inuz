@@ -1,11 +1,11 @@
 [Điều hướng tài liệu](../../NAVIGATION.md)
 
-# Hồ sơ diễn tiến
+# Bản ghi cập nhật phiên bản
 
-Hồ sơ ghi kế hoạch, diễn biến, kết quả và bằng chứng theo thời điểm. [Quy tắc quản lý hồ sơ](../RECORDS_GUIDE.md) phân loại và quy định cách ghi nhận.
+Tra cứu các bản ghi theo loại cập nhật. Cách đặt tên, phiên bản và nội dung được quy định tại [quy tắc quản lý bản ghi](../RECORDS_GUIDE.md).
 
 - [Kế hoạch](plans/INDEX.md).
 - [Cập nhật](updates/INDEX.md).
-- [Hồ sơ cập nhật lịch sử](../updates/INDEX.md).
+- [Bản ghi cập nhật lịch sử](../updates/INDEX.md).
 
 [Điều hướng tài liệu](../../NAVIGATION.md)

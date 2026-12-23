@@ -11,8 +11,8 @@ Chọn tài liệu theo nội dung cần tra cứu.
 | API | [Hợp đồng GraphQL](documents/GRAPHQL_CONTRACT.md) |
 | Vận hành | [Hợp đồng CLI](documents/CLI_CONTRACT.md), [vận hành và kiểm thử](documents/OPERATIONS_AND_TESTING.md) |
 | Quy ước phát triển | [Nguyên tắc phát triển và bảo trì mã nguồn](documents/DEVELOPMENT_GUIDE.md), [quy ước Java](documents/CODE_CONVENTIONS.md), [quy tắc phiên bản](documents/VERSIONING.md) |
-| Biên soạn, rà soát và lưu hồ sơ | [Nguyên tắc tài liệu](documents/DOCUMENTATION_GUIDE.md), [quản lý Hồ sơ diễn tiến](documents/RECORDS_GUIDE.md) |
-| Kế hoạch, tiến độ và lịch sử | [Hồ sơ diễn tiến](documents/records/INDEX.md) |
+| Biên soạn, rà soát và quản lý bản ghi | [Nguyên tắc tài liệu](documents/DOCUMENTATION_GUIDE.md), [quản lý bản ghi cập nhật phiên bản](documents/RECORDS_GUIDE.md) |
+| Kế hoạch, tiến độ và lịch sử | [Bản ghi cập nhật phiên bản](documents/records/INDEX.md) |
 | Tra cứu | [Thuật ngữ](documents/GLOSSARY.md), [tài liệu tham khảo kỹ thuật](documents/REFERENCES.md) |
 
 [Điều hướng tài liệu](NAVIGATION.md)

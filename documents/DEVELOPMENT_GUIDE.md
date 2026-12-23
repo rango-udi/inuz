@@ -33,7 +33,7 @@ Thông báo lỗi cho biết điều gì không hợp lệ và cách xử lý kh
 2. Chọn thay đổi nhỏ nhất đáp ứng yêu cầu và tiêu chí nghiệm thu. Xác định dữ liệu, quyền, tương thích, tác dụng phụ, rủi ro vận hành.
 3. Sửa từ nguồn chính: quy tắc/hợp đồng được xác nhận, lớp nghiệp vụ, adapter, cấu hình hoặc generator phù hợp, rồi cập nhật người dùng hợp đồng. Không chỉ sửa file được sinh ra.
 4. Viết test hồi quy tái hiện lỗi hoặc yêu cầu, có ca thất bại. Chạy kiểm tra theo rủi ro và xem diff, gồm cả tệp mới.
-5. Cập nhật [tài liệu nền tảng](DOCUMENTATION_GUIDE.md) và [hồ sơ diễn tiến](RECORDS_GUIDE.md) đúng loại; không sử dụng bản ghi lịch sử thay hợp đồng hiện hành; ghi lệnh, revision/môi trường, kết quả và giới hạn. Nếu thay đổi chưa đủ điều kiện, ghi phần còn mở.
+5. Cập nhật [tài liệu nền tảng](DOCUMENTATION_GUIDE.md) và [bản ghi cập nhật phiên bản](RECORDS_GUIDE.md) đúng loại; không sử dụng bản ghi lịch sử thay hợp đồng hiện hành; ghi lệnh, revision/môi trường, kết quả và giới hạn. Nếu thay đổi chưa đủ điều kiện, ghi phần còn mở.
 
 ## Kiểm soát độ phức tạp
 
@@ -49,7 +49,7 @@ Mức cao không có nghĩa là cấm: cô lập tenant là yêu cầu cốt lõ
 
 ## Đóng góp, review và bảo vệ nguồn
 
-Tạo nhánh tiếng Anh, commit theo Conventional Commits, ví dụ `docs(architecture): clarify module boundaries`. Pull request nêu mục đích, thay đổi trước/sau, phần dữ liệu/API/cấu hình bị ảnh hưởng, test đã chạy, giới hạn và cách khôi phục khi có. Người quản lý dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Xác định phiên bản phần mềm theo [Quy tắc phiên bản](VERSIONING.md), căn cứ vào bản chất và tác động của thay đổi; không suy ra phiên bản phần mềm từ phiên bản hồ sơ tài liệu. Không sửa branch người khác hoặc ghi đè thay đổi không liên quan.
+Tạo nhánh tiếng Anh, commit theo Conventional Commits, ví dụ `docs(architecture): clarify module boundaries`. Pull request nêu mục đích, thay đổi trước/sau, phần dữ liệu/API/cấu hình bị ảnh hưởng, test đã chạy, giới hạn và cách khôi phục khi có. Người quản lý dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Xác định phiên bản phần mềm theo [Quy tắc phiên bản](VERSIONING.md), căn cứ vào bản chất và tác động của thay đổi; không suy ra phiên bản phần mềm từ phiên bản của bản ghi cập nhật tài liệu. Không sửa branch người khác hoặc ghi đè thay đổi không liên quan.
 
 Quyền sửa mã không đồng nghĩa với quyền triển khai, thay secret, ghi dữ liệu thực hoặc xóa tài nguyên. Chỉ thực hiện tác động vận hành được giao và đáp ứng điều kiện an toàn tương ứng.
 
