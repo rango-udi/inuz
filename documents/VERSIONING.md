@@ -17,6 +17,12 @@ Dạng giá trị là `A.B.C.D`. Mỗi nhóm thuật ngữ trong cấu trúc tr�
 - **Major rework:** Tái thiết kế hoặc làm lại trên quy mô lớn, thay đổi nền tảng của hệ thống hoặc của phạm vi đang được quản lý phiên bản. Thay đổi có thể ảnh hưởng đến kiến trúc, tổ chức thành phần, mô hình hoạt động, phương thức sử dụng hoặc hướng phát triển tổng thể; cần đánh giá phạm vi và tác động trước khi xác định cấp này.
 - **Announcement release:** Bản phát hành được xác định là mốc công bố quan trọng của sản phẩm hoặc dự án. Mốc công bố có thể được xác lập theo ý nghĩa của lần phát hành, không bắt buộc phải đi kèm một major rework. Việc dự kiến công bố, lập kế hoạch hoặc thông báo một bản phát hành tương lai không phải là một bản phát hành đã thực hiện; căn cứ phát hành được ghi theo [quy tắc hồ sơ phát hành](RECORDS_GUIDE.md#nội-dung-theo-loại).
 
+Thành phần A biểu thị một mốc ngoại lệ, rất hiếm khi xảy ra trong vòng đời dự án và có thể giữ nguyên trong suốt vòng đời đó. Không xem việc tăng A là một bước phải thực hiện định kỳ hoặc một mục tiêu phát triển. Trong các đợt bảo trì, phát triển chức năng và phát hành thông thường, giữ nguyên A và xác định B, C hoặc D theo loại thay đổi.
+
+Chỉ tăng A khi chủ dự án có quyết định rõ ràng xác định mốc cụ thể là **major rework** hoặc **announcement release** và chấp thuận tăng thành phần A. Quyết định phải xác định phạm vi, lý do, loại mốc và phiên bản được chấp thuận; ghi nhận trong [Hồ sơ diễn tiến](RECORDS_GUIDE.md) phù hợp. Quy mô thay đổi, số lượng tính năng, thời gian phát triển, số lượng bản phát hành, việc đạt một ngưỡng số hoặc việc công bố thông tin không phải là căn cứ để tự tăng A. Bản phát hành lớn và chức năng mới thuộc B khi không có quyết định nâng chúng thành mốc A.
+
+Người đóng góp, công cụ xây dựng, script, CI và công cụ phát hành không được tự xác định hoặc tự tăng thành phần A. Nếu thay đổi có dấu hiệu thuộc major rework hoặc announcement release nhưng chưa có quyết định của chủ dự án, giữ nguyên A và trình bày phương án cần xác nhận; không tự gán một cấp thấp hơn cho mốc đó để thay thế quyết định. Các cập nhật độc lập thuộc B, C hoặc D vẫn được quản lý theo loại thay đổi thực tế.
+
 ### B — major release / major update / new feature
 
 - **Major release:** Bản phát hành lớn, có phạm vi thay đổi đáng kể đối với sản phẩm hoặc phạm vi quản lý phiên bản, nhưng không được xác định là major rework hay announcement release.
@@ -35,16 +41,18 @@ Dạng giá trị là `A.B.C.D`. Mỗi nhóm thuật ngữ trong cấu trúc tr�
 
 ## Cách tăng phiên bản
 
-Chọn thành phần theo bản chất, phạm vi và tác động của thay đổi, không dựa vào số commit, số tệp, số dòng mã hoặc mức độ khó khi thực hiện. Nếu một bản cập nhật chứa các thay đổi thuộc nhiều cấp, chọn cấp cao nhất trong các cấp áp dụng. Tăng thành phần đó một đơn vị, giữ nguyên các thành phần đứng trước và đặt tất cả thành phần đứng sau về 0.
+Chọn thành phần theo bản chất, phạm vi và tác động của thay đổi, không dựa vào số commit, số tệp, số dòng mã hoặc mức độ khó khi thực hiện. Nếu một bản cập nhật chứa các thay đổi thuộc nhiều cấp, chọn cấp cao nhất trong các cấp áp dụng; A chỉ được chọn khi đáp ứng [điều kiện đối với major rework và announcement release](#a--major-rework--announcement-release). Tăng thành phần đó một đơn vị, giữ nguyên các thành phần đứng trước và đặt tất cả thành phần đứng sau về 0. Khi không có quyết định tăng A của chủ dự án, các cập nhật thuộc B, C hoặc D giữ nguyên giá trị A.
 
 | Phiên bản trước | Loại thay đổi | Phiên bản sau |
 |---|---|---|
-| `1.2.3.4` | Major rework hoặc announcement release | `2.0.0.0` |
+| `1.2.3.4` | Major rework hoặc announcement release được chủ dự án chấp thuận tăng A | `2.0.0.0` |
 | `1.2.3.4` | Major release, major update hoặc new feature | `1.3.0.0` |
 | `1.2.3.4` | QoL hoặc regular update | `1.2.4.0` |
 | `1.2.3.4` | Minor fix hoặc hot fix | `1.2.3.5` |
 | `1.2.3.9` | Minor fix hoặc hot fix | `1.2.3.10` |
 | `1.2.3.14` | QoL hoặc regular update | `1.2.4.0` |
+| `1.9.3.4` | Major release, major update hoặc new feature | `1.10.0.0` |
+| `1.2.3.4` | Mốc có dấu hiệu thuộc A nhưng chưa được chủ dự án chấp thuận | Giữ nguyên A; chưa xác định phiên bản mới cho mốc đó. |
 
 Mỗi thành phần là một số nguyên, không giới hạn từ 0 đến 9. Việc một thành phần đạt hoặc vượt 9 không làm tăng thành phần đứng trước. So sánh phiên bản theo giá trị số của từng thành phần từ trái sang phải, không so sánh cả phiên bản như một chuỗi ký tự.
 
