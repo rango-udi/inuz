@@ -2,13 +2,13 @@
 
 # Nguyên tắc phát triển và bảo trì mã nguồn
 
-Tài liệu dành cho người thiết kế, viết mã, rà soát và bảo trì. Các nguyên tắc áp dụng thống nhất cho mọi người đóng góp và công cụ hỗ trợ phát triển. Phần nguyên tắc dùng chung không phụ thuộc Spring Boot, Java hay một loại sản phẩm. Các quyết định công nghệ và cấu trúc áp dụng cho Inuz nằm trong [kiến trúc](ARCHITECTURE.md) và [kế hoạch triển khai](IMPLEMENTATION_PLAN.md).
+Tài liệu dành cho người thiết kế, viết mã, rà soát và bảo trì. Phần nguyên tắc dùng chung không phụ thuộc Spring Boot, Java hay một loại sản phẩm. Các quyết định công nghệ và cấu trúc áp dụng cho Inuz nằm trong [kiến trúc](ARCHITECTURE.md) và [kế hoạch triển khai](records/plans/INDEX.md).
 
 ## Nguyên tắc dùng chung
 
 | Chủ đề | Quy tắc | Cách kiểm tra |
 |---|---|---|
-| Phạm vi | Xác định hành vi, người sử dụng, điều kiện, dữ liệu và tác động trước khi sửa; không gom công việc không liên quan. | Diff giải quyết nhu cầu đã nêu; có tiêu chí nghiệm thu. |
+| Phạm vi | Xác định hành vi, người sử dụng, điều kiện, dữ liệu và tác động trước khi sửa; không gom công việc không liên quan. | Thay đổi giải quyết nhu cầu đã nêu; có tiêu chí nghiệm thu. |
 | Độ phức tạp | Ưu tiên cách đọc và sửa trực tiếp; dùng khả năng của framework/thư viện hiện có trước khi tự xây. | Có thể lần theo một luồng từ đầu vào đến kết quả. |
 | Ranh giới | Mỗi thành phần sở hữu quy tắc và dữ liệu của mình; dùng hợp đồng công khai, không gọi lớp nội bộ xuyên ranh giới. | Không có phụ thuộc vòng hay thay đổi ngoài phạm vi bất ngờ. |
 | Trừu tượng | Chỉ tách abstraction dùng chung khi có nhu cầu thật và ngữ nghĩa chung; giữ khác biệt về quyền, vòng đời, lỗi. | So sánh ít nhất hai use case hoặc chỉ ra ranh giới công nghệ cần thiết. |
@@ -21,19 +21,19 @@ Tài liệu dành cho người thiết kế, viết mã, rà soát và bảo tr�
 
 ## Cách viết mã
 
-Mã do dự án soạn dùng tiếng Anh: tên biến, hàm, class, package, comment, docstring, chuỗi lỗi/cảnh báo, log, cấu hình, script và dữ liệu mẫu. Đặt tên mô tả hành động hoặc đối tượng thực tế. Tuân theo quy ước ngôn ngữ và bố cục hiện có, không định dạng lại cả tệp trong một bản sửa nhỏ.
+Mã do dự án soạn tuân theo [quy tắc ngôn ngữ](DOCUMENTATION_GUIDE.md#ngôn-ngữ-và-cách-diễn-đạt); tên định danh và nội dung kỹ thuật sử dụng tiếng Anh. [Quy ước Java](CODE_CONVENTIONS.md) quy định cách đặt tên lớp, phương thức và thành phần. Đặt tên mô tả hành động hoặc đối tượng thực tế. Tuân theo quy ước ngôn ngữ và bố cục hiện có, không định dạng lại cả tệp trong một bản sửa nhỏ.
 
 Hàm hoặc lớp có hợp đồng phức tạp cần mô tả mục đích, đầu vào, kết quả, lỗi, quyền và tác dụng phụ cần biết. Comment giải thích điều kiện bất biến hoặc lý do, không kể lại từng dòng mã. Giữ logic nghiệp vụ ở nơi có thể kiểm thử độc lập; tránh chuỗi helper chỉ chuyển tiếp tham số mà không có trách nhiệm rõ.
 
 Thông báo lỗi cho biết điều gì không hợp lệ và cách xử lý khi có thể. Dùng mã lỗi ổn định đối với client; không trả stack trace, password, token hoặc dữ liệu người khác. Không trả thành công giả cho chức năng chưa hỗ trợ.
 
-## Quy trình thực hiện
+## Quy trình thực hiện và đồng bộ tài liệu
 
-1. Đọc yêu cầu, tài liệu chính, source, cấu hình, schema/migration và kiểm thử liên quan. Đối chiếu [kiến trúc](ARCHITECTURE.md), [kế hoạch](IMPLEMENTATION_PLAN.md) hoặc [phạm vi CLI](CLI_SCOPE.md) theo công việc. Khi thiết kế, hợp đồng và mã nguồn mâu thuẫn, xác định phạm vi, ghi rõ điểm cần quyết định; không sửa quy tắc để che lỗi hoặc dùng quy tắc của repo khác thay quyết định Inuz.
+1. Đọc yêu cầu, tài liệu chính, mã nguồn, cấu hình, schema/migration và kiểm thử liên quan. Đối chiếu [kiến trúc](ARCHITECTURE.md), [kế hoạch](IMPLEMENTATION_PLAN.md) hoặc [phạm vi CLI](CLI_CONTRACT.md) theo công việc. Khi thiết kế, hợp đồng và mã nguồn mâu thuẫn, xác định phạm vi, ghi rõ điểm cần quyết định; không sửa quy tắc để che lỗi hoặc dùng quy tắc của repo khác thay quyết định Inuz.
 2. Chọn thay đổi nhỏ nhất đáp ứng yêu cầu và tiêu chí nghiệm thu. Xác định dữ liệu, quyền, tương thích, tác dụng phụ, rủi ro vận hành.
 3. Sửa từ nguồn chính: quy tắc/hợp đồng được xác nhận, lớp nghiệp vụ, adapter, cấu hình hoặc generator phù hợp, rồi cập nhật người dùng hợp đồng. Không chỉ sửa file được sinh ra.
 4. Viết test hồi quy tái hiện lỗi hoặc yêu cầu, có ca thất bại. Chạy kiểm tra theo rủi ro và xem diff, gồm cả tệp mới.
-5. Cập nhật [tài liệu](DOCUMENTATION_GUIDE.md) và lịch sử cùng thay đổi có liên quan; không sử dụng bản ghi lịch sử thay hợp đồng hiện hành; ghi lệnh, revision/môi trường, kết quả và giới hạn. Nếu thay đổi chưa đủ điều kiện, ghi phần còn mở.
+5. Cập nhật [tài liệu nền tảng](DOCUMENTATION_GUIDE.md) và [hồ sơ diễn tiến](RECORDS_GUIDE.md) đúng loại; không sử dụng bản ghi lịch sử thay hợp đồng hiện hành; ghi lệnh, revision/môi trường, kết quả và giới hạn. Nếu thay đổi chưa đủ điều kiện, ghi phần còn mở.
 
 ## Kiểm soát độ phức tạp
 
@@ -42,7 +42,7 @@ Trước khi thêm một lớp, module, thư viện hoặc hạ tầng, trả l�
 | Mức | Dấu hiệu | Cách xử lý |
 |---|---|---|
 | Thấp | Một use case, một module, dùng công nghệ có sẵn, không đổi hợp đồng công khai. | Thực hiện một thay đổi nhỏ và chạy test tương ứng. |
-| Vừa | Thêm module/dependency, đổi schema, migration, hợp đồng hoặc có nhiều thành phần. | Tách theo kết quả kiểm chứng được; review tương thích, dữ liệu và chi phí học. |
+| Vừa | Thêm module/dependency, đổi schema, migration, hợp đồng hoặc có nhiều thành phần. | Tách theo kết quả kiểm chứng được; rà soát tương thích, dữ liệu và chi phí học. |
 | Cao | Đổi bảo mật/tenancy, nguồn xác thực, hạ tầng phân tán, ghi dữ liệu nhạy cảm hoặc tác động khó đảo ngược. | Xác nhận quyết định, thử trong môi trường cô lập, có tiêu chí dừng và phục hồi trước triển khai. |
 
 Mức cao không có nghĩa là cấm: cô lập tenant là yêu cầu cốt lõi và không được giảm an toàn để đơn giản hóa. Ngược lại, nhiều module CRUD không cần mô hình aggregate hoặc workflow tổng quát nếu chưa có quy tắc nghiệp vụ tương ứng.
@@ -59,7 +59,7 @@ Giữ thông báo bản quyền, giấy phép, nguồn và ghi công của thàn
 
 | Thay đổi | Kiểm tra |
 |---|---|
-| Chỉ tài liệu | Nội dung, link, cấu trúc Markdown, ví dụ so với source nếu đã có. |
+| Chỉ tài liệu | Nội dung, link, cấu trúc Markdown, ví dụ so với mã nguồn nếu đã có. |
 | Nghiệp vụ hoặc service | Unit test, ca sai quyền/đầu vào/trạng thái và hồi quy. |
 | Schema hoặc migration | Hợp đồng API, migration trên DB thử nghiệm, dữ liệu cũ, constraint và quyền. |
 | Tích hợp adapter | Kiểm thử công nghệ/phiên bản thật khi có môi trường; fake chỉ chứng minh phần điều phối. |

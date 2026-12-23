@@ -2,16 +2,17 @@
 
 [Điều hướng tài liệu](NAVIGATION.md)
 
-Inuz là nền tảng backend được thiết kế để xây dựng ứng dụng GraphQL trên Spring Boot và PostgreSQL. Dự án hướng đến việc dùng lại các thành phần quản lý danh tính, phân quyền và cô lập dữ liệu giữa các tổ chức (tenant), đồng thời cho phép mỗi sản phẩm bổ sung nghiệp vụ của mình.
+Inuz là nền tảng backend GraphQL trên Spring Boot và PostgreSQL. Các module nền tảng tách quản lý danh tính, phân quyền và cô lập dữ liệu giữa các tổ chức (tenant) khỏi nghiệp vụ của từng sản phẩm. Kiến trúc Modular Monolith cho phép một ứng dụng chọn các module cần thiết và giữ ranh giới giữa chúng.
 
-## Bắt đầu
+## Tài liệu
 
-Kho hiện ở giai đoạn biên soạn thiết kế. Chưa có ứng dụng Java, Gradle Wrapper, Docker Compose, schema GraphQL hoặc CLI có thể chạy. Đọc [thiết kế kiến trúc](documents/ARCHITECTURE.md) và [kế hoạch triển khai](documents/IMPLEMENTATION_PLAN.md) trước khi bổ sung mã nguồn.
+- [Kiến trúc và quy tắc phụ thuộc](documents/ARCHITECTURE.md).
+- [Module nền tảng, chức năng và ứng dụng](documents/MODULE_DESIGN.md).
+- [Công nghệ và thư viện](documents/TECHNOLOGY_STACK.md).
+- [Hợp đồng giao diện dòng lệnh](documents/CLI_CONTRACT.md).
 
 ## Đóng góp
 
-Người đóng góp đọc [nguyên tắc phát triển và bảo trì](documents/DEVELOPMENT_GUIDE.md) và [nguyên tắc biên soạn tài liệu](documents/DOCUMENTATION_GUIDE.md). Giấy phép của Inuz cần được chủ sở hữu xác nhận trước khi phân phối mã nguồn; việc kho có thể truy cập công khai không đồng nghĩa với việc đã cấp giấy phép sử dụng.
-
-## Trợ giúp
+Người đóng góp áp dụng [nguyên tắc phát triển và bảo trì mã nguồn](documents/DEVELOPMENT_GUIDE.md) và [nguyên tắc biên soạn và bảo trì tài liệu](documents/DOCUMENTATION_GUIDE.md). Giữ quyền tác giả, thông báo giấy phép và điều kiện sử dụng của từng thành phần.
 
 [Điều hướng tài liệu](NAVIGATION.md)

@@ -1,15 +1,18 @@
 # Điều hướng tài liệu
 
-Chọn tài liệu theo công việc cần thực hiện với Inuz.
+Chọn tài liệu theo nội dung cần tra cứu.
 
-| Công việc | Tài liệu |
+| Nội dung | Tài liệu |
 |---|---|
-| Tìm hiểu dự án | [Tổng quan](README.md) |
-| Biên soạn và kiểm tra tài liệu | [Nguyên tắc biên soạn](documents/DOCUMENTATION_GUIDE.md) |
-| Phát triển, review và bảo trì mã nguồn | [Nguyên tắc phát triển](documents/DEVELOPMENT_GUIDE.md) |
-| Hiểu các quyết định kỹ thuật của Inuz | [Kiến trúc](documents/ARCHITECTURE.md) |
-| Chọn phạm vi triển khai và điều kiện nghiệm thu | [Kế hoạch triển khai](documents/IMPLEMENTATION_PLAN.md) |
-| Thiết kế và kiểm tra script vận hành | [Phạm vi CLI](documents/CLI_SCOPE.md) |
-| Tra cứu thay đổi đã thực hiện | [Hồ sơ cập nhật](documents/updates/INDEX.md) |
+| Tổng quan | [Inuz](README.md) |
+| Kiến trúc và ranh giới module | [Kiến trúc Inuz](documents/ARCHITECTURE.md), [thiết kế module](documents/MODULE_DESIGN.md) |
+| Công nghệ | [Công nghệ và thư viện](documents/TECHNOLOGY_STACK.md) |
+| Dữ liệu và quyền | [Cô lập tenant và quản lý dữ liệu](documents/TENANCY_AND_DATA.md), [danh tính, phân quyền và bảo mật](documents/IDENTITY_AND_SECURITY.md) |
+| API | [Hợp đồng GraphQL](documents/GRAPHQL_CONTRACT.md) |
+| Vận hành | [Hợp đồng CLI](documents/CLI_CONTRACT.md), [vận hành và kiểm thử](documents/OPERATIONS_AND_TESTING.md) |
+| Quy ước phát triển | [Nguyên tắc phát triển và bảo trì mã nguồn](documents/DEVELOPMENT_GUIDE.md), [quy ước Java](documents/CODE_CONVENTIONS.md) |
+| Biên soạn, rà soát và lưu hồ sơ | [Nguyên tắc tài liệu](documents/DOCUMENTATION_GUIDE.md), [quản lý Hồ sơ diễn tiến](documents/RECORDS_GUIDE.md) |
+| Kế hoạch, tiến độ và lịch sử | [Hồ sơ diễn tiến](documents/records/INDEX.md) |
+| Tra cứu | [Thuật ngữ](documents/GLOSSARY.md), [tài liệu tham khảo kỹ thuật](documents/REFERENCES.md) |
 
 [Điều hướng tài liệu](NAVIGATION.md)
