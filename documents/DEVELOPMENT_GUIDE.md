@@ -49,7 +49,7 @@ Mức cao không có nghĩa là cấm: cô lập tenant là yêu cầu cốt lõ
 
 ## Đóng góp, review và bảo vệ nguồn
 
-Tạo nhánh tiếng Anh, commit theo Conventional Commits, ví dụ `docs(architecture): clarify module boundaries`. Pull request nêu mục đích, thay đổi trước/sau, phần dữ liệu/API/cấu hình bị ảnh hưởng, test đã chạy, giới hạn và cách khôi phục khi có. Người quản lý dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Không sửa branch người khác hoặc ghi đè thay đổi không liên quan.
+Tạo nhánh tiếng Anh, commit theo Conventional Commits, ví dụ `docs(architecture): clarify module boundaries`. Pull request nêu mục đích, thay đổi trước/sau, phần dữ liệu/API/cấu hình bị ảnh hưởng, test đã chạy, giới hạn và cách khôi phục khi có. Người quản lý dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Xác định phiên bản phần mềm theo [Quy tắc phiên bản](VERSIONING.md), căn cứ vào bản chất và tác động của thay đổi; không suy ra phiên bản phần mềm từ phiên bản hồ sơ tài liệu. Không sửa branch người khác hoặc ghi đè thay đổi không liên quan.
 
 Quyền sửa mã không đồng nghĩa với quyền triển khai, thay secret, ghi dữ liệu thực hoặc xóa tài nguyên. Chỉ thực hiện tác động vận hành được giao và đáp ứng điều kiện an toàn tương ứng.
 

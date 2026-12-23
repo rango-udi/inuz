@@ -23,10 +23,10 @@ Hồ sơ diễn tiến lưu thông tin về sự kiện, quyết định, công 
 Tên tệp mới dùng dạng:
 
 ```text
-<big>.<major>.<feature>.<small>_ddmmyyyy_<english-slug>.md
+<A>.<B>.<C>.<D>_ddmmyyyy_<english-slug>.md
 ```
 
-Bốn thành phần phiên bản là số nguyên không âm, có thể vượt 9. `big` chỉ mốc thay đổi tổng thể; `major` chỉ thay đổi cấp hệ thống/phân hệ; `feature` chỉ cập nhật chức năng hoặc module; `small` chỉ sửa lỗi nhỏ, tài liệu và bảo trì. Chọn cấp tăng theo bản chất thay đổi, không theo số commit hoặc số file; khi tăng một số, đặt các số sau về 0. Ví dụ: `1.0.0.9` thành `1.0.0.10`; `1.0.0.14` thành `1.0.1.0` khi thay đổi module. Mỗi chuỗi hồ sơ cùng chủ đề tăng độc lập. Phiên bản hồ sơ khác phiên bản phần mềm, dependency, dữ liệu hoặc migration. Phần tên tiếng Anh chữ thường, phân cách dấu gạch ngang; ngày phải khớp metadata.
+Bốn thành phần `A.B.C.D` sử dụng đầy đủ ý nghĩa và cách tăng số tại [Quy tắc phiên bản](VERSIONING.md): A — major rework / announcement release; B — major release / major update / new feature; C — QoL / regular update; D — minor fix / hot fix. Mỗi chuỗi hồ sơ cùng chủ đề tăng độc lập, không đồng nhất với phiên bản phần mềm, dependency, dữ liệu hoặc migration. Phần tên tiếng Anh chữ thường, phân cách dấu gạch ngang; ngày phải khớp metadata.
 
 Mỗi hồ sơ ghi thời điểm cập nhật dạng `hh:mm:ss dd/mm/yyyy UTC+07:00` (24 giờ), phiên bản hồ sơ, mục tiêu, lý do, phạm vi, nội dung, đánh giá, kết quả, bằng chứng, phần chưa hoàn thành hoặc không áp dụng. Bản cũ thiếu giờ được giữ nguyên, không tự tạo thời điểm lịch sử.
 

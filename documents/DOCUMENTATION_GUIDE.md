@@ -42,7 +42,7 @@ Tài liệu chức năng và nghiệp vụ giải thích sản phẩm phục v�
 | Nhóm | Nội dung | Quy tắc tên |
 |---|---|---|
 | Tài liệu nền tảng | Kiến thức và quy tắc có giá trị ổn định: kiến trúc, hợp đồng kỹ thuật, quy tắc nghiệp vụ, nguyên tắc và hướng dẫn sử dụng ổn định. | `SNAKE_UPPER_CASE.md` |
-| Hồ sơ diễn tiến | Kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo, phát hành và kết quả theo một thời điểm hoặc phạm vi công việc. | Tên có phiên bản, ngày và chủ đề theo [quy tắc Hồ sơ diễn tiến](RECORDS_GUIDE.md). |
+| Hồ sơ diễn tiến | Kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo, phát hành và kết quả theo một thời điểm hoặc phạm vi công việc. | Tên có phiên bản bốn số theo [Quy tắc phiên bản](VERSIONING.md), ngày và chủ đề theo [quy tắc Hồ sơ diễn tiến](RECORDS_GUIDE.md). |
 
 Tài liệu nền tảng chỉ chứa kiến thức và quy tắc ổn định. Không đưa vào nội dung triển khai dự kiến, tiến độ, trạng thái nhất thời, kết quả kiểm thử của một đợt, thông tin như “chưa có mã nguồn” hoặc lời hẹn sẽ cập nhật. Quy định kiến trúc mô tả trách nhiệm, quan hệ, nguyên tắc, lựa chọn và điều kiện áp dụng; ví dụ thiết kế không phải bằng chứng đã triển khai. Tài liệu mô tả cây repository hoặc hướng dẫn sử dụng chỉ mô tả thành phần và lệnh thực sự tồn tại.
 
@@ -84,7 +84,7 @@ Các nguyên tắc dùng chung dựa trên [ngôn ngữ và cách diễn đạt]
 - [ ] Đặc tả đầy đủ các yêu cầu, điều kiện, giá trị, quyền, lỗi, ngoại lệ, kết quả và ví dụ; không rút bỏ nội dung chỉ vì muốn ngắn.
 - [ ] Nguồn căn cứ, phiên bản, lệnh, schema, trường cấu hình, quyền và ví dụ chính xác; không ghi thiết kế thành chức năng hoạt động.
 - [ ] Mọi tham chiếu cụ thể có hyperlink, đường dẫn và neo hợp lệ; danh mục và đường dẫn tương thích cập nhật.
-- [ ] Hồ sơ cũ, ngày, tên, bằng chứng, tag và bản phát hành giữ nguyên; đính chính bằng hồ sơ mới.
+- [ ] Phiên bản mới đúng [Quy tắc phiên bản](VERSIONING.md); hồ sơ cũ, ngày, tên, bằng chứng, tag và bản phát hành giữ nguyên; đính chính bằng hồ sơ mới.
 - [ ] Kết quả kiểm chứng đúng phạm vi, revision và môi trường; phần không áp dụng, chưa đạt hoặc chưa kiểm chứng có lý do; bảo toàn giấy phép, thông báo và dữ liệu nhạy cảm.
 
 [Điều hướng tài liệu](../NAVIGATION.md)
