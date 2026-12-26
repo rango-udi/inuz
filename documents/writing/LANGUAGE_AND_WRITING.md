@@ -39,6 +39,6 @@ Không giữ số thứ tự bảng, ví dụ hoặc phần chỉ do chúng xu�
 - Đoạn, bảng và tiêu đề có bổ sung thông tin hay chỉ nhắc lại phần khác?
 - Khi lược bỏ hoặc di chuyển nội dung, người đọc vẫn tìm được tài liệu chính và các bản ghi lịch sử vẫn tra cứu được không?
 
-Đối chiếu [các ví dụ biên tập](WRITING_EXAMPLES.md) để xem cách chuyển từ lời diễn giải cô đọng sang câu văn cụ thể. Cách đánh giá các ví dụ và nguồn gốc của chúng được ghi trong [ghi chú rà soát](../records/notes/0.1.0.0_26122026_language-and-writing-review.md).
+Đối chiếu [các ví dụ biên tập](WRITING_EXAMPLES.md) để xem cách chuyển từ lời diễn giải cô đọng sang câu văn cụ thể. Cách đánh giá các ví dụ và nguồn gốc của chúng được ghi trong [ghi chú rà soát](../records/notes/0.1.3.0_26122026_language-and-writing-review.md).
 
 [Điều hướng tài liệu](../../NAVIGATION.md)

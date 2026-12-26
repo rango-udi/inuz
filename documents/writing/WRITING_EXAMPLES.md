@@ -4,7 +4,7 @@
 
 Các ví dụ minh họa [nguyên tắc ngôn ngữ và cách diễn đạt](LANGUAGE_AND_WRITING.md). Mỗi ví dụ gồm đoạn được trích từ tài liệu nguồn theo bản trình bày đã được xác nhận, nội dung biên tập đã được chủ dự án xác nhận phù hợp với cách viết mong muốn và nhận xét giải thích lý do. Chỉ trích đoạn liên quan để minh họa cách viết; khi biên tập toàn bộ tài liệu, phải đối chiếu và giữ đầy đủ các yêu cầu trong phần còn lại của tài liệu nguồn. Các ví dụ không thay thế đặc tả kỹ thuật.
 
-Các liên kết nguồn dẫn đến nội dung tại commit cố định của Inuz, để không thay đổi theo những lần sửa sau. Thông tin về lần đánh giá và nơi lưu kết quả nằm trong [ghi chú rà soát](../records/notes/0.1.0.0_26122026_language-and-writing-review.md).
+Các liên kết nguồn dẫn đến nội dung tại commit cố định của Inuz, để không thay đổi theo những lần sửa sau. Thông tin về lần đánh giá và nơi lưu kết quả nằm trong [ghi chú rà soát](../records/notes/0.1.3.0_26122026_language-and-writing-review.md).
 
 ## Ví dụ 1 — Diễn đạt quá cô đọng
 

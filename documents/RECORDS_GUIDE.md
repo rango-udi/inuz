@@ -16,7 +16,7 @@ Các bản ghi được tổ chức theo loại cập nhật, có phiên bản v
 | `reports/` | Tổng hợp và đánh giá giai đoạn có tác động đáng kể, liên kết các bản ghi nguồn, rủi ro, kết luận và khuyến nghị. |
 | `releases/` | Bản phát hành phần mềm thực sự có căn cứ, phạm vi thay đổi, tương thích, cách nâng cấp/phục hồi và giới hạn. |
 
-Đặt bản ghi trong `documents/records/<type>/`. Danh mục [Bản ghi cập nhật phiên bản](records/INDEX.md) liên kết các nhóm có nội dung. Mỗi loại có tệp `INDEX.md` dẫn tới các bản ghi của loại đó; tạo thư mục khi có nhu cầu. Bản ghi lịch sử giữ nguyên tên, ngày, nội dung và đường dẫn, trừ trường hợp di chuyển được chủ dự án chấp thuận theo [quy tắc bảo toàn lịch sử](#tính-bất-biến-và-đính-chính).
+Đặt bản ghi trong `documents/records/<type>/`. Danh mục [Bản ghi cập nhật phiên bản](records/INDEX.md) liên kết các nhóm có nội dung. Mỗi loại có tệp `INDEX.md` dẫn tới các bản ghi của loại đó; tạo thư mục khi có nhu cầu. Bản ghi lịch sử giữ nguyên tên, ngày, nội dung và đường dẫn, trừ trường hợp di chuyển hoặc chuẩn hóa phiên bản được chủ dự án chấp thuận theo [quy tắc bảo toàn lịch sử](#tính-bất-biến-và-đính-chính).
 
 ## Tên tệp, thời điểm và phiên bản
 
@@ -26,7 +26,7 @@ Tên tệp mới dùng dạng:
 <A>.<B>.<C>.<D>_ddmmyyyy_<english-slug>.md
 ```
 
-Áp dụng đầy đủ ý nghĩa của bốn thành phần `A.B.C.D`, điều kiện lựa chọn cấp và cách tăng số trong [Quy tắc phiên bản](VERSIONING.md). Mỗi chuỗi bản ghi cùng chủ đề có phiên bản độc lập với phiên bản phần mềm, thư viện phụ thuộc, dữ liệu và migration. Phần tên tiếng Anh chữ thường, phân cách dấu gạch ngang; ngày trong tên tệp phải khớp ngày ghi trong bản ghi.
+Áp dụng đầy đủ ý nghĩa của bốn thành phần `A.B.C.D`, điều kiện lựa chọn cấp và cách tăng số trong [Quy tắc phiên bản](VERSIONING.md). Phiên bản bản ghi cập nhật được quản lý độc lập với phiên bản phần mềm, thư viện phụ thuộc, dữ liệu và migration. Các loại bản ghi khác dùng phiên bản của bản cập nhật liên quan. Phần tên tiếng Anh chữ thường, phân cách dấu gạch ngang; ngày trong tên tệp phải khớp ngày ghi trong bản ghi.
 
 Mỗi bản ghi có thời điểm cập nhật dạng `hh:mm:ss dd/mm/yyyy UTC+07:00` (24 giờ), số phiên bản, loại bản ghi thể hiện qua thư mục, trạng thái phù hợp với nội dung và mục đích. Ghi rõ các phần cần thiết:
 
@@ -38,6 +38,16 @@ Mỗi bản ghi có thời điểm cập nhật dạng `hh:mm:ss dd/mm/yyyy UTC+
 - Phần còn lại, phụ thuộc, bước tiếp theo và tài liệu nền tảng liên quan. Ghi “Không áp dụng” hoặc “Không có” khi thực sự không cần, không bỏ thông tin khiến người đọc khó xác định phạm vi.
 
 Không cần một tệp mẫu riêng nếu cấu trúc theo loại dưới đây đã đủ để sử dụng. Bản cũ thiếu giờ hoặc thông tin được giữ nguyên; không tự tạo thời điểm hoặc kết quả lịch sử.
+
+### Phiên bản theo bản cập nhật
+
+Bản cập nhật trong `updates/` là căn cứ xác định phiên bản cho các loại bản ghi còn lại. Khi chọn phiên bản cho một đợt cập nhật, dùng cùng giá trị `A.B.C.D` cho bản cập nhật và các kế hoạch, danh sách công việc, ghi chú, bản ghi lỗi, báo cáo hoặc bản ghi phát hành thuộc đợt đó. Không quản lý chuỗi phiên bản riêng cho từng loại, kể cả khi loại bản ghi đó chưa từng được tạo.
+
+Ví dụ: nếu bản cập nhật có phiên bản `0.1.5.0`, [kế hoạch xây dựng tương ứng](records/plans/0.1.5.0_26122026_inuz-implementation-plan.md) cũng có phiên bản `0.1.5.0`. Nếu đợt cập nhật cần thêm một ghi chú hoặc danh sách công việc, các bản ghi đó tiếp tục dùng `0.1.5.0`; không tăng số chỉ vì có thêm bản ghi. Ngày và chủ đề trong tên tệp phản ánh thời điểm và nội dung của chính bản ghi. Có thể có nhiều bản ghi cùng loại và cùng phiên bản nếu chúng phục vụ các mục đích khác nhau; phân biệt bằng chủ đề trong tên tệp.
+
+Mỗi bản ghi ngoài `updates/` ghi phiên bản trong phần thông tin và dẫn trực tiếp đến bản cập nhật cùng phiên bản khi bản cập nhật đã tồn tại. [Danh mục bản cập nhật](records/updates/INDEX.md) tập hợp các liên kết tới bản ghi liên quan theo từng phiên bản; danh mục từng loại vẫn giúp tra cứu theo mục đích. Khi một bản ghi tổng hợp nhiều đợt, dùng phiên bản của bản cập nhật ghi nhận việc lập bản ghi đó và dẫn tới tất cả bản cập nhật nguồn. Với bản ghi phát hành, ghi riêng phiên bản phần mềm thực sự được phát hành; phiên bản trong tên tệp vẫn theo bản cập nhật.
+
+Nếu lập kế hoạch hoặc danh sách công việc trước khi thực hiện bản cập nhật, dùng phiên bản dự kiến đã xác định theo [Quy tắc phiên bản](VERSIONING.md) và ghi rõ đây là phiên bản dự kiến. Nếu bản cập nhật chưa tồn tại, dẫn tới danh mục bản cập nhật để người đọc có thể tra cứu theo phiên bản dự kiến. Khi bản cập nhật được lập, bổ sung liên kết hai chiều nếu các bản ghi còn là bản nháp; nếu kế hoạch đã hợp nhất, bổ sung liên kết tới kế hoạch trong danh mục và bản cập nhật mới mà không sửa kế hoạch cũ. Nếu bản ghi dự kiến đã được hợp nhất và phiên bản thực hiện thay đổi, giữ nguyên bản ghi trước; khi cần, lập bản ghi mới theo phiên bản thực hiện và liên kết để đối chiếu. Không tạo bản cập nhật giả hoặc ghi công việc dự kiến là kết quả đã thực hiện. Việc xác định phiên bản dự kiến không cho phép tự tăng thành phần A.
 
 ## Nội dung theo loại
 
@@ -57,6 +67,8 @@ Sau khi hợp nhất vào main, giữ nguyên tên, nội dung, ngày, phiên b�
 
 Khi chủ dự án chấp thuận việc hợp nhất hoặc loại bỏ một vị trí lưu trữ dư thừa, có thể di chuyển bản ghi và sửa những liên kết tương đối bị ảnh hưởng nếu cần để người đọc tiếp tục tra cứu. Giữ nguyên tên tệp, phiên bản, thời điểm, nội dung và bằng chứng; không viết lại lịch sử commit. Bản ghi mới phải nêu đường dẫn trước và sau, những liên kết đã sửa, Git blob SHA trước và sau, cùng liên kết đến commit chứa bản gốc. Không áp dụng ngoại lệ này cho việc chỉnh sửa nội dung lịch sử thông thường. Tag và GitHub Release đã công bố giữ nguyên; phát hành sửa sai dùng phiên bản kế tiếp.
 
-Khi rà soát thay đổi, đối chiếu bản ghi cũ với commit trước để xác nhận không bị sửa hoặc xóa. Đăng ký Git blob SHA của mọi bản ghi trong `.github/documentation/record-integrity.json` và đường dẫn tương thích trong `.github/documentation/legacy-paths.json`. Trong các cập nhật thông thường, chỉ thêm mục mới, không đổi hoặc xóa dấu vân tay cũ. Với lần di chuyển được chấp thuận như trên, thay đường dẫn và dấu vân tay của bản ghi bị ảnh hưởng trong danh sách kiểm tra; giữ dấu vân tay gốc trong bản ghi cập nhật mới. Đối chiếu danh sách với cây Git trước khi hợp nhất. Khi xây dựng công cụ kiểm tra tự động, công cụ phải từ chối việc sửa hoặc xóa bản ghi đã đăng ký nếu không có ngoại lệ được chấp thuận và ghi nhận. Không yêu cầu người đọc cài công cụ quản trị chỉ để tra cứu tài liệu.
+Khi chủ dự án chấp thuận chuẩn hóa các bản ghi được lập theo chuỗi phiên bản riêng trước đây, có thể đổi thành phiên bản của bản cập nhật tương ứng. Chỉ sửa phiên bản trong tên tệp và phần thông tin, bổ sung liên kết tới bản cập nhật tương ứng và sửa các liên kết bị ảnh hưởng; giữ nguyên ngày, nội dung nghiệp vụ, quyết định, kết quả và bằng chứng. Ghi nhận đường dẫn, phiên bản, Git blob SHA trước và sau cùng commit chứa bản gốc trong bản cập nhật thực hiện việc chuẩn hóa. Đây là ngoại lệ chuyển đổi cách quản lý phiên bản, không phải cách sửa bản ghi định kỳ; không viết lại lịch sử commit.
+
+Khi rà soát thay đổi, đối chiếu bản ghi cũ với commit trước để xác nhận không bị sửa hoặc xóa. Đăng ký Git blob SHA của mọi bản ghi trong `.github/documentation/record-integrity.json` và đường dẫn tương thích trong `.github/documentation/legacy-paths.json`. Trong các cập nhật thông thường, chỉ thêm mục mới, không đổi hoặc xóa dấu vân tay cũ. Với lần di chuyển hoặc chuẩn hóa phiên bản được chấp thuận như trên, thay đường dẫn và dấu vân tay của bản ghi bị ảnh hưởng trong danh sách kiểm tra; giữ dấu vân tay gốc trong bản ghi cập nhật mới. Đối chiếu danh sách với cây Git trước khi hợp nhất. Khi xây dựng công cụ kiểm tra tự động, công cụ phải từ chối việc sửa hoặc xóa bản ghi đã đăng ký nếu không có ngoại lệ được chấp thuận và ghi nhận. Không yêu cầu người đọc cài công cụ quản trị chỉ để tra cứu tài liệu.
 
 [Điều hướng tài liệu](../NAVIGATION.md)

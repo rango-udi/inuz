@@ -8,7 +8,7 @@ Phiên bản của Inuz sử dụng bốn thành phần số nguyên không âm,
 <major rework / announcement release>.<major release / major update / new feature>.<QoL / regular update>.<minor fix / hot fix>
 ```
 
-Dạng giá trị là `A.B.C.D`. Mỗi nhóm thuật ngữ trong cấu trúc trên tương ứng với một thành phần số; dấu gạch chéo phân cách các loại thay đổi thuộc cùng một cấp, không phải điều kiện yêu cầu thực hiện đồng thời các loại thay đổi. Quy tắc này áp dụng cho phiên bản phần mềm Inuz và các chuỗi phiên bản của [bản ghi cập nhật](RECORDS_GUIDE.md). Phiên bản phần mềm và phiên bản từng chuỗi bản ghi được quản lý độc lập. Phiên bản công nghệ bên ngoài, thư viện phụ thuộc, schema dữ liệu và tệp thay đổi cấu trúc cơ sở dữ liệu (migration) tuân theo quy ước của thành phần quản lý phiên bản đó.
+Dạng giá trị là `A.B.C.D`. Mỗi nhóm thuật ngữ trong cấu trúc trên tương ứng với một thành phần số; dấu gạch chéo phân cách các loại thay đổi thuộc cùng một cấp, không phải điều kiện yêu cầu thực hiện đồng thời các loại thay đổi. Quy tắc này áp dụng cho phiên bản phần mềm Inuz và phiên bản của [bản cập nhật](records/updates/INDEX.md). Phiên bản phần mềm được quản lý độc lập với phiên bản bản cập nhật. Các loại bản ghi khác sử dụng phiên bản của bản cập nhật liên quan theo [quy tắc quản lý bản ghi](RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật). Phiên bản công nghệ bên ngoài, thư viện phụ thuộc, schema dữ liệu và tệp thay đổi cấu trúc cơ sở dữ liệu (migration) tuân theo quy ước của thành phần quản lý phiên bản đó.
 
 ## Ý nghĩa của từng thành phần
 
@@ -60,8 +60,8 @@ Việc chọn cấp phiên bản không thay thế đánh giá tương thích AP
 
 ## Áp dụng và bảo toàn lịch sử
 
-Mỗi chuỗi phiên bản phần mềm hoặc chuỗi bản ghi cập nhật được tăng độc lập theo quy tắc trên. Ghi phiên bản đã xác định nhất quán trong tên tệp và phần thông tin của bản ghi, hoặc trong cấu hình nguồn và thông tin phát hành đối với phần mềm. Với bản ghi mới cùng chuỗi, phiên bản phải lớn hơn phiên bản trước. Tài liệu chỉ ra bản ghi trước đó để người đọc đối chiếu; không dùng số phiên bản của một chuỗi khác để tăng phiên bản. Không suy ra phiên bản phần mềm từ phiên bản tài liệu hoặc ngược lại.
+Phiên bản phần mềm và chuỗi bản cập nhật trong `updates/` được tăng độc lập theo quy tắc trên. Mỗi bản cập nhật mới có phiên bản lớn hơn bản cập nhật trước. Kế hoạch, danh sách công việc, ghi chú, bản ghi lỗi, báo cáo và bản ghi phát hành dùng đúng bốn thành phần số của bản cập nhật mà chúng liên quan; không tăng phiên bản riêng cho từng loại bản ghi. Ghi phiên bản nhất quán trong tên tệp và phần thông tin của bản ghi, hoặc trong cấu hình nguồn và thông tin phát hành đối với phần mềm. [Quy tắc phiên bản theo bản cập nhật](RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật) mô tả cách xác định và liên kết các bản ghi. Không suy ra phiên bản phần mềm từ phiên bản bản cập nhật hoặc ngược lại.
 
-Giữ nguyên tên, phiên bản, tag, nội dung và dấu vân tay của bản ghi hoặc bản phát hành đã công bố, trừ ngoại lệ di chuyển bản ghi theo [quy tắc bảo toàn lịch sử](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính). Áp dụng quy tắc hiện hành khi xác định phiên bản tiếp theo; ghi nhận đính chính theo [quy tắc tính bất biến](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính) thay vì đổi số phiên bản lịch sử.
+Giữ nguyên tên, phiên bản, tag, nội dung và dấu vân tay của bản ghi hoặc bản phát hành đã công bố, trừ ngoại lệ di chuyển hoặc chuẩn hóa phiên bản bản ghi theo [quy tắc bảo toàn lịch sử](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính). Áp dụng quy tắc hiện hành khi xác định phiên bản tiếp theo; ghi nhận đính chính theo [quy tắc tính bất biến](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính) thay vì đổi số phiên bản lịch sử.
 
 [Điều hướng tài liệu](../NAVIGATION.md)
