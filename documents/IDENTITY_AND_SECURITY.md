@@ -2,22 +2,22 @@
 
 # Danh tính, phân quyền và bảo mật
 
-Quy định cách xác định danh tính, cấp quyền và bảo vệ dữ liệu của ứng dụng. Những cơ chế phụ thuộc phương án xác thực được áp dụng theo quyết định của sản phẩm.
+Các ứng dụng cần xác định danh tính người sử dụng, kiểm tra những thao tác họ được phép thực hiện và bảo vệ dữ liệu. Lựa chọn cách xác thực dựa trên yêu cầu của từng sản phẩm.
 
 ## 5. Xác thực, phân quyền và quản lý người dùng
 
-Mọi ứng dụng dựng trên Inuz cần xác định người gọi API là ai và được phép làm gì, và module platform/iam đảm nhận cả hai việc. Về xác thực có hai hướng triển khai, chọn theo quy mô và yêu cầu của sản phẩm [11](https://docs.spring.io/spring-security/reference/).
+Module `platform/iam` xác định danh tính người gọi API và kiểm tra quyền thực hiện thao tác. Về xác thực có hai hướng triển khai, chọn theo quy mô và yêu cầu của sản phẩm [11](https://docs.spring.io/spring-security/reference/).
 
-**Bảng 21.** Hai hướng triển khai xác thực
+**Hai hướng triển khai xác thực**
 
 | **Hướng** | **Mô tả** | **Khi dùng** |
 | --- | --- | --- |
 | Inuz tự phát hành JWT | Backend xử lý đăng ký và đăng nhập bằng mật khẩu, cấp access token ngắn hạn và refresh token. Mật khẩu được băm bằng bcrypt (hoặc Argon2id khi đã thêm BouncyCastle), và chính sách mật khẩu kiểm tra bằng Passay. | Sản phẩm nhỏ và vừa, muốn ít thành phần nhất. |
 | Nhà cung cấp OIDC bên ngoài | Keycloak, Auth0, Cognito hoặc Entra ID cấp token; backend xác minh JWT với vai trò OAuth2 Resource Server. | Cần đăng nhập mạng xã hội, SSO doanh nghiệp hoặc xác thực nhiều lớp (MFA). |
 
-Cả hai hướng cùng cung cấp một đối tượng CurrentUser thống nhất, nên mã nghiệp vụ không phụ thuộc vào hướng đã chọn. Mô hình quyền có ba khái niệm. Vai trò (role) gom các quyền và được gán cho người dùng theo từng tenant. Quyền (permission) có dạng tài-nguyên:hành-động, ví dụ order:read và order:cancel. Chính sách theo ngữ cảnh, ví dụ chỉ chủ đơn hoặc vendor sở hữu mới được xem đơn, được viết bằng biểu thức SpEL trong @PreAuthorize. Mỗi module khai báo các quyền của mình qua giao diện PermissionProvider, để platform/iam gom thành danh mục quyền chung mà không phải biết trước các module.
+Cả hai hướng cùng cung cấp một đối tượng CurrentUser thống nhất, nên mã nghiệp vụ không phụ thuộc vào hướng đã chọn. Mô hình quyền có ba khái niệm. Vai trò (role) gồm một nhóm quyền. Người dùng được gán vai trò theo từng tổ chức sử dụng hệ thống (tenant). Quyền (permission) có dạng tài-nguyên:hành-động, ví dụ order:read và order:cancel. Chính sách theo ngữ cảnh, ví dụ chỉ chủ đơn hoặc vendor sở hữu mới được xem đơn, được viết bằng biểu thức SpEL trong @PreAuthorize. Mỗi module khai báo các quyền của mình qua giao diện PermissionProvider, để `platform/iam` tập hợp quyền của các module được sử dụng mà không cần sửa mã mỗi khi thêm module.
 
-**Ví dụ 11.** Kiểm tra quyền và chính sách ngữ cảnh ở service ứng dụng (Java)
+**Kiểm tra quyền và chính sách ngữ cảnh ở service ứng dụng (Java)**
 
 ```java
 @Service
@@ -35,13 +35,13 @@ class OrderQueryService implements OrderQueryUseCase {
 }
 ```
 
-Mọi thao tác ghi quan trọng như đăng nhập, đổi quyền, xóa dữ liệu và thanh toán đều phát một domain event. Module platform/core lắng nghe và ghi vào bảng audit_log cùng người thực hiện, tenant, thời điểm và dữ liệu trước sau khi thay đổi.
+Khi xảy ra hoạt động quan trọng như đăng nhập, đổi quyền, xóa dữ liệu hoặc thanh toán, module thực hiện phát một thông điệp mô tả hoạt động đó (domain event). Module `platform/core` nhận sự kiện và ghi người thực hiện, tenant, thời điểm và dữ liệu trước và sau khi thay đổi vào bảng `audit_log`.
 
 ## 10. Bảo mật
 
-Inuz dựng sẵn các biện pháp bảo mật sau. Mỗi biện pháp ghi rõ thành phần thực hiện và kết quả kiểm tra được, để rà soát từng mục trước khi đưa hệ thống vào sản xuất.
+Áp dụng các biện pháp bảo mật sau và kiểm tra kết quả của từng biện pháp trước khi đưa ứng dụng vào môi trường sản xuất.
 
-**Bảng 27.** Danh mục biện pháp bảo mật dựng sẵn
+**Biện pháp bảo mật và kết quả cần kiểm tra**
 
 | **Hạng mục** | **Biện pháp và thành phần thực hiện** | **Kết quả kiểm tra được** |
 | --- | --- | --- |

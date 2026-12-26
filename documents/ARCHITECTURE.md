@@ -2,7 +2,7 @@
 
 # Kiến trúc Inuz
 
-Inuz là nền tảng backend GraphQL dùng chung cho nhiều sản phẩm. Kiến trúc quy định trách nhiệm, ranh giới và hướng phụ thuộc giữa các module; các ví dụ mô tả cách áp dụng quy ước, ví dụ tổ chức các thành phần.
+Inuz là nền tảng xây dựng phần máy chủ (backend) sử dụng GraphQL cho nhiều loại sản phẩm. Kiến trúc xác định công việc của từng module, cách các module giao tiếp và những thành phần mà chúng được phép phụ thuộc vào.
 
 ## 1. Giới thiệu
 
@@ -16,14 +16,14 @@ Các loại sản phẩm phù hợp gồm sàn thương mại điện tử, mult
 
 Bốn nguyên tắc dưới đây áp dụng theo thứ tự ưu tiên khi lựa chọn giải pháp; an toàn dữ liệu và quyền truy cập là điều kiện bắt buộc. [Bộ công nghệ và thư viện](TECHNOLOGY_STACK.md) xác định vai trò và điều kiện lựa chọn.
 
-**Bảng 1.** Bốn nguyên tắc thiết kế của Inuz
+**Bốn nguyên tắc thiết kế của Inuz**
 
 | **Nguyên tắc** | **Ý nghĩa cụ thể** | **Hệ quả khi thiết kế** |
 | --- | --- | --- |
-| Tối thiểu độ phức tạp (learning curve) | Một lập trình viên đã biết Spring Boot đọc hiểu và thêm được tính năng trong vài ngày. | Chọn cấu trúc đơn giản, quy ước thống nhất, hạn chế khái niệm do dự án tự đặt ra. |
-| Tối thiểu công sức | Chức năng phổ biến đã có thư viện trưởng thành trên Maven Central thì dùng thư viện đó. | Chỉ viết mã cho phần kết nối giữa các thư viện và phần nghiệp vụ. |
-| Tối đa khả năng mở rộng (scaling) | Hệ thống chạy được trên một máy và mở rộng lên nhiều node mà không phải viết lại. | Ứng dụng không giữ trạng thái phiên, có điểm cắm để thay cache, bus sự kiện và công cụ tìm kiếm. |
-| Tối thiểu áp lực vận hành | Số thành phần hạ tầng phải cài đặt và theo dõi ở mức ít nhất. | Khởi đầu với PostgreSQL. Redis, công cụ tìm kiếm và message broker chỉ thêm khi số đo cho thấy cần. |
+| Giảm độ khó khi tiếp cận | Mục tiêu là để lập trình viên đã biết Spring Boot có thể đọc hiểu và bổ sung chức năng trong vài ngày. | Chọn cấu trúc đơn giản, quy ước thống nhất, hạn chế khái niệm do dự án tự đặt ra. |
+| Giảm công sức phát triển | Với chức năng phổ biến, ưu tiên thư viện ổn định trên Maven Central nếu đáp ứng yêu cầu. | Chỉ viết mã cho phần kết nối giữa các thư viện và phần nghiệp vụ. |
+| Tăng khả năng mở rộng | Thiết kế hệ thống chạy trên một máy và có thể chuyển sang nhiều máy mà không cần viết lại nghiệp vụ. | Ứng dụng không lưu phiên làm việc trong bộ nhớ của một máy; có giao diện để thay cách lưu dữ liệu đệm, truyền sự kiện và tìm kiếm. |
+| Giảm công sức vận hành | Cài đặt và theo dõi ít thành phần hạ tầng nhất có thể. | Khởi đầu với PostgreSQL. Chỉ thêm Redis, công cụ tìm kiếm hoặc hệ thống trung chuyển thông điệp (message broker) khi kết quả đo cho thấy hệ thống cần chúng. |
 
 Các ứng dụng tuân theo [quy tắc quốc tế hóa và bản địa hóa](LOCALIZATION.md) để tách nội dung hiển thị khỏi logic nghiệp vụ, và [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ) để cấu hình tường minh các dịch vụ do Inuz quản lý.
 
@@ -31,15 +31,15 @@ Các ứng dụng tuân theo [quy tắc quốc tế hóa và bản địa hóa](
 
 ### 2.1. Modular Monolith làm điểm xuất phát
 
-Inuz chọn kiến trúc Modular Monolith: toàn bộ hệ thống được đóng gói và triển khai thành một ứng dụng Spring Boot, còn mã nguồn được chia thành các module có ranh giới rõ, mỗi module sở hữu dữ liệu và quy tắc nghiệp vụ của chính nó. Lý do chọn hướng này thay cho microservices là chi phí vận hành. Microservices đòi hỏi service discovery, distributed tracing, quản lý phiên bản hợp đồng giữa các service và nhiều pipeline triển khai, trong khi một nền dùng lại được cần chứng minh giá trị trước khi gánh chi phí đó. Modular Monolith vẫn giữ lợi ích quan trọng nhất của microservices là ranh giới module. Khi một module như chat hoặc search chịu tải lớn, việc tách cần chuyển module thành ứng dụng độc lập, thay giao tiếp trong bộ nhớ bằng giao tiếp qua mạng hoặc message broker, đồng thời xác định dữ liệu, giao dịch, tương thích và phục hồi.
+Inuz chọn kiến trúc Modular Monolith: toàn bộ hệ thống được đóng gói và triển khai thành một ứng dụng Spring Boot, còn mã nguồn được chia thành các module có ranh giới rõ, mỗi module sở hữu dữ liệu và quy tắc nghiệp vụ của chính nó. Lý do chọn hướng này thay cho microservices là chi phí vận hành. Microservices đòi hỏi cơ chế tìm địa chỉ dịch vụ (service discovery), theo dõi yêu cầu qua nhiều dịch vụ (distributed tracing), quản lý phiên bản giao diện giữa các dịch vụ và nhiều quy trình triển khai. Inuz tránh chi phí này khi một ứng dụng vẫn đáp ứng yêu cầu. Modular Monolith vẫn giữ lợi ích quan trọng nhất của microservices là ranh giới module. Khi một module như chat hoặc search chịu tải lớn, việc tách cần chuyển module thành ứng dụng độc lập, thay giao tiếp trong bộ nhớ bằng giao tiếp qua mạng hoặc message broker, đồng thời xác định dữ liệu, giao dịch, tương thích và phục hồi.
 
-Để ranh giới module được thực thi thay vì chỉ nằm trên giấy, Inuz dùng Spring Modulith [4](https://docs.spring.io/spring-modulith/reference/). Thư viện này kiểm tra trong lúc chạy kiểm thử rằng module A không truy cập các lớp nội bộ của module B, sinh sơ đồ module từ mã nguồn, và cung cấp cơ chế sự kiện giữa các module kèm event publication registry, tức bảng lưu các sự kiện chưa xử lý xong để chúng được gửi lại sau khi ứng dụng khởi động lại. Spring Modulith phải tương thích với Spring Boot 4 và Spring Framework 7 [2](https://www.infoq.com/news/2025/11/spring-news-roundup-nov17-2025).
+Để kiểm tra các module có tuân thủ quy tắc phụ thuộc hay không, Inuz dùng Spring Modulith [4](https://docs.spring.io/spring-modulith/reference/). Thư viện này kiểm tra trong lúc chạy kiểm thử rằng module A không truy cập các lớp nội bộ của module B, sinh sơ đồ module từ mã nguồn, và cung cấp cơ chế sự kiện giữa các module kèm event publication registry, tức bảng lưu các sự kiện chưa xử lý xong để chúng được gửi lại sau khi ứng dụng khởi động lại. Spring Modulith phải tương thích với Spring Boot 4 và Spring Framework 7 [2](https://www.infoq.com/news/2025/11/spring-news-roundup-nov17-2025).
 
 ### 2.2. Ba nhóm module: platform, feature và app
 
 Mã nguồn của Inuz thuộc về một trong ba nhóm, và chiều phụ thuộc giữa các nhóm đi theo một hướng: app phụ thuộc vào feature và platform, feature phụ thuộc vào platform, còn platform chỉ phụ thuộc vào các module platform khác theo chiều từ core đi lên và vào thư viện bên ngoài. Khi một feature cần dữ liệu của feature khác, nó gọi qua giao diện công khai hoặc lắng nghe domain event của feature đó.
 
-**Bảng 2.** Ba nhóm module của Inuz
+**Ba nhóm module của Inuz**
 
 | **Nhóm** | **Nội dung** | **Được phụ thuộc vào** |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ Mã nguồn của Inuz thuộc về một trong ba nhóm, và chiều phụ thu�
 
 Quy ước đường dẫn dự án Gradle phân chia module thành ba nhóm `platform/`, `feature/` và `app/`; mỗi module nằm trong thư mục nhóm của nó với tên ngắn gọn, ví dụ platform/iam/ hay feature/ordering/. Cách này giữ quan hệ cha con rõ ràng: tên nhóm là thư mục cha, tên module là thư mục con, và hai khái niệm không bị gộp thành một tên như platform-iam. Tên nhóm xuất hiện nhất quán ở ba nơi: đường dẫn thư mục, đường dẫn dự án Gradle và tên gói Java.
 
-**Bảng 3.** Cách đặt tên của một module ở ba nơi
+**Cách đặt tên của một module ở ba nơi**
 
 | **Module** | **Đường dẫn Gradle** | **Gói Java gốc** | **Artifact khi xuất bản** |
 | --- | --- | --- | --- |
@@ -59,13 +59,13 @@ Quy ước đường dẫn dự án Gradle phân chia module thành ba nhóm `pl
 | Đơn hàng (feature) | :feature:ordering | els.inuz.feature.ordering | els.inuz:inuz-feature-ordering |
 | Ứng dụng thương mại điện tử (app) | :app:ecommerce | els.inuz.app.ecommerce | els.inuz:inuz-app-ecommerce |
 
-**Bảng 4.** Quy ước tổ chức thư mục và trách nhiệm
+**Quy ước tổ chức thư mục và trách nhiệm**
 
 | **Thư mục** | **Vai trò** |
 | --- | --- |
-| build-logic/ | Convention plugin Gradle dùng chung cho mọi module. |
-| bom/ | Inuz BOM: khóa phiên bản các artifact nội bộ. |
-| gradle/libs.versions.toml | Version catalog cho thư viện bên ngoài. |
+| build-logic/ | Các plugin Gradle chứa cấu hình xây dựng dùng chung cho mọi module. |
+| bom/ | Inuz BOM xác định phiên bản thống nhất của các gói thư viện nội bộ. |
+| gradle/libs.versions.toml | Danh mục phiên bản thư viện bên ngoài. |
 | settings.gradle.kts | Khai báo module theo nhóm (mã nguồn bên dưới). |
 | platform/ | Nhóm module nền tảng: core, tenancy, iam, graphql, storage, notification, search, jobs, settings, realtime. Chức năng từng module ở [mục 7.1](MODULE_DESIGN.md#71-danh-mục-module-nền-tảng). |
 | feature/ | Nhóm module chức năng: catalog, ordering, payment, booking, vendor, content, social, tasks, gallery. Chức năng từng module ở [mục 8](MODULE_DESIGN.md#8-module-chức-năng-và-cách-ghép-thành-sản-phẩm). |
@@ -73,7 +73,7 @@ Quy ước đường dẫn dự án Gradle phân chia module thành ba nhóm `pl
 
 Tệp settings.gradle.kts khai báo các module theo nhóm. Gradle tạo project trung gian :platform, :feature, :app cho mỗi thư mục nhóm, nhờ đó đường dẫn dự án phản ánh đúng quan hệ cha con. Convention plugin đặt tên artifact theo mẫu `inuz-<group>-<module>` nên hai module cùng tên ở hai nhóm khác nhau không trùng artifact [18](https://docs.gradle.org/current/userguide/version_catalogs.html).
 
-**Ví dụ 1.** settings.gradle.kts: khai báo module theo nhóm (Kotlin)
+**settings.gradle.kts: khai báo module theo nhóm (Kotlin)**
 
 ```kotlin
 rootProject.name = "inuz"
@@ -99,7 +99,7 @@ moduleGroups.forEach { (group, modules) ->
 
 Spring Modulith nhận diện module từ các gói con trực tiếp của gói chứa lớp @SpringBootApplication. Vì module của Inuz nằm dưới els.inuz.platform và els.inuz.feature, lớp khởi chạy của mỗi ứng dụng khai báo thêm hai gói gốc này bằng thuộc tính additionalPackages của @Modulithic, và bật useFullyQualifiedModuleNames để hai module cùng tên ở hai nhóm khác nhau không trùng định danh [5](https://docs.spring.io/spring-modulith/docs/2.0.10/api/org/springframework/modulith/Modulithic.html).
 
-**Ví dụ 2.** Lớp khởi chạy của ứng dụng thương mại điện tử (Java)
+**Lớp khởi chạy của ứng dụng thương mại điện tử (Java)**
 
 ```java
 package els.inuz.app.ecommerce;
@@ -126,9 +126,15 @@ public class EcommerceApplication {
 
 Mỗi module của Inuz theo Hexagonal Architecture, còn gọi là Ports and Adapters [6](https://alistair.cockburn.us/hexagonal-architecture/). Ý tưởng cốt lõi là đặt logic nghiệp vụ ở trung tâm và cách ly nó khỏi công nghệ bên ngoài như GraphQL, cơ sở dữ liệu, message broker hay cổng thanh toán. Phần lõi giao tiếp với bên ngoài qua các port, tức các giao diện Java do chính phần lõi định nghĩa. Mỗi công nghệ cụ thể được gắn vào một port qua adapter, tức lớp hiện thực port đó bằng công nghệ ấy. Cách làm này đảo chiều phụ thuộc của kiến trúc phân lớp truyền thống [8](https://martinfowler.com/bliki/PresentationDomainDataLayering.html): thay vì tầng nghiệp vụ gọi xuống tầng dữ liệu, tầng nghiệp vụ khai báo thứ nó cần dưới dạng port, và adapter của cơ sở dữ liệu phụ thuộc ngược vào port đó.
 
-Tạo port khi có trách nhiệm và ranh giới cần tách, tránh interface chỉ chuyển tiếp tham số. Port chia thành hai loại. Port vào (inbound port) mô tả những việc mà bên ngoài được yêu cầu phần lõi thực hiện, mỗi port là một use case; các adapter vào (inbound adapter) như controller GraphQL, listener sự kiện hay tác vụ theo lịch sẽ gọi chúng. Port ra (outbound port) mô tả những gì phần lõi cần từ bên ngoài, như lưu một aggregate hay gửi một email; các adapter ra (outbound adapter) như JPA, client Stripe hay client S3 hiện thực chúng.
+Trong kiến trúc Hexagonal, giao diện Java được sử dụng để xác định những thao tác mà một thành phần cho phép thành phần khác thực hiện.
 
-**Bảng 5.** Các thành phần Hexagonal trong một module của Inuz
+Chẳng hạn, chức năng đặt hàng khai báo giao diện `PlaceOrderUseCase` để tiếp nhận yêu cầu tạo đơn hàng. Thành phần xử lý yêu cầu GraphQL gọi giao diện này mà không cần biết cách chức năng đặt hàng lưu dữ liệu hoặc kiểm tra các quy tắc nghiệp vụ.
+
+Giao diện này được gọi là *inbound port*. Chỉ tạo giao diện khi cần xác định trách nhiệm hoặc tách biệt các thành phần; tránh tạo thêm giao diện chỉ để chuyển tiếp tham số giữa các lớp mà không mang lại lợi ích.
+
+Mỗi inbound port mô tả một thao tác nghiệp vụ (use case). Thành phần tiếp nhận yêu cầu từ GraphQL, sự kiện hoặc tác vụ theo lịch (inbound adapter) gọi giao diện đó. Giao diện ra (outbound port) mô tả công việc mà phần nghiệp vụ cần thành phần bên ngoài thực hiện, như lưu một aggregate hoặc gửi email. Lớp thực hiện công việc bằng công nghệ cụ thể (outbound adapter) có thể sử dụng JPA, Stripe hoặc S3.
+
+**Các thành phần Hexagonal trong một module của Inuz**
 
 | **Thành phần** | **Vai trò** | **Ví dụ trong module `ordering`** |
 | --- | --- | --- |
@@ -139,7 +145,7 @@ Tạo port khi có trách nhiệm và ranh giới cần tách, tránh interface 
 | Adapter vào | Chuyển yêu cầu từ GraphQL, sự kiện hoặc tác vụ thành lời gọi port vào. | OrderGraphQlController, PaymentEventHandler |
 | Adapter ra | Hiện thực port ra bằng một công nghệ cụ thể. | JpaOrderRepositoryAdapter, StripePaymentGatewayAdapter |
 
-Quy tắc phụ thuộc đi theo một chiều: adapter phụ thuộc vào application, application phụ thuộc vào domain, và domain chỉ phụ thuộc contract thuần dữ liệu nếu cần và không phụ thuộc application hoặc adapter. Nhờ quy tắc này, đội phát triển đổi công nghệ ở rìa, ví dụ thay Stripe bằng cổng thanh toán nội địa hoặc thay JPA bằng jOOQ cho một truy vấn, bằng cách viết adapter mới trong khi domain và use case giữ nguyên. Quy tắc này cũng cho phép kiểm thử domain và use case mà không cần Spring hay cơ sở dữ liệu ([mục 11.3](OPERATIONS_AND_TESTING.md#113-chiến-lược-kiểm-thử)).
+Quy tắc phụ thuộc đi theo một chiều: adapter phụ thuộc vào application, application phụ thuộc vào domain, và domain chỉ phụ thuộc contract thuần dữ liệu nếu cần và không phụ thuộc application hoặc adapter. Nhờ quy tắc này, đội phát triển đổi công nghệ kết nối với phần nghiệp vụ, ví dụ thay Stripe bằng cổng thanh toán nội địa hoặc thay JPA bằng jOOQ cho một truy vấn, bằng cách viết adapter mới trong khi domain và use case giữ nguyên. Quy tắc này cũng cho phép kiểm thử domain và use case mà không cần Spring hay cơ sở dữ liệu ([mục 11.3](OPERATIONS_AND_TESTING.md#113-chiến-lược-kiểm-thử)).
 
 Về ánh xạ cơ sở dữ liệu, Inuz chọn cách thực dụng: entity trong gói domain có thể mang annotation `jakarta.persistence`, thay vì tách thành mô hình domain và mô hình lưu trữ với một lớp ánh xạ ở giữa. Lựa chọn này giảm mã phải viết và số khái niệm phải học, phù hợp với [hai nguyên tắc giảm độ phức tạp và công sức](#12-bốn-nguyên-tắc-thiết-kế). Đổi lại, domain phụ thuộc vào đặc tả JPA, nên quy tắc ArchUnit cho phép domain import jakarta.persistence và chặn import org.springframework. Module nào cần cô lập hoàn toàn domain khỏi JPA thì tách mô hình lưu trữ và ánh xạ bằng MapStruct trong adapter ra. Port ra giữ nguyên, nên các lớp còn lại không bị ảnh hưởng.
 
@@ -149,7 +155,7 @@ Inuz dùng Domain-Driven Design (DDD) để tổ chức mô hình nghiệp vụ 
 
 Về chiến lược, mỗi module là một bounded context, tức một ranh giới trong đó mỗi thuật ngữ nghiệp vụ có đúng một nghĩa. Ví dụ, "sản phẩm" trong feature/catalog mang giá, mô tả và biến thể, còn "sản phẩm" trong feature/ordering chỉ là một dòng hàng gồm tên, đơn giá và số lượng tại thời điểm đặt. Hai module vì vậy giữ hai mô hình khác nhau thay vì dùng chung một lớp Product, và dữ liệu đi qua ranh giới qua gói contract hoặc qua domain event. Khi tích hợp với hệ thống bên ngoài, adapter ra đóng vai anti-corruption layer: nó dịch mô hình của bên ngoài (ví dụ đối tượng PaymentIntent của Stripe) sang ngôn ngữ của domain, để thuật ngữ bên ngoài không lan vào phần lõi.
 
-**Bảng 6.** Khái niệm DDD chiến thuật và cách Inuz áp dụng
+**Khái niệm DDD chiến thuật và cách Inuz áp dụng**
 
 | **Khái niệm** | **Cách Inuz áp dụng** | **Ví dụ** |
 | --- | --- | --- |
@@ -164,7 +170,7 @@ Ba quy tắc về aggregate giữ cho mô hình dễ mở rộng. Thứ nhất, 
 
 Mức áp dụng DDD thay đổi theo độ phức tạp của module. Các module có nhiều quy tắc nghiệp vụ như ordering, booking và payment áp dụng đầy đủ aggregate, value object và domain event. Các module chủ yếu lưu và đọc dữ liệu như settings hay gallery dùng mô hình đơn giản gồm entity và repository, nhưng giữ cùng cấu trúc gói để người đọc chuyển giữa các module mà không phải làm quen lại.
 
-**Ví dụ 3.** Lớp cơ sở của aggregate root trong platform/core, ghi nhận domain event (Java)
+**Lớp cơ sở của aggregate root trong platform/core, ghi nhận domain event (Java)**
 
 ```java
 @MappedSuperclass
@@ -188,7 +194,7 @@ public abstract class AggregateRoot extends TenantScopedEntity {
 }
 ```
 
-**Ví dụ 4.** Aggregate root Order của module ordering: quy tắc chuyển trạng thái nằm trong domain (Java)
+**Aggregate root Order của module ordering: quy tắc chuyển trạng thái nằm trong domain (Java)**
 
 ```java
 @Entity
@@ -225,7 +231,7 @@ Domain ghi nhận sự kiện thuần Java; application hoặc adapter chịu tr
 
 Khi một hành động ở module này kích hoạt phản ứng ở module khác, Inuz phối hợp bằng sự kiện thay vì gọi trực tiếp [9](https://martinfowler.com/articles/201701-event-driven.html). Event-Driven Architecture trong Inuz có bốn dạng, khác nhau về phạm vi và cơ chế vận chuyển.
 
-**Bảng 7.** Các dạng sự kiện trong Inuz
+**Các dạng sự kiện trong Inuz**
 
 | **Dạng** | **Phạm vi** | **Cơ chế** | **Bảo đảm** |
 | --- | --- | --- | --- |
@@ -241,7 +247,7 @@ Vì sự kiện giữa module được gửi ít nhất một lần, một sự 
 
 Cấu trúc gói của mỗi module phản ánh các [thành phần Hexagonal](#24-kiến-trúc-bên-trong-module-hexagonal-kết-hợp-phân-lớp). Gói contract là nơi duy nhất chứa những gì module cho phép module khác sử dụng: các port vào công khai (published port) và các sự kiện công khai. Gói này được mở ra bên ngoài bằng @NamedInterface, còn các gói còn lại là nội bộ và bị Spring Modulith chặn khi module khác truy cập [4](https://docs.spring.io/spring-modulith/reference/).
 
-**Bảng 8.** Các gói của một module và quan hệ phụ thuộc
+**Các gói của một module và quan hệ phụ thuộc**
 
 | **Gói** | **Nội dung** | **Được phụ thuộc vào** |
 | --- | --- | --- |
@@ -256,7 +262,7 @@ Cấu trúc gói của mỗi module phản ánh các [thành phần Hexagonal](#
 
 Một port vào nằm ở contract khi module khác cần gọi nó, và nằm ở application.port.inbound khi chỉ adapter vào của chính module dùng. Cả hai loại đều do service ứng dụng hiện thực.
 
-**Ví dụ 5.** Port vào, service ứng dụng, port ra và adapter ra của use case đánh dấu đơn đã thanh toán (mỗi lớp là một tệp riêng) (Java)
+**Port vào, service ứng dụng, port ra và adapter ra của use case đánh dấu đơn đã thanh toán (mỗi lớp là một tệp riêng) (Java)**
 
 ```java
 // els.inuz.feature.ordering.application.port.inbound
@@ -314,14 +320,14 @@ class JpaOrderRepositoryAdapter implements OrderRepository {
 }
 ```
 
-**Ví dụ 6.** package-info.java của gói contract: mở gói ra cho module khác (Java)
+**package-info.java của gói contract: mở gói ra cho module khác (Java)**
 
 ```java
 @org.springframework.modulith.NamedInterface("contract")
 package els.inuz.feature.ordering.contract;
 ```
 
-**Ví dụ 7.** package-info.java của module: khai báo phụ thuộc được phép (Java)
+**package-info.java của module: khai báo phụ thuộc được phép (Java)**
 
 ```java
 @org.springframework.modulith.ApplicationModule(
@@ -338,7 +344,7 @@ package els.inuz.feature.ordering;
 
 Hai kiểm tra chạy trong CI để giữ cấu trúc này. Kiểm tra thứ nhất là ApplicationModules.of(...).verify() của Spring Modulith, xác minh chiều phụ thuộc giữa các module và chặn truy cập vào gói nội bộ. Kiểm tra thứ hai là các quy tắc ArchUnit [62](https://www.archunit.org/) cho cấu trúc Hexagonal bên trong từng module.
 
-**Ví dụ 8.** Quy tắc ArchUnit cho cấu trúc Hexagonal của module ordering (Java)
+**Quy tắc ArchUnit cho cấu trúc Hexagonal của module ordering (Java)**
 
 ```java
 @AnalyzeClasses(packages = "els.inuz.feature.ordering")

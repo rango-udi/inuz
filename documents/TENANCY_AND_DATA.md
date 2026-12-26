@@ -2,7 +2,7 @@
 
 # Cô lập tenant và quản lý dữ liệu
 
-Quy định mô hình cô lập dữ liệu giữa tenant, cấu trúc lưu trữ và điều kiện mở rộng cơ sở dữ liệu. Các đoạn SQL và Java minh họa hợp đồng kỹ thuật.
+Inuz cần tách dữ liệu của từng tổ chức sử dụng hệ thống (tenant). Tài liệu xác định cách phân tách dữ liệu, tổ chức bảng và mở rộng khả năng phục vụ khi lượng dữ liệu hoặc số yêu cầu tăng.
 
 ## 4. Multi-tenancy
 
@@ -10,7 +10,7 @@ Quy định mô hình cô lập dữ liệu giữa tenant, cấu trúc lưu tr�
 
 Multi-tenancy nghĩa là nhiều khách hàng, gọi là tenant, dùng chung một hệ thống nhưng dữ liệu của mỗi tenant phải tách biệt hoàn toàn với tenant khác. Có ba mô hình phổ biến, và mỗi mô hình đánh đổi giữa mức cô lập và chi phí vận hành [12](https://hibernate.org/orm/documentation/).
 
-**Bảng 20.** So sánh ba mô hình cô lập dữ liệu theo tenant
+**So sánh ba mô hình cô lập dữ liệu theo tenant**
 
 | **Mô hình** | **Cách cô lập** | **Ưu điểm** | **Nhược điểm** | **Phù hợp** |
 | --- | --- | --- | --- | --- |
@@ -20,10 +20,10 @@ Multi-tenancy nghĩa là nhiều khách hàng, gọi là tenant, dùng chung m�
 
 ### 4.2. Lựa chọn của Inuz: shared schema với hai lớp bảo vệ
 
-Inuz chọn shared schema với cột tenant_id làm cách chính và đặt thêm một lớp bảo vệ ở cơ sở dữ liệu bằng PostgreSQL Row-Level Security (RLS). RLS là cơ chế cho phép bảng khai báo chính sách lọc dòng, để cơ sở dữ liệu tự từ chối trả về hoặc ghi những dòng không thuộc phiên làm việc hiện tại [13](https://www.postgresql.org/docs/current/ddl-rowsecurity.html). Hai lớp bảo vệ bổ sung cho nhau: Hibernate lọc truy vấn ở tầng ứng dụng, và RLS chặn ở tầng cơ sở dữ liệu nếu một câu lệnh SQL viết tay quên điều kiện lọc.
-Mỗi yêu cầu được gắn với tenant qua bộ lọc đầu yêu cầu. Subdomain, header `X-Tenant-Id` hoặc claim `tenant_id` trong JWT là nguồn nhận diện; đối chiếu danh tính đã xác thực và quyền thành viên trước khi lưu mã tenant vào `TenantContext`. Từ chối yêu cầu thiếu tenant hoặc có nguồn nhận diện mâu thuẫn. Khi mở transaction, platform/tenancy chạy câu lệnh SELECT set_config('app.tenant_id', ?, true) với tham số là mã tenant, và tham số cuối true làm giá trị chỉ có hiệu lực trong transaction đó. Chính sách RLS của từng bảng so sánh cột tenant_id với giá trị này. Ở tầng Hibernate, thuộc tính @TenantId trên entity khiến các truy vấn ORM được Hibernate thêm điều kiện lọc tenant và khi lưu thì ghi giá trị tenant hiện tại, với giá trị lấy từ một bean CurrentTenantIdentifierResolver đọc TenantContext [12](https://hibernate.org/orm/documentation/).
+Inuz ưu tiên sử dụng chung các bảng cho nhiều tenant (shared schema). Mã `tenant_id` trên từng dòng xác định dữ liệu thuộc tổ chức nào. Bên cạnh kiểm tra ở ứng dụng, PostgreSQL Row-Level Security (RLS) bảo vệ dữ liệu ngay tại cơ sở dữ liệu. RLS là cơ chế cho phép bảng khai báo chính sách lọc dòng, để cơ sở dữ liệu tự từ chối trả về hoặc ghi những dòng không thuộc phiên làm việc hiện tại [13](https://www.postgresql.org/docs/current/ddl-rowsecurity.html). Hai lớp bảo vệ bổ sung cho nhau: Hibernate lọc truy vấn ở tầng ứng dụng, và RLS chặn ở tầng cơ sở dữ liệu nếu một câu lệnh SQL viết tay quên điều kiện lọc.
+Khi nhận yêu cầu, bộ lọc xác định tenant dựa trên tên miền phụ (subdomain), trường HTTP `X-Tenant-Id` hoặc trường `tenant_id` trong JWT. Bộ lọc đối chiếu danh tính đã xác thực và quyền thành viên trước khi lưu mã tenant vào `TenantContext`. Từ chối yêu cầu thiếu tenant hoặc có nguồn nhận diện mâu thuẫn. Khi mở transaction, platform/tenancy chạy câu lệnh SELECT set_config('app.tenant_id', ?, true) với tham số là mã tenant, và tham số cuối true làm giá trị chỉ có hiệu lực trong transaction đó. Chính sách RLS của từng bảng so sánh cột tenant_id với giá trị này. Ở tầng Hibernate, thuộc tính @TenantId trên entity khiến các truy vấn ORM được Hibernate thêm điều kiện lọc tenant và khi lưu thì ghi giá trị tenant hiện tại, với giá trị lấy từ một bean CurrentTenantIdentifierResolver đọc TenantContext [12](https://hibernate.org/orm/documentation/).
 
-**Ví dụ 9.** Chính sách RLS cho một bảng có tenant (SQL)
+**Chính sách RLS cho một bảng có tenant (SQL)**
 
 ```sql
 ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
@@ -34,9 +34,9 @@ CREATE POLICY tenant_isolation ON orders
     WITH CHECK (tenant_id = current_setting('app.tenant_id', true));
 ```
 
-Hai điểm cần lưu ý khi cấu hình RLS. Thứ nhất, chủ sở hữu bảng thường bỏ qua RLS nếu không bật `FORCE ROW LEVEL SECURITY`; superuser và role có `BYPASSRLS` vẫn bỏ qua RLS. Bật FORCE cho bảng tenant-scoped và sử dụng role ứng dụng không có quyền bỏ qua RLS hoặc sửa chính sách [13](https://www.postgresql.org/docs/current/ddl-rowsecurity.html). Thứ hai, migration chạy bằng một vai trò quản trị riêng, còn ứng dụng chạy bằng vai trò hạn chế, để lỗi trong ứng dụng không thể tắt chính sách.
+Hai điểm cần lưu ý khi cấu hình RLS. Thứ nhất, chủ sở hữu bảng thường bỏ qua RLS nếu không bật `FORCE ROW LEVEL SECURITY`; superuser và role có `BYPASSRLS` vẫn bỏ qua RLS. Bật `FORCE ROW LEVEL SECURITY` cho bảng chứa dữ liệu phân theo tenant và dùng vai trò cơ sở dữ liệu của ứng dụng không có quyền bỏ qua RLS hoặc sửa chính sách [13](https://www.postgresql.org/docs/current/ddl-rowsecurity.html). Thứ hai, migration chạy bằng một vai trò quản trị riêng, còn ứng dụng chạy bằng vai trò hạn chế, để lỗi trong ứng dụng không thể tắt chính sách.
 
-**Ví dụ 10.** Lớp cơ sở cho entity thuộc một tenant (Java)
+**Lớp cơ sở cho entity thuộc một tenant (Java)**
 
 ```java
 @MappedSuperclass
@@ -70,7 +70,7 @@ public abstract class TenantScopedEntity {
 }
 ```
 
-Sản phẩm chỉ phục vụ một khách hàng, ví dụ một nhà hàng, cấu hình platform.tenancy.mode=single cùng một mã tenant cố định. Mã nguồn giữ nguyên giữa chế độ một tenant và nhiều tenant, và đó là cách Inuz phục vụ cả hai nhu cầu. Khi một khách hàng lớn yêu cầu cô lập mạnh hơn, platform/tenancy cung cấp điểm cắm TenantDataSourceResolver để chuyển tenant đó sang schema hoặc database riêng mà không sửa mã nghiệp vụ.
+Sản phẩm chỉ phục vụ một khách hàng, ví dụ một nhà hàng, cấu hình platform.tenancy.mode=single cùng một mã tenant cố định. Hai chế độ một tenant và nhiều tenant sử dụng cùng mã nguồn. Khi một khách hàng lớn yêu cầu cô lập mạnh hơn, platform/tenancy cung cấp giao diện `TenantDataSourceResolver` để chuyển dữ liệu của tenant đó sang schema hoặc cơ sở dữ liệu riêng mà không sửa mã nghiệp vụ.
 
 ### 4.3. Multi-vendor nằm trên multi-tenant
 
@@ -82,7 +82,7 @@ Hai khái niệm này khác nhau và Inuz tách thành hai tầng. Tenant là ch
 
 Để mọi module lưu dữ liệu theo cùng một cách, các bảng nghiệp vụ dùng chung một bộ cột nền, theo [quy tắc cô lập tenant](#42-lựa-chọn-của-inuz-shared-schema-với-hai-lớp-bảo-vệ). Khóa chính id dùng UUID phiên bản 7, loại UUID xếp theo thời gian nên các bản ghi mới nằm gần nhau trong chỉ mục B-tree và chèn nhanh hơn UUID ngẫu nhiên [12](https://hibernate.org/orm/documentation/). Cột lock_counter phục vụ khóa lạc quan (optimistic locking): khi hai giao dịch cùng sửa một dòng, giao dịch ghi sau bị từ chối thay vì ghi đè lên thay đổi của giao dịch trước. Cột deleted_at ghi thời điểm xóa mềm, nghĩa là dòng được đánh dấu đã xóa và bị loại khỏi truy vấn thông thường nhưng vẫn còn trong bảng để khôi phục hoặc đối soát.
 
-**Bảng 26.** Cột nền của bảng nghiệp vụ
+**Cột nền của bảng nghiệp vụ**
 
 | **Cột** | **Kiểu** | **Mục đích** |
 | --- | --- | --- |
@@ -96,11 +96,11 @@ Tên bảng viết bằng snake_case ở số nhiều. Mỗi module có thư m�
 
 ### 9.2. Lộ trình mở rộng theo chi phí tăng dần
 
-Việc mở rộng đi theo thứ tự chi phí tăng dần, và chỉ chuyển sang bước tiếp theo khi số đo cho thấy bước trước không đủ. Thứ tự này giữ cho hệ thống ở mức đơn giản nhất có thể theo nhu cầu tải thực tế.
+Mở rộng hệ thống theo thứ tự từ phương án ít tốn chi phí đến phương án tốn nhiều chi phí hơn. Chỉ chuyển sang bước sau khi kết quả đo cho thấy bước trước không còn đáp ứng nhu cầu thực tế.
 
 Chạy một node với PostgreSQL và cache Caffeine cục bộ.
 
-Chạy nhiều node phía sau bộ cân bằng tải. Ứng dụng không giữ phiên nên node nào cũng xử lý được request. Chuyển cache sang Redis, chuyển RealtimeBus sang Redis Pub/Sub, lưu bucket giới hạn tốc độ vào Redis, và dùng JobRunr hoặc ShedLock để chỉ một node chạy tác vụ định kỳ.
+Chạy nhiều máy chủ ứng dụng phía sau bộ cân bằng tải. Ứng dụng không giữ phiên làm việc trong bộ nhớ của từng máy, nên máy nào cũng có thể tiếp nhận và xử lý yêu cầu. Chuyển cache sang Redis, chuyển RealtimeBus sang Redis Pub/Sub, lưu bucket giới hạn tốc độ vào Redis, và dùng JobRunr hoặc ShedLock để chỉ một node chạy tác vụ định kỳ.
 Thêm read replica PostgreSQL cho truy vấn đọc nặng. Các phương thức @Transactional(readOnly = true) được định tuyến sang replica bằng AbstractRoutingDataSource.
 
 Chuyển tìm kiếm lên bậc cao hơn trong [mục 3.5](TECHNOLOGY_STACK.md#35-tìm-kiếm) khi chỉ mục toàn văn của PostgreSQL không còn đáp ứng.

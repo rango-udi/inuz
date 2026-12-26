@@ -2,7 +2,7 @@
 
 # Công nghệ và thư viện
 
-Bộ công nghệ được lựa chọn theo [bốn nguyên tắc thiết kế](ARCHITECTURE.md#12-bốn-nguyên-tắc-thiết-kế). Mỗi lựa chọn áp dụng khi năng lực tương ứng được sử dụng; bảng công nghệ xác định vai trò và điều kiện lựa chọn, không phải danh sách dependency phải cài đồng thời.
+Bộ công nghệ được lựa chọn theo [bốn nguyên tắc thiết kế](ARCHITECTURE.md#12-bốn-nguyên-tắc-thiết-kế). Chỉ thêm thư viện khi ứng dụng cần chức năng mà thư viện đó cung cấp. Các bảng giải thích công dụng và điều kiện lựa chọn từng thư viện, không yêu cầu cài đặt tất cả thư viện cùng lúc.
 
 ## 3. Bộ công nghệ và thư viện
 
@@ -10,7 +10,7 @@ Bộ công nghệ được lựa chọn theo [bốn nguyên tắc thiết kế](
 
 Mỗi thư viện được đối chiếu với bốn nguyên tắc ở [mục 1.2](ARCHITECTURE.md#12-bốn-nguyên-tắc-thiết-kế) và nhận một trong bốn quyết định ghi ở cột Quyết định của các bảng trong phần này.
 
-**Bảng 9.** Bốn quyết định đối với một thư viện
+**Bốn quyết định đối với một thư viện**
 
 | **Quyết định** | **Ý nghĩa** | **Cách áp dụng** |
 | --- | --- | --- |
@@ -19,13 +19,13 @@ Mỗi thư viện được đối chiếu với bốn nguyên tắc ở [mục 1
 | Chọn một | Nhiều thư viện có chức năng trùng nhau. | Dự án chọn một thư viện để tránh nhân đôi khái niệm. |
 | Không chọn | Thư viện không thuộc tập lựa chọn ưu tiên. | Lý do được ghi ở cột cuối. |
 
-Quản lý phiên bản thư viện tại `gradle/libs.versions.toml`; BOM khóa phiên bản artifact nội bộ khi xuất bản nhiều artifact. Mỗi lần thêm một thư viện, đội phát triển tra bản mới nhất tại Maven Central [19](https://central.sonatype.com/) và kiểm tra tính tương thích trước khi đưa vào.
+Quản lý phiên bản thư viện tại `gradle/libs.versions.toml`. Khi xuất bản nhiều gói thư viện nội bộ, BOM xác định các phiên bản được sử dụng cùng nhau. Mỗi lần thêm một thư viện, đội phát triển tra bản mới nhất tại Maven Central [19](https://central.sonatype.com/) và kiểm tra tính tương thích trước khi đưa vào.
 
 ### 3.2. Nền tảng ứng dụng và công cụ build
 
 Spring Boot 4 là thế hệ dựa trên Spring Framework 7, được chia thành các module nhỏ hơn với tên starter mới (ví dụ spring-boot-starter-webmvc thay cho spring-boot-starter-web), và dùng Jackson 3 làm thư viện JSON [1](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes)[2](https://www.infoq.com/news/2025/11/spring-news-roundup-nov17-2025). Vì vậy mỗi thư viện bên thứ ba cần chạy được với Spring Framework 7 và Jackson 3 trước khi vào version catalog. Nhóm dưới đây gồm khung ứng dụng, công cụ build và các thư viện nền mà mọi module dùng chung.
 
-**Bảng 10.** Thư viện nền tảng ứng dụng và build
+**Thư viện nền tảng ứng dụng và build**
 
 | **Thư viện** | **Vai trò trong Inuz** | **Quyết định** | **Lý do và điều kiện kích hoạt** |
 | --- | --- | --- | --- |
@@ -40,9 +40,9 @@ Spring Boot 4 là thế hệ dựa trên Spring Framework 7, được chia thàn
 
 ### 3.3. GraphQL và truy cập dữ liệu
 
-Spring for GraphQL cung cấp máy chủ GraphQL, còn Spring Data JPA đảm nhận thao tác ghi và truy vấn thông thường. Truy vấn đọc phức tạp có điểm cắm jOOQ.
+Spring for GraphQL cung cấp máy chủ GraphQL, còn Spring Data JPA đảm nhận thao tác ghi và truy vấn thông thường. Có thể sử dụng jOOQ cho các truy vấn đọc phức tạp.
 
-**Bảng 11.** Thư viện cho GraphQL và dữ liệu
+**Thư viện cho GraphQL và dữ liệu**
 
 | **Thư viện** | **Vai trò trong Inuz** | **Quyết định** | **Lý do và điều kiện kích hoạt** |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Spring for GraphQL cung cấp máy chủ GraphQL, còn Spring Data JPA đảm nh
 
 Spring Security đảm nhận xác thực và phân quyền. Các thư viện bổ sung xử lý chính sách mật khẩu, giới hạn tốc độ và làm sạch nội dung do người dùng nhập.
 
-**Bảng 12.** Thư viện cho bảo mật
+**Thư viện cho bảo mật**
 
 | **Thư viện** | **Vai trò trong Inuz** | **Quyết định** | **Lý do và điều kiện kích hoạt** |
 | --- | --- | --- | --- |
@@ -71,9 +71,9 @@ Spring Security đảm nhận xác thực và phân quyền. Các thư viện b�
 
 ### 3.5. Tìm kiếm
 
-Công cụ tìm kiếm là thành phần hạ tầng tốn công vận hành, nên Inuz đi theo bốn bậc, mỗi bậc chỉ dùng khi bậc trước không đáp ứng được số đo thực tế như độ trễ truy vấn hoặc chất lượng xếp hạng. Cả bốn bậc cùng nằm sau một giao diện SearchEngine trong module platform/search, nên chuyển bậc là thay phần hiện thực chứ không đổi mã nghiệp vụ.
+Công cụ tìm kiếm làm tăng công sức vận hành, nên Inuz ưu tiên phương án đơn giản nhất trong bốn mức sau. Chỉ chuyển sang mức tiếp theo khi kết quả đo, chẳng hạn thời gian trả kết quả hoặc chất lượng sắp xếp kết quả, cho thấy phương án hiện tại không đáp ứng yêu cầu. Các phương án thực hiện cùng giao diện `SearchEngine` trong module `platform/search`, giúp thay công cụ tìm kiếm mà không phải sửa mã nghiệp vụ.
 
-**Bảng 13.** Bốn bậc của tìm kiếm
+**Bốn bậc của tìm kiếm**
 
 | **Bậc** | **Công nghệ** | **Quyết định** | **Điều kiện chuyển sang bậc này** |
 | --- | --- | --- | --- |
@@ -84,9 +84,9 @@ Công cụ tìm kiếm là thành phần hạ tầng tốn công vận hành, n�
 
 ### 3.6. Sự kiện, hàng đợi và tác vụ nền
 
-Các module trong cùng một ứng dụng giao tiếp bằng sự kiện trong bộ nhớ. Khi một module tách thành service độc lập, sự kiện đi qua message broker. Tác vụ chạy nền và chạy theo lịch do JobRunr hoặc ShedLock đảm nhận.
+Các module trong cùng một ứng dụng giao tiếp bằng sự kiện trong bộ nhớ. Khi tách một module thành dịch vụ độc lập, dùng hệ thống trung chuyển thông điệp (message broker) để truyền sự kiện giữa các dịch vụ. Tác vụ chạy nền và chạy theo lịch do JobRunr hoặc ShedLock đảm nhận.
 
-**Bảng 14.** Thư viện cho sự kiện và tác vụ nền
+**Thư viện cho sự kiện và tác vụ nền**
 
 | **Thư viện** | **Vai trò trong Inuz** | **Quyết định** | **Lý do và điều kiện kích hoạt** |
 | --- | --- | --- | --- |
@@ -99,9 +99,9 @@ Các module trong cùng một ứng dụng giao tiếp bằng sự kiện trong 
 
 ### 3.7. Tệp, ảnh, tài liệu và mã vạch
 
-Tệp và ảnh do người dùng tải lên cần được kiểm tra loại tệp, đổi kích thước và lưu vào kho đối tượng. Các thư viện dưới đây phục vụ những bước đó, cùng việc sinh PDF và mã vạch.
+Ứng dụng cần kiểm tra loại tệp do người dùng tải lên, thay đổi kích thước ảnh khi cần và lưu tệp vào kho lưu trữ đối tượng. Các thư viện dưới đây phục vụ những bước đó, cùng việc sinh PDF và mã vạch.
 
-**Bảng 15.** Thư viện xử lý tệp và nội dung số
+**Thư viện xử lý tệp và nội dung số**
 
 | **Thư viện** | **Vai trò trong Inuz** | **Quyết định** | **Lý do và điều kiện kích hoạt** |
 | --- | --- | --- | --- |
@@ -116,7 +116,7 @@ Tệp và ảnh do người dùng tải lên cần được kiểm tra loại t�
 
 Sản phẩm có thanh toán, nhiều loại tiền, số điện thoại hoặc nội dung văn bản cần thêm các thư viện sau.
 
-**Bảng 16.** Thư viện cho thương mại và nội dung
+**Thư viện cho thương mại và nội dung**
 
 | **Thư viện** | **Vai trò trong Inuz** | **Quyết định** | **Lý do và điều kiện kích hoạt** |
 | --- | --- | --- | --- |
@@ -132,7 +132,7 @@ Sản phẩm có thanh toán, nhiều loại tiền, số điện thoại hoặc
 
 Nhóm này gồm thư viện hàm dùng chung, thư viện sinh định danh và thư viện sinh dữ liệu giả cho kiểm thử.
 
-**Bảng 17.** Thư viện tiện ích
+**Thư viện tiện ích**
 
 | **Thư viện** | **Vai trò trong Inuz** | **Quyết định** | **Lý do và điều kiện kích hoạt** |
 | --- | --- | --- | --- |
@@ -145,9 +145,9 @@ Nhóm này gồm thư viện hàm dùng chung, thư viện sinh định danh và
 
 ### 3.10. Quan sát hệ thống và vận hành
 
-Quan sát hệ thống (observability) gồm ba loại tín hiệu: chỉ số (metric), nhật ký (log) và vết (trace). Inuz thu cả ba theo chuẩn mở để có thể thay công cụ lưu trữ và hiển thị mà không đổi mã ứng dụng. Spring Boot Actuator mở các endpoint sức khỏe và chỉ số. Micrometer là lớp trung gian ghi chỉ số và vết, còn OpenTelemetry là chuẩn mở để xuất dữ liệu ra ngoài [22](https://docs.micrometer.io/)[23](https://opentelemetry.io/docs/).
+Quan sát hệ thống (observability) gồm ba loại tín hiệu: chỉ số đo lường (metric), nhật ký (log) và thông tin theo dõi một yêu cầu qua các thành phần (trace). Inuz thu cả ba theo chuẩn mở để có thể thay công cụ lưu trữ và hiển thị mà không đổi mã ứng dụng. Spring Boot Actuator mở các endpoint sức khỏe và chỉ số. Micrometer là lớp trung gian ghi chỉ số và vết, còn OpenTelemetry là chuẩn mở để xuất dữ liệu ra ngoài [22](https://docs.micrometer.io/)[23](https://opentelemetry.io/docs/).
 
-**Bảng 18.** Thư viện và công cụ quan sát
+**Thư viện và công cụ quan sát**
 
 | **Thư viện** | **Vai trò trong Inuz** | **Quyết định** | **Lý do và điều kiện kích hoạt** |
 | --- | --- | --- | --- |
@@ -163,7 +163,7 @@ Quan sát hệ thống (observability) gồm ba loại tín hiệu: chỉ số (
 
 Kiểm thử gồm bốn tầng, trình bày ở [mục 11.3](OPERATIONS_AND_TESTING.md#113-chiến-lược-kiểm-thử). Các thư viện dưới đây phục vụ từng tầng và đo chất lượng mã.
 
-**Bảng 19.** Thư viện kiểm thử và chất lượng
+**Thư viện kiểm thử và chất lượng**
 
 | **Thư viện** | **Vai trò trong Inuz** | **Quyết định** | **Lý do và điều kiện kích hoạt** |
 | --- | --- | --- | --- |

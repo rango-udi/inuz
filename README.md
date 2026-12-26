@@ -2,7 +2,9 @@
 
 [Điều hướng tài liệu](NAVIGATION.md)
 
-Inuz là nền tảng backend GraphQL trên Spring Boot và PostgreSQL. Các module nền tảng tách quản lý danh tính, phân quyền và cô lập dữ liệu giữa các tổ chức (tenant) khỏi nghiệp vụ của từng sản phẩm. Kiến trúc Modular Monolith cho phép một ứng dụng chọn các module cần thiết và giữ ranh giới giữa chúng.
+Inuz là nền tảng xây dựng phần mềm sử dụng Spring Boot, PostgreSQL và GraphQL. Các ứng dụng sử dụng chung những chức năng như quản lý người dùng, phân quyền và tách dữ liệu giữa các tổ chức sử dụng hệ thống. Mỗi sản phẩm bổ sung những chức năng nghiệp vụ cần thiết, chẳng hạn đặt hàng hoặc đặt chỗ.
+
+Mã nguồn được chia thành các module nhưng ứng dụng có thể chạy dưới dạng một chương trình duy nhất. Cách tổ chức này được gọi là Modular Monolith và được mô tả tại [kiến trúc Inuz](documents/ARCHITECTURE.md).
 
 ## Tài liệu
 
@@ -13,6 +15,6 @@ Inuz là nền tảng backend GraphQL trên Spring Boot và PostgreSQL. Các mod
 
 ## Đóng góp
 
-Người đóng góp áp dụng [nguyên tắc phát triển và bảo trì mã nguồn](documents/DEVELOPMENT_GUIDE.md) và [nguyên tắc biên soạn và bảo trì tài liệu](documents/DOCUMENTATION_GUIDE.md). Giữ quyền tác giả, thông báo giấy phép và điều kiện sử dụng của từng thành phần.
+Người đóng góp áp dụng [nguyên tắc phát triển và bảo trì mã nguồn](documents/DEVELOPMENT_GUIDE.md), [nguyên tắc biên soạn và bảo trì tài liệu](documents/DOCUMENTATION_GUIDE.md) và giữ quyền tác giả, thông báo giấy phép cùng điều kiện sử dụng của từng thành phần.
 
 [Điều hướng tài liệu](NAVIGATION.md)

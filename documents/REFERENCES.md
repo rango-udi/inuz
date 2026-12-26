@@ -2,7 +2,7 @@
 
 # Tài liệu tham khảo kỹ thuật
 
-Danh mục đặc tả, tài liệu chính thức và thư viện dùng để tra cứu các lựa chọn kỹ thuật trong Inuz. Khi áp dụng API hoặc thư viện, đối chiếu tài liệu đúng phiên bản đã khóa trong cấu hình build.
+Danh mục đặc tả, tài liệu chính thức và thư viện dùng để tra cứu các lựa chọn kỹ thuật trong Inuz. Khi áp dụng API hoặc thư viện, đối chiếu tài liệu của đúng phiên bản thư viện đã xác định trong cấu hình xây dựng.
 
 **[1]** Spring Boot 4.0 Release Notes. Spring Boot Wiki. [https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes)
 

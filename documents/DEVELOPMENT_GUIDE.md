@@ -2,72 +2,72 @@
 
 # Nguyên tắc phát triển và bảo trì mã nguồn
 
-Tài liệu dành cho người thiết kế, viết mã, rà soát và bảo trì. Phần nguyên tắc dùng chung không phụ thuộc Spring Boot, Java hay một loại sản phẩm. Các quyết định công nghệ và cấu trúc áp dụng cho Inuz nằm trong [kiến trúc](ARCHITECTURE.md) và [kế hoạch triển khai](records/plans/INDEX.md).
+Những nguyên tắc dưới đây áp dụng khi thiết kế, viết, rà soát và bảo trì mã nguồn, không phụ thuộc ngôn ngữ lập trình hay loại sản phẩm. [Kiến trúc Inuz](ARCHITECTURE.md) quy định công nghệ và cách tổ chức các thành phần; [kế hoạch xây dựng](records/plans/INDEX.md) xác định công việc theo từng giai đoạn.
 
 ## Nguyên tắc dùng chung
 
 | Chủ đề | Quy tắc | Cách kiểm tra |
 |---|---|---|
-| Phạm vi | Xác định hành vi, người sử dụng, điều kiện, dữ liệu và tác động trước khi sửa; không gom công việc không liên quan. | Thay đổi giải quyết nhu cầu đã nêu; có tiêu chí nghiệm thu. |
-| Độ phức tạp | Ưu tiên cách đọc và sửa trực tiếp; dùng khả năng của framework/thư viện hiện có trước khi tự xây. | Có thể lần theo một luồng từ đầu vào đến kết quả. |
-| Ranh giới | Mỗi thành phần sở hữu quy tắc và dữ liệu của mình; dùng hợp đồng công khai, không gọi lớp nội bộ xuyên ranh giới. | Không có phụ thuộc vòng hay thay đổi ngoài phạm vi bất ngờ. |
-| Trừu tượng | Chỉ tách abstraction dùng chung khi có nhu cầu thật và ngữ nghĩa chung; giữ khác biệt về quyền, vòng đời, lỗi. | So sánh ít nhất hai use case hoặc chỉ ra ranh giới công nghệ cần thiết. |
-| Cấu hình | Một nơi khai báo giá trị, kiểm tra kiểu/phạm vi, dùng template công bố; không giữ secret trong mã. | Có test cấu hình thiếu/sai và ví dụ không chứa bí mật. |
-| Quyền và dữ liệu | Kiểm tra quyền phía server, sở hữu tài nguyên, tính toàn vẹn và race condition; không tin role/owner do client nhận tùy ý. | Có test truy cập trái quyền, dữ liệu sai, trạng thái xung đột. |
-| Hợp đồng | API, command, lỗi và dữ liệu có định danh ổn định; không đổi tên hoặc loại trường đã dùng mà thiếu kế hoạch tương thích. | So sánh hợp đồng trước/sau, migration và client bị ảnh hưởng. |
-| Tác động | Ghi dữ liệu theo transaction phù hợp; retry không lặp tác động; khi kết quả bên ngoài chưa rõ, kiểm lại trước khi gọi lại. | Có ca lỗi giữa chừng, chạy lặp hoặc khôi phục phù hợp. |
-| Dependency | Có mục đích, kiểm tra tương thích, nguồn, giấy phép, chi phí học/vận hành và phiên bản được khóa. | Không thêm thư viện trùng chức năng hoặc phiên bản không kiểm soát. |
-| Bằng chứng | Test tái hiện hành vi, có trường hợp sai và ranh giới; ghi đúng scope của kết quả. | Không dùng mock, syntax hay build làm căn cứ nghiệm thu tích hợp thật. |
+| Phạm vi | Trước khi sửa, xác định người sử dụng chức năng, hành vi cần thay đổi, dữ liệu, điều kiện và hậu quả của thay đổi. Không kết hợp những công việc không phục vụ cùng mục đích. | Mỗi thay đổi giải quyết nhu cầu đã nêu và có điều kiện để xác nhận hoàn thành. |
+| Độ phức tạp | Ưu tiên cách viết dễ đọc và sửa trực tiếp. Sử dụng khả năng của thư viện và công nghệ hiện có trước khi tự xây dựng thành phần mới. | Người đọc có thể lần theo quá trình từ lúc nhận dữ liệu đến khi trả kết quả. |
+| Quan hệ giữa các thành phần | Mỗi thành phần quản lý quy tắc và dữ liệu của mình. Thành phần khác chỉ truy cập thông qua giao diện được công bố, không gọi lớp nội bộ. | Không có quan hệ phụ thuộc vòng hoặc thay đổi ngoài phạm vi không dự kiến. |
+| Thành phần dùng chung | Chỉ xây dựng thành phần dùng chung khi nhiều chức năng cần thực hiện cùng một công việc. Trước khi đưa các chức năng vào một thành phần dùng chung, cần đối chiếu cách phân quyền, quá trình xử lý và cách xử lý lỗi của từng chức năng. Nếu các yêu cầu này khác nhau, giữ phần xử lý tương ứng trong từng chức năng. | So sánh ít nhất hai trường hợp sử dụng hoặc chỉ ra lý do cần tách thành phần theo công nghệ. |
+| Cấu hình | Khai báo mỗi giá trị tại một nơi, kiểm tra kiểu và giới hạn cho phép, cung cấp tệp cấu hình mẫu. Không lưu thông tin xác thực hoặc khóa bí mật trong mã. | Kiểm thử khi thiếu cấu hình, khi giá trị không hợp lệ và kiểm tra tệp mẫu không chứa thông tin bí mật. |
+| Quyền và dữ liệu | Máy chủ kiểm tra quyền truy cập, chủ sở hữu tài nguyên, tính toàn vẹn của dữ liệu và trường hợp nhiều yêu cầu đồng thời gây xung đột. Không tin vai trò hoặc mã chủ sở hữu do máy khách tùy ý cung cấp. | Kiểm thử truy cập trái quyền, dữ liệu sai và các yêu cầu làm thay đổi trạng thái đồng thời. |
+| Hợp đồng | Giữ ổn định tên và kiểu dữ liệu của API, lệnh, mã lỗi và thông tin được trao đổi. Khi cần thay đổi một trường đã được sử dụng, xác định cách bảo toàn khả năng tương thích. | Đối chiếu hợp đồng trước và sau thay đổi, cách chuyển đổi dữ liệu và máy khách bị ảnh hưởng. |
+| Tác động | Ghi dữ liệu trong giao dịch phù hợp. Khi phải thực hiện lại một thao tác, tránh tạo thêm tác động ngoài ý muốn. Nếu chưa biết kết quả của yêu cầu gửi đến dịch vụ bên ngoài, kiểm tra kết quả trước khi gửi lại. | Kiểm thử lỗi giữa chừng, thực hiện lặp và phục hồi khi cần thiết. |
+| Thư viện phụ thuộc | Mỗi thư viện được thêm vào phải phục vụ mục đích cụ thể. Kiểm tra nguồn, giấy phép, khả năng tương thích, công sức học và vận hành; khóa phiên bản trong cấu hình. | Không thêm thư viện trùng chức năng hoặc sử dụng phiên bản không được kiểm soát. |
+| Bằng chứng kiểm thử | Kiểm thử cần xác nhận chức năng hoạt động đúng khi nhận dữ liệu hợp lệ, đồng thời kiểm tra cách chức năng xử lý dữ liệu không hợp lệ và những trường hợp nằm tại giới hạn cho phép. | Kết quả kiểm thử phải nêu rõ chức năng và môi trường đã được kiểm tra. Việc biên dịch thành công, kiểm tra cú pháp hoặc sử dụng thành phần mô phỏng không đủ để kết luận ứng dụng có thể hoạt động với cơ sở dữ liệu và các dịch vụ thực tế. |
 
 ## Cách viết mã
 
-Mã do dự án soạn tuân theo [quy tắc ngôn ngữ](DOCUMENTATION_GUIDE.md#ngôn-ngữ-và-cách-diễn-đạt); tên định danh và nội dung kỹ thuật sử dụng tiếng Anh. [Quy ước Java](CODE_CONVENTIONS.md) quy định cách đặt tên lớp, phương thức và thành phần. Đặt tên mô tả hành động hoặc đối tượng thực tế. Tuân theo quy ước ngôn ngữ và bố cục hiện có, không định dạng lại cả tệp trong một bản sửa nhỏ.
+Mã nguồn sử dụng tiếng Anh theo [quy tắc ngôn ngữ](DOCUMENTATION_GUIDE.md#ngôn-ngữ-và-cách-diễn-đạt). [Quy ước Java](CODE_CONVENTIONS.md) quy định tên lớp, phương thức và thành phần. Tên phải mô tả hành động hoặc đối tượng thực tế. Khi sửa một phần nhỏ, tuân thủ quy ước định dạng của tệp hiện có thay vì định dạng lại cả tệp.
 
-Hàm hoặc lớp có hợp đồng phức tạp cần mô tả mục đích, đầu vào, kết quả, lỗi, quyền và tác dụng phụ cần biết. Comment giải thích điều kiện bất biến hoặc lý do, không kể lại từng dòng mã. Giữ logic nghiệp vụ ở nơi có thể kiểm thử độc lập; tránh chuỗi helper chỉ chuyển tiếp tham số mà không có trách nhiệm rõ.
+Hàm hoặc lớp có cách sử dụng phức tạp cần giải thích mục đích, dữ liệu đầu vào, kết quả, lỗi, quyền và những thay đổi mà nó có thể gây ra. Chú thích mã giải thích vì sao một điều kiện phải được duy trì hoặc lý do lựa chọn cách xử lý; không kể lại từng dòng mã. Đặt quy tắc nghiệp vụ ở nơi có thể kiểm thử mà không cần khởi động toàn bộ ứng dụng. Tránh tạo chuỗi phương thức chỉ chuyển tiếp tham số mà không bổ sung công việc có ý nghĩa.
 
-Các chuỗi thông báo hướng đến người dùng được viết bằng tiếng Anh ở bundle nguồn và tra cứu bằng khóa, theo [quy tắc quốc tế hóa](LOCALIZATION.md); không đưa chuỗi đã dịch vào logic nghiệp vụ. Cấu hình service tuân theo [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ), không để framework hay image chọn cổng mặc định do thiếu cấu hình.
+Viết thông báo hướng đến người dùng bằng tiếng Anh trong tệp nguồn và tra cứu bằng khóa theo [quy tắc quốc tế hóa](LOCALIZATION.md). Cấu hình dịch vụ theo [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ).
 
-Thông báo lỗi cho biết điều gì không hợp lệ và cách xử lý khi có thể. Dùng mã lỗi ổn định đối với client; không trả stack trace, password, token hoặc dữ liệu người khác. Không trả thành công giả cho chức năng chưa hỗ trợ.
+Thông báo lỗi cho biết điều gì không hợp lệ và cách xử lý nếu người dùng có thể khắc phục. Giữ mã lỗi ổn định để máy khách nhận diện lỗi. Không trả thông tin về chuỗi lời gọi hàm, mật khẩu, thông tin xác thực hoặc dữ liệu của người khác. Không báo thành công khi chức năng chưa thực hiện được yêu cầu.
 
 ## Quy trình thực hiện và đồng bộ tài liệu
 
-1. Đọc yêu cầu, tài liệu chính, mã nguồn, cấu hình, schema/migration và kiểm thử liên quan. Đối chiếu [kiến trúc](ARCHITECTURE.md), [kế hoạch](IMPLEMENTATION_PLAN.md) hoặc [phạm vi CLI](CLI_CONTRACT.md) theo công việc. Khi thiết kế, hợp đồng và mã nguồn mâu thuẫn, xác định phạm vi, ghi rõ điểm cần quyết định; không sửa quy tắc để che lỗi hoặc dùng quy tắc của repo khác thay quyết định Inuz.
-2. Chọn thay đổi nhỏ nhất đáp ứng yêu cầu và tiêu chí nghiệm thu. Xác định dữ liệu, quyền, tương thích, tác dụng phụ, rủi ro vận hành.
-3. Sửa từ nguồn chính: quy tắc/hợp đồng được xác nhận, lớp nghiệp vụ, adapter, cấu hình hoặc generator phù hợp, rồi cập nhật người dùng hợp đồng. Không chỉ sửa file được sinh ra.
-4. Viết test hồi quy tái hiện lỗi hoặc yêu cầu, có ca thất bại. Chạy kiểm tra theo rủi ro và xem diff, gồm cả tệp mới.
-5. Cập nhật [tài liệu nền tảng](DOCUMENTATION_GUIDE.md) và [bản ghi cập nhật phiên bản](RECORDS_GUIDE.md) đúng loại; không sử dụng bản ghi lịch sử thay hợp đồng hiện hành; ghi lệnh, revision/môi trường, kết quả và giới hạn. Nếu thay đổi chưa đủ điều kiện, ghi phần còn mở.
+1. Đọc yêu cầu, tài liệu chính, mã nguồn, cấu hình, quy định cấu trúc và thay đổi cơ sở dữ liệu cùng các kiểm thử liên quan. Đối chiếu [kiến trúc](ARCHITECTURE.md), [kế hoạch](IMPLEMENTATION_PLAN.md) hoặc [hợp đồng CLI](CLI_CONTRACT.md) theo công việc. Nếu thiết kế và mã nguồn không khớp, xác định vấn đề cần quyết định. Không sửa quy tắc để che lỗi hoặc lấy quy tắc của dự án khác thay cho quyết định của Inuz.
+2. Chọn mức thay đổi nhỏ nhất đáp ứng yêu cầu và điều kiện nghiệm thu. Xác định dữ liệu, quyền truy cập, khả năng tương thích, tác động ngoài mong muốn và rủi ro khi vận hành.
+3. Sửa nơi quy định hoặc tạo ra nội dung: đặc tả đã được chấp thuận, lớp nghiệp vụ, lớp kết nối công nghệ, cấu hình hoặc công cụ sinh mã. Sau đó cập nhật thành phần sử dụng kết quả; không chỉ sửa tệp đã được sinh ra.
+4. Viết kiểm thử hồi quy tái hiện lỗi hoặc yêu cầu, bao gồm tình huống thao tác bị từ chối. Chạy kiểm tra theo mức rủi ro và đọc các thay đổi trong Git, kể cả tệp mới.
+5. Cập nhật [tài liệu nền tảng](DOCUMENTATION_GUIDE.md) và [bản ghi cập nhật phiên bản](RECORDS_GUIDE.md) đúng loại. Ghi lệnh, mã commit, môi trường, kết quả và giới hạn kiểm tra. Những việc chưa đáp ứng điều kiện hoàn thành được ghi tại bản ghi, không dùng bản ghi cũ thay cho quy định hiện hành.
 
 ## Kiểm soát độ phức tạp
 
-Trước khi thêm một lớp, module, thư viện hoặc hạ tầng, trả lời: nhu cầu nào đang tồn tại, giải pháp hiện có thiếu gì, cần học và vận hành thêm gì, cách xác minh và loại bỏ nó là gì. Nếu chưa có câu trả lời, giữ phương án trong kế hoạch thay vì đưa vào mã.
+Trước khi thêm một lớp, module, thư viện hoặc thành phần hạ tầng, xác định nhu cầu, lý do giải pháp hiện có chưa đáp ứng, công sức học và vận hành, cách kiểm tra và khả năng loại bỏ thành phần. Nếu chưa xác định được những nội dung này, ghi phương án vào kế hoạch thay vì đưa vào mã.
 
 | Mức | Dấu hiệu | Cách xử lý |
 |---|---|---|
-| Thấp | Một use case, một module, dùng công nghệ có sẵn, không đổi hợp đồng công khai. | Thực hiện một thay đổi nhỏ và chạy test tương ứng. |
-| Vừa | Thêm module/dependency, đổi schema, migration, hợp đồng hoặc có nhiều thành phần. | Tách theo kết quả kiểm chứng được; rà soát tương thích, dữ liệu và chi phí học. |
-| Cao | Đổi bảo mật/tenancy, nguồn xác thực, hạ tầng phân tán, ghi dữ liệu nhạy cảm hoặc tác động khó đảo ngược. | Xác nhận quyết định, thử trong môi trường cô lập, có tiêu chí dừng và phục hồi trước triển khai. |
+| Thấp | Thay đổi một chức năng trong một module bằng công nghệ có sẵn, không đổi giao diện công khai. | Thực hiện thay đổi nhỏ và kiểm thử chức năng bị ảnh hưởng. |
+| Vừa | Thêm module hoặc thư viện, thay đổi cấu trúc cơ sở dữ liệu, cách chuyển đổi dữ liệu, giao diện công khai hoặc nhiều thành phần. | Chia công việc thành phần có thể kiểm chứng; kiểm tra khả năng tương thích, dữ liệu và công sức học thêm. |
+| Cao | Thay đổi bảo mật, cách tách dữ liệu giữa các tổ chức, nguồn xác thực, hạ tầng phân tán, dữ liệu nhạy cảm hoặc thực hiện thao tác khó đảo ngược. | Xác nhận quyết định, thử trong môi trường biệt lập, xác định điều kiện dừng và cách phục hồi trước khi triển khai. |
 
-Mức cao không có nghĩa là cấm: cô lập tenant là yêu cầu cốt lõi và không được giảm an toàn để đơn giản hóa. Ngược lại, nhiều module CRUD không cần mô hình aggregate hoặc workflow tổng quát nếu chưa có quy tắc nghiệp vụ tương ứng.
+Mức độ phức tạp cao không đồng nghĩa với cấm triển khai. Tách dữ liệu giữa các tổ chức sử dụng hệ thống là yêu cầu bảo mật bắt buộc. Ngược lại, module chủ yếu tạo, đọc, cập nhật và xóa dữ liệu không cần mô hình tập hợp đối tượng nghiệp vụ hoặc cơ chế quy trình tổng quát nếu nghiệp vụ chưa đòi hỏi chúng.
 
 ## Đóng góp, review và bảo vệ nguồn
 
-Tạo nhánh tiếng Anh, commit theo Conventional Commits, ví dụ `docs(architecture): clarify module boundaries`. Pull request nêu mục đích, thay đổi trước/sau, phần dữ liệu/API/cấu hình bị ảnh hưởng, test đã chạy, giới hạn và cách khôi phục khi có. Người quản lý dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Xác định phiên bản phần mềm theo [Quy tắc phiên bản](VERSIONING.md), căn cứ vào bản chất và tác động của thay đổi; không suy ra phiên bản phần mềm từ phiên bản của bản ghi cập nhật tài liệu. Không sửa branch người khác hoặc ghi đè thay đổi không liên quan.
+Đặt tên nhánh và commit bằng tiếng Anh, theo Conventional Commits, ví dụ `docs(architecture): clarify module boundaries`. Yêu cầu hợp nhất mã (pull request) nêu mục đích, thay đổi trước và sau, dữ liệu, API hoặc cấu hình bị ảnh hưởng, kiểm thử đã chạy, giới hạn và cách phục hồi nếu có. Chủ dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Xác định phiên bản phần mềm theo [Quy tắc phiên bản](VERSIONING.md); không suy ra phiên bản phần mềm từ bản ghi cập nhật tài liệu. Không sửa nhánh của người khác hoặc ghi đè thay đổi không liên quan.
 
-Quyền sửa mã không đồng nghĩa với quyền triển khai, thay secret, ghi dữ liệu thực hoặc xóa tài nguyên. Chỉ thực hiện tác động vận hành được giao và đáp ứng điều kiện an toàn tương ứng.
+Quyền sửa mã không đồng nghĩa với quyền triển khai, thay khóa bí mật, ghi dữ liệu thực hoặc xóa tài nguyên. Chỉ thực hiện thao tác vận hành trong phạm vi được giao và đáp ứng các điều kiện an toàn.
 
-Giữ thông báo bản quyền, giấy phép, nguồn và ghi công của thành phần được phép dùng lại. Xác nhận quyền phân phối trước khi lấy dữ liệu hoặc code từ nguồn khác, nhất là khi chuyển từ kho riêng tư sang kho công khai. Tuyệt đối không commit env thật, khóa truy cập, backup, database, cache hoặc log nhạy cảm. Git ignore, Docker context và gói phân phối là các tập khác nhau; kiểm tra từng tập khi được tạo.
+Giữ thông báo bản quyền, giấy phép, nguồn và ghi công đối với thành phần được phép sử dụng lại. Xác nhận quyền phân phối trước khi lấy dữ liệu hoặc mã từ nguồn khác, nhất là khi chuyển từ kho riêng tư sang kho công khai. Không đưa tệp môi trường chứa cấu hình thực, khóa truy cập, bản sao lưu, dữ liệu cơ sở dữ liệu, dữ liệu lưu tạm hoặc nhật ký nhạy cảm vào Git. Việc bỏ qua tệp trong Git không bảo đảm tệp đó bị loại khỏi phạm vi đóng gói Docker hoặc gói phân phối; kiểm tra cả ba phạm vi.
 
 ## Kiểm chứng tương ứng với loại thay đổi
 
 | Thay đổi | Kiểm tra |
 |---|---|
-| Chỉ tài liệu | Nội dung, link, cấu trúc Markdown, ví dụ so với mã nguồn nếu đã có. |
-| Nghiệp vụ hoặc service | Unit test, ca sai quyền/đầu vào/trạng thái và hồi quy. |
-| Schema hoặc migration | Hợp đồng API, migration trên DB thử nghiệm, dữ liệu cũ, constraint và quyền. |
-| Tích hợp adapter | Kiểm thử công nghệ/phiên bản thật khi có môi trường; fake chỉ chứng minh phần điều phối. |
-| Script | Cú pháp, option, argv, exit code, dry-run, lỗi, thao tác lặp lại, môi trường cô lập. |
-| Build hoặc hạ tầng | Build, cấu hình thật, health, kiểm thử phạm vi được giao; ghi rõ nền tảng chưa chạy. |
+| Chỉ tài liệu | Đọc nội dung, kiểm tra liên kết, cấu trúc Markdown và đối chiếu ví dụ với mã nguồn nếu có. |
+| Nghiệp vụ hoặc dịch vụ | Kiểm thử đơn vị, quyền truy cập không hợp lệ, dữ liệu sai, trạng thái bất hợp lệ và lỗi từng được sửa. |
+| Cấu trúc hoặc chuyển đổi dữ liệu | Kiểm tra hợp đồng API, chạy chuyển đổi trên cơ sở dữ liệu thử nghiệm, dữ liệu cũ, ràng buộc và quyền. |
+| Lớp kết nối công nghệ | Kiểm thử với công nghệ và phiên bản thực tế khi có môi trường; thành phần mô phỏng chỉ xác nhận quá trình điều phối. |
+| Tập lệnh | Kiểm tra cú pháp, tùy chọn, đối số, mã thoát, chế độ xem trước không thực thi, lỗi, thao tác lặp và môi trường biệt lập. |
+| Biên dịch, đóng gói hoặc hạ tầng | Biên dịch và đóng gói, kiểm tra cấu hình thực tế, trạng thái hoạt động và phạm vi được giao; ghi rõ môi trường chưa kiểm tra. |
 
-Không yêu cầu chạy toàn bộ test hệ thống cho sửa tài liệu hoặc một lỗi nhỏ nếu không có rủi ro liên quan. Không dùng dữ liệu cần giữ để thử lệnh phá hủy. Không sửa guard bảo mật để test vượt qua.
+Không yêu cầu toàn bộ kiểm thử hệ thống cho thay đổi tài liệu hoặc lỗi nhỏ khi không có rủi ro liên quan. Không dùng dữ liệu cần giữ để kiểm thử lệnh xóa. Không thay đổi điều kiện bảo mật chỉ để kiểm thử thành công.
 
 [Điều hướng tài liệu](../NAVIGATION.md)

@@ -8,7 +8,7 @@ Phiên bản của Inuz sử dụng bốn thành phần số nguyên không âm,
 <major rework / announcement release>.<major release / major update / new feature>.<QoL / regular update>.<minor fix / hot fix>
 ```
 
-Dạng giá trị là `A.B.C.D`. Mỗi nhóm thuật ngữ trong cấu trúc trên tương ứng với một thành phần số; dấu gạch chéo phân cách các loại thay đổi thuộc cùng một cấp, không phải điều kiện yêu cầu thực hiện đồng thời các loại thay đổi. Quy tắc này áp dụng cho phiên bản phần mềm Inuz và các chuỗi phiên bản của [bản ghi cập nhật](RECORDS_GUIDE.md). Phiên bản phần mềm và phiên bản từng chuỗi bản ghi được quản lý độc lập. Phiên bản công nghệ bên ngoài, dependency, schema dữ liệu và migration tuân theo quy ước của thành phần sở hữu phiên bản.
+Dạng giá trị là `A.B.C.D`. Mỗi nhóm thuật ngữ trong cấu trúc trên tương ứng với một thành phần số; dấu gạch chéo phân cách các loại thay đổi thuộc cùng một cấp, không phải điều kiện yêu cầu thực hiện đồng thời các loại thay đổi. Quy tắc này áp dụng cho phiên bản phần mềm Inuz và các chuỗi phiên bản của [bản ghi cập nhật](RECORDS_GUIDE.md). Phiên bản phần mềm và phiên bản từng chuỗi bản ghi được quản lý độc lập. Phiên bản công nghệ bên ngoài, thư viện phụ thuộc, schema dữ liệu và tệp thay đổi cấu trúc cơ sở dữ liệu (migration) tuân theo quy ước của thành phần quản lý phiên bản đó.
 
 ## Ý nghĩa của từng thành phần
 
@@ -62,6 +62,6 @@ Việc chọn cấp phiên bản không thay thế đánh giá tương thích AP
 
 Mỗi chuỗi phiên bản phần mềm hoặc chuỗi bản ghi cập nhật được tăng độc lập theo quy tắc trên. Ghi phiên bản đã xác định nhất quán trong tên tệp và metadata bản ghi, hoặc trong cấu hình nguồn và thông tin phát hành đối với phần mềm. Không suy ra phiên bản phần mềm từ phiên bản tài liệu hoặc ngược lại.
 
-Giữ nguyên tên, phiên bản, tag, nội dung và dấu vân tay của bản ghi hoặc bản phát hành đã công bố. Áp dụng quy tắc hiện hành khi xác định phiên bản tiếp theo; ghi nhận đính chính theo [quy tắc tính bất biến](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính) thay vì đổi số phiên bản lịch sử.
+Giữ nguyên tên, phiên bản, tag, nội dung và dấu vân tay của bản ghi hoặc bản phát hành đã công bố, trừ ngoại lệ di chuyển bản ghi theo [quy tắc bảo toàn lịch sử](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính). Áp dụng quy tắc hiện hành khi xác định phiên bản tiếp theo; ghi nhận đính chính theo [quy tắc tính bất biến](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính) thay vì đổi số phiên bản lịch sử.
 
 [Điều hướng tài liệu](../NAVIGATION.md)

@@ -1,7 +1,5 @@
 # Điều hướng tài liệu
 
-Chọn tài liệu theo nội dung cần tra cứu.
-
 | Nội dung | Tài liệu |
 |---|---|
 | Tổng quan | [Inuz](README.md) |
@@ -17,4 +15,3 @@ Chọn tài liệu theo nội dung cần tra cứu.
 | Kế hoạch, tiến độ và lịch sử | [Bản ghi cập nhật phiên bản](documents/records/INDEX.md) |
 | Tra cứu | [Thuật ngữ](documents/GLOSSARY.md), [tài liệu tham khảo kỹ thuật](documents/REFERENCES.md) |
 
-[Điều hướng tài liệu](NAVIGATION.md)
