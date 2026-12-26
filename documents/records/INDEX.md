@@ -6,6 +6,7 @@ Tra cứu các bản ghi theo loại cập nhật. Cách đặt tên, phiên b�
 
 - [Kế hoạch](plans/INDEX.md).
 - [Cập nhật](updates/INDEX.md).
+- [Ghi chú](notes/INDEX.md).
 - [Bản ghi cập nhật lịch sử](../updates/INDEX.md).
 
 [Điều hướng tài liệu](../../NAVIGATION.md)
