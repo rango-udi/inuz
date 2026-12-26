@@ -8,7 +8,7 @@ Các bản ghi được tổ chức theo loại cập nhật, có phiên bản v
 
 | Loại bản ghi cập nhật | Mục đích |
 |---|---|
-| `plans/` | Phạm vi dự kiến, lý do, phương án, giai đoạn, rủi ro, tiêu chí chuyển tiếp, quyết định còn mở. |
+| `plans/` | Mục tiêu và phạm vi dự kiến, lý do, phương án, từng giai đoạn, rủi ro, điều kiện chuyển sang giai đoạn tiếp theo và quyết định còn mở. |
 | `checklists/` | Danh sách việc gắn với yêu cầu, tiêu chí kiểm, trạng thái, bằng chứng và lịch sử hoàn thành. |
 | `notes/` | Ghi chú hoặc quyết định có thời điểm; quy tắc có hiệu lực được chuyển vào tài liệu nền tảng. |
 | `updates/` | Thay đổi đã thực hiện, hành vi trước và sau, tác động, lý do lựa chọn, tương thích và kiểm chứng. |
@@ -28,17 +28,28 @@ Tên tệp mới dùng dạng:
 
 Áp dụng đầy đủ ý nghĩa của bốn thành phần `A.B.C.D`, điều kiện lựa chọn cấp và cách tăng số trong [Quy tắc phiên bản](VERSIONING.md). Mỗi chuỗi bản ghi cùng chủ đề có phiên bản độc lập với phiên bản phần mềm, thư viện phụ thuộc, dữ liệu và migration. Phần tên tiếng Anh chữ thường, phân cách dấu gạch ngang; ngày trong tên tệp phải khớp ngày ghi trong bản ghi.
 
-Mỗi bản ghi có thời điểm cập nhật dạng `hh:mm:ss dd/mm/yyyy UTC+07:00` (24 giờ), số phiên bản, mục tiêu, lý do, phạm vi, nội dung, đánh giá, kết quả, bằng chứng, phần chưa hoàn thành hoặc không áp dụng. Bản cũ thiếu giờ được giữ nguyên, không tự tạo thời điểm lịch sử.
+Mỗi bản ghi có thời điểm cập nhật dạng `hh:mm:ss dd/mm/yyyy UTC+07:00` (24 giờ), số phiên bản, loại bản ghi thể hiện qua thư mục, trạng thái phù hợp với nội dung và mục đích. Ghi rõ các phần cần thiết:
+
+- Mục tiêu, nguyên nhân hoặc lý do; căn cứ đã xác minh.
+- Nội dung và phạm vi, bao gồm thành phần, tệp, môi trường, commit và phần nằm ngoài phạm vi khi có.
+- Chẩn đoán hoặc đánh giá, tác động, rủi ro, phương án và giới hạn. Phân biệt dữ kiện với nhận định, giả thuyết hoặc công việc dự kiến.
+- Kết quả, phạm vi đạt và chưa đạt, điều kiện cần đáp ứng.
+- Bằng chứng kiểm chứng, như commit, lần chạy tự động, kết quả lệnh, kiểm thử hoặc tài liệu nguồn; không suy diễn từ kết quả chưa có.
+- Phần còn lại, phụ thuộc, bước tiếp theo và tài liệu nền tảng liên quan. Ghi “Không áp dụng” hoặc “Không có” khi thực sự không cần, không bỏ thông tin khiến người đọc khó xác định phạm vi.
+
+Không cần một tệp mẫu riêng nếu cấu trúc theo loại dưới đây đã đủ để sử dụng. Bản cũ thiếu giờ hoặc thông tin được giữ nguyên; không tự tạo thời điểm hoặc kết quả lịch sử.
 
 ## Nội dung theo loại
 
 Bản cập nhật có các phần: **Nội dung cập nhật**, **Lý do và nguyên nhân**, **Hướng cập nhật và lý do lựa chọn**, **Kiểm chứng và giới hạn**. Mô tả trước/sau, file, API, schema, script hoặc cấu hình bị ảnh hưởng; ghi tương thích, cách áp dụng và phục hồi nếu có. Chẩn đoán đã xác định cần căn cứ; giả thuyết ghi rõ. Khi kiểm chứng, ghi lệnh đã chạy, commit được kiểm tra, môi trường, kết quả đạt hoặc không đạt, những kiểm tra chưa chạy hoặc bị bỏ qua cùng lý do. Không gọi build, mock hoặc kiểm tra cú pháp là nghiệm thu tích hợp.
 
-Checklist dẫn tới yêu cầu hoặc kế hoạch gốc, gồm cách sử dụng, công việc, tiêu chí hoàn thành, và lịch sử hoàn thành. Mỗi mục đã hoàn thành phải có bằng chứng đủ phạm vi; mục dừng do phụ thuộc vẫn còn mở. Checklist không tăng phiên bản bản cập nhật nếu chỉ ghi công việc của cùng đợt. Không đưa checklist theo phiên vào hướng dẫn ổn định. 
+Danh sách công việc (checklist) dẫn tới yêu cầu hoặc kế hoạch gốc, gồm cách sử dụng, danh sách công việc và điều kiện hoàn thành từng mục, cùng lịch sử hoàn thành. Ghi rõ bản cập nhật hoặc kế hoạch mà danh sách đối chiếu. Mỗi mục đã hoàn thành phải có bằng chứng đủ phạm vi; mục dừng do phụ thuộc vẫn còn mở. Việc ghi danh sách công việc của cùng đợt không làm tăng phiên bản bản cập nhật thêm lần nữa. Không đưa danh sách theo đợt vào hướng dẫn ổn định.
 
-Report tổng hợp các update liên quan theo phạm vi, phân tích tác động, đánh đổi và rủi ro, kiểm chứng và giới hạn, kết luận và khuyến nghị. Chỉ lập khi có nhu cầu tổng hợp đáng kể, nhịp rà soát 30 bản cập nhật có thể áp dụng cho chuỗi dài; không tự lập báo cáo chỉ vì đủ số lượng. Report ngoài nhịp ghi rõ lý do; phiên bản báo cáo không tự chứng minh ổn định.
+Báo cáo tổng hợp các bản cập nhật liên quan theo phạm vi; có các phần **Phạm vi và tác động**, **Tổng hợp và đánh giá**, **Kiểm chứng và giới hạn**, **Kết luận và khuyến nghị**. Phân tích đánh đổi, rủi ro còn lại và dẫn liên kết tới các bản cập nhật nguồn, gồm phiên bản cuối trong phạm vi báo cáo. Chỉ lập khi có nhu cầu tổng hợp đáng kể, nhịp rà soát 30 bản cập nhật có thể áp dụng cho chuỗi dài; không tự lập báo cáo chỉ vì đủ số lượng. Báo cáo ngoài nhịp ghi rõ lý do cần tổng hợp và phạm vi ảnh hưởng; phiên bản báo cáo không tự chứng minh ổn định.
 
-Release chỉ dành cho phần mềm được xác nhận phát hành. Ghi phiên bản phần mềm, revision, trạng thái phát hành, phạm vi, tương thích, nâng cấp/phục hồi, kiểm chứng, giới hạn và căn cứ ổn định. Liên kết update/report nguồn. Không tạo bản ghi phát hành cho kế hoạch, bản nháp, kết quả xây dựng hoặc kết quả kiểm thử bằng thành phần mô phỏng.
+Bản ghi phát hành chỉ dành cho phần mềm được xác nhận phát hành. Ghi phiên bản phần mềm, commit, ngày, trạng thái phát hành và căn cứ xác nhận. Các phần gồm **Phạm vi phát hành**, **Thay đổi và tương thích**, **Nâng cấp và khôi phục**, **Kiểm chứng và giới hạn**, **Xác nhận ổn định** nếu công bố ổn định. Liên kết bản cập nhật hoặc báo cáo nguồn, nêu thay đổi cấu trúc dữ liệu, thư viện phụ thuộc và vấn đề còn biết. Không tạo bản ghi phát hành cho kế hoạch, bản nháp, kết quả xây dựng hoặc kết quả kiểm thử bằng thành phần mô phỏng.
+
+Kế hoạch mô tả lựa chọn, điều kiện chuyển tiếp và quyết định chưa chốt; ghi chú có thời điểm lưu nhận định và quyết định, nhưng quy tắc có hiệu lực phải được đưa vào tài liệu nền tảng. Nếu kế hoạch mới thay thế kế hoạch cũ, ghi phạm vi thay thế trong bản mới, cập nhật danh mục để người đọc nhận biết kế hoạch hiện hành, không sửa bản kế hoạch trước đó. Với lỗi, ghi điều kiện tái hiện, triệu chứng, ảnh hưởng, nguyên nhân đã kiểm chứng hoặc giả thuyết và tình trạng xử lý.
 
 ## Tính bất biến và đính chính
 
@@ -46,6 +57,6 @@ Sau khi hợp nhất vào main, giữ nguyên tên, nội dung, ngày, phiên b�
 
 Khi chủ dự án chấp thuận việc hợp nhất hoặc loại bỏ một vị trí lưu trữ dư thừa, có thể di chuyển bản ghi và sửa những liên kết tương đối bị ảnh hưởng nếu cần để người đọc tiếp tục tra cứu. Giữ nguyên tên tệp, phiên bản, thời điểm, nội dung và bằng chứng; không viết lại lịch sử commit. Bản ghi mới phải nêu đường dẫn trước và sau, những liên kết đã sửa, Git blob SHA trước và sau, cùng liên kết đến commit chứa bản gốc. Không áp dụng ngoại lệ này cho việc chỉnh sửa nội dung lịch sử thông thường. Tag và GitHub Release đã công bố giữ nguyên; phát hành sửa sai dùng phiên bản kế tiếp.
 
-Khi rà soát thay đổi, đối chiếu bản ghi cũ với revision trước để xác nhận không bị sửa hoặc xóa. Đăng ký Git blob SHA của mọi bản ghi trong `.github/documentation/record-integrity.json` và đường dẫn tương thích trong `.github/documentation/legacy-paths.json`. Trong các cập nhật thông thường, chỉ thêm mục mới, không đổi hoặc xóa dấu vân tay cũ. Với lần di chuyển được chấp thuận như trên, thay đường dẫn và dấu vân tay của bản ghi bị ảnh hưởng trong danh sách kiểm tra; giữ dấu vân tay gốc trong bản ghi cập nhật mới. Đối chiếu danh sách với cây Git trước khi hợp nhất. Khi xây dựng công cụ kiểm tra tự động, công cụ phải từ chối việc sửa hoặc xóa bản ghi đã đăng ký nếu không có ngoại lệ được chấp thuận và ghi nhận. Không yêu cầu người đọc cài công cụ quản trị chỉ để tra cứu tài liệu.
+Khi rà soát thay đổi, đối chiếu bản ghi cũ với commit trước để xác nhận không bị sửa hoặc xóa. Đăng ký Git blob SHA của mọi bản ghi trong `.github/documentation/record-integrity.json` và đường dẫn tương thích trong `.github/documentation/legacy-paths.json`. Trong các cập nhật thông thường, chỉ thêm mục mới, không đổi hoặc xóa dấu vân tay cũ. Với lần di chuyển được chấp thuận như trên, thay đường dẫn và dấu vân tay của bản ghi bị ảnh hưởng trong danh sách kiểm tra; giữ dấu vân tay gốc trong bản ghi cập nhật mới. Đối chiếu danh sách với cây Git trước khi hợp nhất. Khi xây dựng công cụ kiểm tra tự động, công cụ phải từ chối việc sửa hoặc xóa bản ghi đã đăng ký nếu không có ngoại lệ được chấp thuận và ghi nhận. Không yêu cầu người đọc cài công cụ quản trị chỉ để tra cứu tài liệu.
 
 [Điều hướng tài liệu](../NAVIGATION.md)

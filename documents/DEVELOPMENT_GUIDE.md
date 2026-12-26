@@ -23,7 +23,7 @@ Những nguyên tắc dưới đây áp dụng khi thiết kế, viết, rà so�
 
 Mã nguồn sử dụng tiếng Anh theo [quy tắc ngôn ngữ](DOCUMENTATION_GUIDE.md#ngôn-ngữ-và-cách-diễn-đạt). [Quy ước Java](CODE_CONVENTIONS.md) quy định tên lớp, phương thức và thành phần. Tên phải mô tả hành động hoặc đối tượng thực tế. Khi sửa một phần nhỏ, tuân thủ quy ước định dạng của tệp hiện có thay vì định dạng lại cả tệp.
 
-Hàm hoặc lớp có cách sử dụng phức tạp cần giải thích mục đích, dữ liệu đầu vào, kết quả, lỗi, quyền và những thay đổi mà nó có thể gây ra. Chú thích mã giải thích vì sao một điều kiện phải được duy trì hoặc lý do lựa chọn cách xử lý; không kể lại từng dòng mã. Đặt quy tắc nghiệp vụ ở nơi có thể kiểm thử mà không cần khởi động toàn bộ ứng dụng. Tránh tạo chuỗi phương thức chỉ chuyển tiếp tham số mà không bổ sung công việc có ý nghĩa.
+Hàm hoặc lớp có cách sử dụng phức tạp cần giải thích mục đích, dữ liệu đầu vào, kết quả, lỗi, quyền và những thay đổi mà nó có thể gây ra. Trước khi tạo một giao diện, kiểm tra xem có thành phần nào thực sự cần gọi hoặc thay cách thực hiện hay không; không tạo giao diện cho mọi lớp chỉ để khớp cấu trúc gói. Chú thích mã giải thích vì sao một điều kiện phải được duy trì hoặc lý do lựa chọn cách xử lý; không kể lại từng dòng mã. Đặt quy tắc nghiệp vụ ở nơi có thể kiểm thử mà không cần khởi động toàn bộ ứng dụng. Tránh tạo chuỗi phương thức chỉ chuyển tiếp tham số mà không bổ sung công việc có ý nghĩa.
 
 Viết thông báo hướng đến người dùng bằng tiếng Anh trong tệp nguồn và tra cứu bằng khóa theo [quy tắc quốc tế hóa](LOCALIZATION.md). Cấu hình dịch vụ theo [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ).
 
@@ -31,8 +31,8 @@ Thông báo lỗi cho biết điều gì không hợp lệ và cách xử lý n�
 
 ## Quy trình thực hiện và đồng bộ tài liệu
 
-1. Đọc yêu cầu, tài liệu chính, mã nguồn, cấu hình, quy định cấu trúc và thay đổi cơ sở dữ liệu cùng các kiểm thử liên quan. Đối chiếu [kiến trúc](ARCHITECTURE.md), [kế hoạch](IMPLEMENTATION_PLAN.md) hoặc [hợp đồng CLI](CLI_CONTRACT.md) theo công việc. Nếu thiết kế và mã nguồn không khớp, xác định vấn đề cần quyết định. Không sửa quy tắc để che lỗi hoặc lấy quy tắc của dự án khác thay cho quyết định của Inuz.
-2. Chọn mức thay đổi nhỏ nhất đáp ứng yêu cầu và điều kiện nghiệm thu. Xác định dữ liệu, quyền truy cập, khả năng tương thích, tác động ngoài mong muốn và rủi ro khi vận hành.
+1. Đọc yêu cầu, tài liệu chính, mã nguồn, cấu hình, quy định cấu trúc và thay đổi cơ sở dữ liệu cùng các kiểm thử liên quan. Đối chiếu [kiến trúc](ARCHITECTURE.md), [kế hoạch](records/plans/INDEX.md) hoặc [hợp đồng CLI](CLI_CONTRACT.md) theo công việc. Nếu thiết kế và mã nguồn không khớp, xác định vấn đề cần quyết định. Không sửa quy tắc để che lỗi hoặc lấy quy tắc của dự án khác thay cho quyết định của Inuz.
+2. Chọn mức thay đổi nhỏ nhất đáp ứng yêu cầu và điều kiện nghiệm thu. Với nền tảng dùng chung, bắt đầu từ một thao tác thực tế có thể kiểm tra từ lúc nhận yêu cầu đến khi lưu và trả kết quả; chỉ mở rộng khi công việc này đạt điều kiện. Xác định dữ liệu, quyền truy cập, khả năng tương thích, tác động ngoài mong muốn và rủi ro khi vận hành.
 3. Sửa nơi quy định hoặc tạo ra nội dung: đặc tả đã được chấp thuận, lớp nghiệp vụ, lớp kết nối công nghệ, cấu hình hoặc công cụ sinh mã. Sau đó cập nhật thành phần sử dụng kết quả; không chỉ sửa tệp đã được sinh ra.
 4. Viết kiểm thử hồi quy tái hiện lỗi hoặc yêu cầu, bao gồm tình huống thao tác bị từ chối. Chạy kiểm tra theo mức rủi ro và đọc các thay đổi trong Git, kể cả tệp mới.
 5. Cập nhật [tài liệu nền tảng](DOCUMENTATION_GUIDE.md) và [bản ghi cập nhật phiên bản](RECORDS_GUIDE.md) đúng loại. Ghi lệnh, mã commit, môi trường, kết quả và giới hạn kiểm tra. Những việc chưa đáp ứng điều kiện hoàn thành được ghi tại bản ghi, không dùng bản ghi cũ thay cho quy định hiện hành.
@@ -47,13 +47,13 @@ Trước khi thêm một lớp, module, thư viện hoặc thành phần hạ t�
 | Vừa | Thêm module hoặc thư viện, thay đổi cấu trúc cơ sở dữ liệu, cách chuyển đổi dữ liệu, giao diện công khai hoặc nhiều thành phần. | Chia công việc thành phần có thể kiểm chứng; kiểm tra khả năng tương thích, dữ liệu và công sức học thêm. |
 | Cao | Thay đổi bảo mật, cách tách dữ liệu giữa các tổ chức, nguồn xác thực, hạ tầng phân tán, dữ liệu nhạy cảm hoặc thực hiện thao tác khó đảo ngược. | Xác nhận quyết định, thử trong môi trường biệt lập, xác định điều kiện dừng và cách phục hồi trước khi triển khai. |
 
-Mức độ phức tạp cao không đồng nghĩa với cấm triển khai. Tách dữ liệu giữa các tổ chức sử dụng hệ thống là yêu cầu bảo mật bắt buộc. Ngược lại, module chủ yếu tạo, đọc, cập nhật và xóa dữ liệu không cần mô hình tập hợp đối tượng nghiệp vụ hoặc cơ chế quy trình tổng quát nếu nghiệp vụ chưa đòi hỏi chúng.
+Khi chưa xác định được yêu cầu cụ thể, không biến danh mục module và thư viện thành danh sách bắt buộc triển khai. Mức độ phức tạp cao không đồng nghĩa với cấm triển khai. Tách dữ liệu giữa các tổ chức sử dụng hệ thống là yêu cầu bảo mật bắt buộc. Ngược lại, module chủ yếu tạo, đọc, cập nhật và xóa dữ liệu không cần mô hình tập hợp đối tượng nghiệp vụ hoặc cơ chế quy trình tổng quát nếu nghiệp vụ chưa đòi hỏi chúng.
 
 ## Đóng góp, review và bảo vệ nguồn
 
 Đặt tên nhánh và commit bằng tiếng Anh, theo Conventional Commits, ví dụ `docs(architecture): clarify module boundaries`. Yêu cầu hợp nhất mã (pull request) nêu mục đích, thay đổi trước và sau, dữ liệu, API hoặc cấu hình bị ảnh hưởng, kiểm thử đã chạy, giới hạn và cách phục hồi nếu có. Chủ dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Xác định phiên bản phần mềm theo [Quy tắc phiên bản](VERSIONING.md); không suy ra phiên bản phần mềm từ bản ghi cập nhật tài liệu. Không sửa nhánh của người khác hoặc ghi đè thay đổi không liên quan.
 
-Quyền sửa mã không đồng nghĩa với quyền triển khai, thay khóa bí mật, ghi dữ liệu thực hoặc xóa tài nguyên. Chỉ thực hiện thao tác vận hành trong phạm vi được giao và đáp ứng các điều kiện an toàn.
+Khi thay đổi tài liệu có ảnh hưởng đến cách hành xử của chương trình, ghi rõ yêu cầu nào được sửa, quyết định nào vẫn cần chủ dự án chấp thuận và các thành phần cần kiểm tra khi triển khai. Quyền sửa mã không đồng nghĩa với quyền triển khai, thay khóa bí mật, ghi dữ liệu thực hoặc xóa tài nguyên. Chỉ thực hiện thao tác vận hành trong phạm vi được giao và đáp ứng các điều kiện an toàn.
 
 Giữ thông báo bản quyền, giấy phép, nguồn và ghi công đối với thành phần được phép sử dụng lại. Xác nhận quyền phân phối trước khi lấy dữ liệu hoặc mã từ nguồn khác, nhất là khi chuyển từ kho riêng tư sang kho công khai. Không đưa tệp môi trường chứa cấu hình thực, khóa truy cập, bản sao lưu, dữ liệu cơ sở dữ liệu, dữ liệu lưu tạm hoặc nhật ký nhạy cảm vào Git. Việc bỏ qua tệp trong Git không bảo đảm tệp đó bị loại khỏi phạm vi đóng gói Docker hoặc gói phân phối; kiểm tra cả ba phạm vi.
 

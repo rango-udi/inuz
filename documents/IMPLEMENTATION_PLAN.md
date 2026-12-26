@@ -2,6 +2,6 @@
 
 # Kế hoạch xây dựng Inuz
 
-Tra cứu [bản ghi kế hoạch](records/plans/0.1.0.0_23122026_inuz-implementation-plan.md) và [phần bổ sung về quốc tế hóa và cổng dịch vụ](records/plans/0.1.1.0_23122026_localization-and-port-allocation.md) tại [danh mục kế hoạch](records/plans/INDEX.md).
+Tra cứu [kế hoạch xây dựng hiện hành và các bản kế hoạch trước](records/plans/INDEX.md). Bản kế hoạch khởi tạo vẫn được giữ tại [đường dẫn lịch sử](records/plans/0.1.0.0_23122026_inuz-implementation-plan.md) để đối chiếu.
 
 [Điều hướng tài liệu](../NAVIGATION.md)

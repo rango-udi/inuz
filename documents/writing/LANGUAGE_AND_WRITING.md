@@ -18,7 +18,7 @@ Không sử dụng một thuật ngữ chưa được giải thích để địn
 
 Giữ nguyên tên công nghệ, định danh mã nguồn, lệnh, thuộc tính cấu hình, tên giao thức và các thuật ngữ kỹ thuật thực sự cần thiết. Ví dụ, giữ `PlaceOrderUseCase`, `spring.messages.basename`, `--wait` và Docker Compose; phần diễn giải cần nói rõ chúng làm gì. Không thay định danh tiếng Anh bằng một tên tiếng Việt không tồn tại trong mã nguồn.
 
-Không sử dụng tiếng Anh xen giữa câu chỉ để rút ngắn phần diễn giải. Chẳng hạn, thay cách viết “sync mapping host/container, health check và migration” bằng mô tả các địa chỉ kết nối, cổng công bố, lệnh kiểm tra trạng thái và công cụ thay đổi cấu trúc cơ sở dữ liệu cần cập nhật. Khi một thuật ngữ tiếng Anh thực sự cần thiết, giải thích bằng tiếng Việt ở lần dùng đầu tiên và sử dụng nhất quán trong tài liệu. Không thay một từ kỹ thuật bằng một từ tiếng Việt khó hiểu hơn.
+Không sử dụng tiếng Anh xen giữa câu chỉ để rút ngắn phần diễn giải. Chẳng hạn, thay cách viết “sync mapping host/container, health check và migration” bằng mô tả các địa chỉ kết nối, cổng công bố, lệnh kiểm tra trạng thái và công cụ thay đổi cấu trúc cơ sở dữ liệu cần cập nhật. Khi một thuật ngữ tiếng Anh thực sự cần thiết, giải thích bằng tiếng Việt ở lần dùng đầu tiên và sử dụng nhất quán trong tài liệu. Không thay một từ kỹ thuật bằng một từ tiếng Việt khó hiểu hơn. Rà lại cụm từ lặp và cách dịch máy móc, chẳng hạn “vùng lưu dữ liệu dữ liệu”, “cấu hình môi trường (cấu hình môi trường)” hoặc “kiểm tra trạng thái kiểm tra trạng thái hoạt động”. Giữ những thuật ngữ có tên chính thức trong hợp đồng; phần giải thích nêu hành vi cụ thể thay vì ghép cả từ tiếng Việt và tiếng Anh có cùng nghĩa.
 
 Không tạo thuật ngữ hoặc lớp khái niệm mới nếu có thể mô tả trực tiếp đối tượng và công việc thực tế. Các từ chỉ mang nghĩa bao quát, chẳng hạn “riêng”, “tự động”, “mặc định”, “tương ứng”, “liên quan” và “hỗ trợ”, chỉ giữ khi bổ sung thông tin có ích. Khi mô tả cơ chế, xác định nguồn dữ liệu, điều kiện xử lý, hành động và kết quả thay cho những từ có nghĩa chung.
 
@@ -28,14 +28,14 @@ Chỉ giữ câu, đoạn, bảng, tiêu đề, ví dụ và liên kết khi ch�
 
 Duy trì một tài liệu chính cho mỗi quy tắc hoặc hợp đồng. Tài liệu khác liên kết đến nội dung chính và chỉ giải thích cách áp dụng trong phạm vi của mình. Ví dụ, quy tắc phân bổ cổng thuộc [tài liệu vận hành](../OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ); [hợp đồng CLI](../CLI_CONTRACT.md) mô tả cách lệnh kiểm tra và phản hồi khi cấu hình không đạt. [Quy tắc phiên bản](../VERSIONING.md) định nghĩa đầy đủ bốn thành phần số; tài liệu liên quan chỉ dẫn đến quy tắc và giải thích cách áp dụng.
 
-Không giữ số thứ tự bảng, ví dụ hoặc phần chỉ do chúng xuất hiện trong một tài liệu trước đó. Khi tên mô tả đã giúp người đọc hiểu nội dung, chỉ cần tên đó. Kiểm tra toàn bộ tham chiếu trước khi loại bỏ số hoặc đổi tiêu đề. Không xóa nội dung hữu ích, bằng chứng lịch sử, định danh kỹ thuật hay liên kết cần thiết vì muốn giảm độ dài.
+Không giữ số thứ tự bảng, ví dụ hoặc phần chỉ do chúng xuất hiện trong một tài liệu trước đó. Khi tên mô tả đã giúp người đọc hiểu nội dung, chỉ cần tên đó. Kiểm tra toàn bộ tham chiếu trước khi loại bỏ số hoặc đổi tiêu đề. Không xóa nội dung hữu ích, bằng chứng lịch sử, định danh kỹ thuật hay liên kết cần thiết vì muốn giảm độ dài. Khi một ví dụ được rút gọn để giải thích một ý, ghi rõ phần minh họa và phần cần thiết để chạy thực tế; đối chiếu với ví dụ liên quan để không tạo ra tên, kiểu dữ liệu hoặc yêu cầu trái nhau.
 
 ## Kiểm tra trước khi hoàn tất
 
 - Người chưa biết Inuz có thể hiểu mục đích, cách thực hiện và kết quả không?
 - Một câu có đòi hỏi người đọc tự hiểu nhiều từ khóa hoặc mối quan hệ chưa được giải thích không?
 - Mỗi thuật ngữ được giữ lại có cần thiết để đối chiếu với mã nguồn, công nghệ hoặc một khái niệm kỹ thuật không?
-- Các điều kiện, yêu cầu, quyền, trường hợp ngoại lệ và thông tin kỹ thuật còn đầy đủ không?
+- Các điều kiện, yêu cầu, quyền, trường hợp ngoại lệ và thông tin kỹ thuật còn đầy đủ không? Người đọc có biết khi nào một việc được thực hiện, từ chối hoặc chưa thể xác định kết quả không?
 - Đoạn, bảng và tiêu đề có bổ sung thông tin hay chỉ nhắc lại phần khác?
 - Khi lược bỏ hoặc di chuyển nội dung, người đọc vẫn tìm được tài liệu chính và các bản ghi lịch sử vẫn tra cứu được không?
 

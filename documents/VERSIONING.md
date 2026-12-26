@@ -60,7 +60,7 @@ Việc chọn cấp phiên bản không thay thế đánh giá tương thích AP
 
 ## Áp dụng và bảo toàn lịch sử
 
-Mỗi chuỗi phiên bản phần mềm hoặc chuỗi bản ghi cập nhật được tăng độc lập theo quy tắc trên. Ghi phiên bản đã xác định nhất quán trong tên tệp và metadata bản ghi, hoặc trong cấu hình nguồn và thông tin phát hành đối với phần mềm. Không suy ra phiên bản phần mềm từ phiên bản tài liệu hoặc ngược lại.
+Mỗi chuỗi phiên bản phần mềm hoặc chuỗi bản ghi cập nhật được tăng độc lập theo quy tắc trên. Ghi phiên bản đã xác định nhất quán trong tên tệp và phần thông tin của bản ghi, hoặc trong cấu hình nguồn và thông tin phát hành đối với phần mềm. Với bản ghi mới cùng chuỗi, phiên bản phải lớn hơn phiên bản trước. Tài liệu chỉ ra bản ghi trước đó để người đọc đối chiếu; không dùng số phiên bản của một chuỗi khác để tăng phiên bản. Không suy ra phiên bản phần mềm từ phiên bản tài liệu hoặc ngược lại.
 
 Giữ nguyên tên, phiên bản, tag, nội dung và dấu vân tay của bản ghi hoặc bản phát hành đã công bố, trừ ngoại lệ di chuyển bản ghi theo [quy tắc bảo toàn lịch sử](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính). Áp dụng quy tắc hiện hành khi xác định phiên bản tiếp theo; ghi nhận đính chính theo [quy tắc tính bất biến](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính) thay vì đổi số phiên bản lịch sử.
 

@@ -2,6 +2,7 @@
 
 # Bản ghi cập nhật
 
+- [0.1.5.0 — Rà soát sâu và hoàn thiện bộ tài liệu Inuz](0.1.5.0_26122026_deep-documentation-review.md).
 - [0.1.4.0 — Chuẩn hóa ngôn ngữ, lối hành văn và tổ chức tài liệu](0.1.4.0_26122026_documentation-standardization.md).
 - [0.1.3.0 — Bổ sung tài liệu tham chiếu về ngôn ngữ và lối hành văn](0.1.3.0_26122026_language-and-writing-reference.md).
 - [0.1.2.0 — Bổ sung quốc tế hóa và quy tắc phân bổ cổng](0.1.2.0_23122026_localization-and-port-policy.md).
