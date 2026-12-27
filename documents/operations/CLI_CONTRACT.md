@@ -1,4 +1,4 @@
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Hợp đồng giao diện dòng lệnh Inuz
 
@@ -58,7 +58,7 @@ Với những lệnh chỉ định dịch vụ như `start`, `stop`, `restart`, 
 | Tiêu hủy | `destroy` | Xóa dữ liệu hoặc tài nguyên được chỉ định. |
 
 
-## 1. Lệnh cốt lõi
+## Lệnh cốt lõi
 
 ### `help` — Xem danh mục lệnh
 
@@ -127,7 +127,7 @@ Hiển thị phiên bản Inuz CLI, phiên bản cấu trúc cấu hình và th�
 ```
 
 
-## 2. Lệnh quản lý vòng đời
+## Lệnh quản lý vòng đời
 
 ### `bootstrap` — Khởi tạo môi trường
 
@@ -298,7 +298,7 @@ Nếu chỉ gỡ một nhóm dịch vụ, giữ mạng mà dịch vụ khác cò
 ```
 
 
-## 3. Lệnh giám sát
+## Lệnh giám sát
 
 ### `status` — Xem tổng quan hệ thống
 
@@ -418,7 +418,7 @@ Kết quả phải phân biệt dịch vụ sẵn sàng (`healthy`), không đ�
 ```
 
 
-## 4. Lệnh tài liệu
+## Lệnh tài liệu
 
 ### `docs` — Mở tài liệu dự án
 
@@ -434,13 +434,13 @@ Mở tài liệu Markdown tương ứng bằng ứng dụng mặc định của 
 
 | Tùy chọn | Tài liệu | Mô tả |
 |---|---|---|
-| Không có tùy chọn | Trang điều hướng | Mở [trang điều hướng](../NAVIGATION.md). |
-| `--architecture` | [Kiến trúc](ARCHITECTURE.md) | Mô tả thành phần, module và luồng giao tiếp. |
+| Không có tùy chọn | Trang điều hướng | Mở [trang điều hướng](../INDEX.md). |
+| `--architecture` | [Kiến trúc](../design/ARCHITECTURE.md) | Mô tả thành phần, module và luồng giao tiếp. |
 | `--deployment` | [Vận hành](OPERATIONS_AND_TESTING.md) | Hướng dẫn triển khai ứng dụng máy chủ và các dịch vụ. |
-| `--docker` | [Đóng gói và triển khai](OPERATIONS_AND_TESTING.md#112-đóng-gói-và-triển-khai) | Quy tắc Docker Compose, cấu hình dịch vụ và phân bổ cổng. |
+| `--docker` | [Đóng gói và triển khai](OPERATIONS_AND_TESTING.md#đóng-gói-và-triển-khai) | Quy tắc Docker Compose, cấu hình dịch vụ và phân bổ cổng. |
 | `--environment` | [Cấu hình môi trường](OPERATIONS_AND_TESTING.md#cấu-hình-môi-trường) | Cách khai báo cấu hình và phân tách thông tin bí mật. |
-| `--database` | [Cơ sở dữ liệu](TENANCY_AND_DATA.md) | Cấu trúc bảng, dữ liệu, kiểm soát truy cập và thay đổi cấu trúc. |
-| `--security` | [Bảo mật](IDENTITY_AND_SECURITY.md) | Quy tắc thông tin bí mật, quyền truy cập và dữ liệu nhạy cảm. |
+| `--database` | [Cơ sở dữ liệu](../design/TENANCY_AND_DATA.md) | Cấu trúc bảng, dữ liệu, kiểm soát truy cập và thay đổi cấu trúc. |
+| `--security` | [Bảo mật](../design/IDENTITY_AND_SECURITY.md) | Quy tắc thông tin bí mật, quyền truy cập và dữ liệu nhạy cảm. |
 | `--commands` | [CLI](CLI_CONTRACT.md) | Cú pháp và hành vi của từng lệnh. |
 | `--troubleshooting` | [Xử lý sự cố](OPERATIONS_AND_TESTING.md#xử-lý-sự-cố) | Các lỗi thường gặp, nguyên nhân và cách khắc phục. |
 
@@ -456,7 +456,7 @@ Mỗi lần chỉ chọn một tùy chọn tài liệu. Các liên kết trong b
 ```
 
 
-## 5. Lệnh cấu hình
+## Lệnh cấu hình
 
 ### `env` — Quản lý biến môi trường
 
@@ -549,7 +549,7 @@ Chạy các bước kiểm tra trước khi bootstrap hoặc start. Lệnh chỉ
 ```
 
 
-## 6. Lệnh cơ sở dữ liệu và lưu trữ
+## Lệnh cơ sở dữ liệu và lưu trữ
 
 ### `db` — Quản lý cơ sở dữ liệu
 
@@ -633,7 +633,7 @@ Cả `--db` và `--file <path>` đều bắt buộc. Không hỗ trợ phục h�
 
 Phục hồi phải xác minh đích, khả năng tương thích và bản sao lưu của dữ liệu hiện tại trước khi ghi. Không thực hiện khi dịch vụ khác còn ghi dữ liệu vào đích. Quy tắc bảo toàn dữ liệu và kiểm tra sau phục hồi được nêu tại [vận hành dữ liệu](OPERATIONS_AND_TESTING.md#sao-lưu-và-phục-hồi).
 
-## 7. Lệnh bảo trì
+## Lệnh bảo trì
 
 ### `update` — Cập nhật image và thành phần
 
@@ -717,7 +717,7 @@ Dọn dữ liệu lưu tạm hoặc kết quả biên dịch, đóng gói không
 
 Với `update`, người dùng phải chọn `--images` hoặc `--app`; với `clean`, chọn một phạm vi cụ thể. Không mặc nhiên dọn toàn bộ tài nguyên nếu không chỉ định phạm vi. Không dùng lệnh dọn tài nguyên Docker trên toàn máy chủ.
 
-## 8. Lệnh tiêu hủy
+## Lệnh tiêu hủy
 
 ### `destroy` — Xóa dữ liệu hoặc tài nguyên được chọn
 
@@ -765,7 +765,7 @@ Sau khi nhận tùy chọn, CLI hiển thị phạm vi, vị trí lưu trữ, s�
 Chỉ xóa cơ sở dữ liệu hoặc dữ liệu lưu trữ cần giữ khi đã có bản sao lưu được kiểm tra và có thể phục hồi. Nếu tài nguyên không thuộc riêng Inuz, vẫn đang được sử dụng, hoặc không xác định được quyền sở hữu, từ chối xóa. Không xóa bản sao lưu bằng lệnh này.
 
 
-## 9. Profile môi trường
+## Profile môi trường
 
 Khi cấu hình có nhiều môi trường, chọn cấu hình môi trường bằng tùy chọn toàn cục `--profile <name>` trước tên lệnh:
 
@@ -785,7 +785,7 @@ Mỗi cấu hình môi trường (profile của Inuz) xác định tệp Docker 
 
 Nếu không có `--profile`, chỉ dùng môi trường đã được xác định trong cấu hình dự án. Không tự chọn môi trường vận hành chính thức. Khi lệnh thay đổi trạng thái hoặc dữ liệu, phải hiển thị môi trường đích; nếu không xác định được duy nhất đích thì từ chối. Không cho phép thao tác xóa dữ liệu trên môi trường vận hành chính thức nếu chưa có biện pháp bảo vệ bổ sung được chủ dự án chấp thuận.
 
-## 10. Quy trình vận hành tham khảo
+## Quy trình vận hành tham khảo
 
 ### Khởi tạo lần đầu
 
@@ -833,7 +833,7 @@ Nếu không có `--profile`, chỉ dùng môi trường đã được xác đ�
 
 Trước khi thực hiện các lệnh, kiểm tra môi trường, phạm vi tài nguyên và điều kiện thực thi. Dừng quy trình nếu một bước trả mã khác 0; kiểm tra bản sao lưu trước khi xác nhận thao tác xóa. Với môi trường có nhiều bộ dịch vụ, truyền `--profile <name>` rõ ràng.
 
-## 11. Yêu cầu triển khai và tiêu chí nghiệm thu
+## Yêu cầu triển khai và tiêu chí nghiệm thu
 
 - Mọi lệnh và lệnh con phải có mô tả tiếng Anh trong kết quả `help` và `manual`; phần diễn giải Markdown dùng tiếng Việt.
 - Mô tả từng tùy chọn: mục đích, kiểu giá trị, hành vi khi không truyền giá trị, điều kiện sử dụng, tác động và ví dụ.
@@ -862,4 +862,4 @@ Giữ mã thoát khác 0 của lỗi theo hợp đồng. Nội dung hiển thị
 
 CLI chỉ báo thành công cho thao tác được hỗ trợ và thực hiện đúng hợp đồng. Xác định thư mục gốc của dự án an toàn, chuyển đối số nguyên vẹn và không sử dụng `eval`. `bootstrap` giữ nguyên thông tin bí mật đã có. Chỉ `destroy` được xóa dữ liệu trong phạm vi đã xác nhận; `--force` không bỏ qua bước xác nhận đó. Kiểm thử thao tác dữ liệu trong dự án biệt lập.
 
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)

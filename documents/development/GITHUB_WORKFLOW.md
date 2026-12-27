@@ -1,4 +1,4 @@
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Quản lý công việc và thay đổi trên GitHub
 
@@ -6,7 +6,7 @@ Tài liệu quy định cách sử dụng issue, nhánh, commit và yêu cầu h
 
 ## Nguyên tắc chung
 
-Áp dụng toàn bộ [nguyên tắc ngôn ngữ và cách diễn đạt](writing/LANGUAGE_AND_WRITING.md), đối chiếu [các ví dụ biên tập](writing/WRITING_EXAMPLES.md) và tuân thủ [nguyên tắc biên soạn](DOCUMENTATION_GUIDE.md) đối với mọi văn bản trên GitHub: tiêu đề, mô tả, bình luận, nhận xét rà soát, thông báo commit và nội dung phát hành. Phần diễn giải issue và PR dùng tiếng Việt; tên nhánh và toàn bộ thông báo commit dùng tiếng Anh theo quy tắc ngôn ngữ của dự án. Giữ nguyên định danh kỹ thuật và nội dung trích dẫn cần đối chiếu.
+Áp dụng toàn bộ [nguyên tắc ngôn ngữ và cách diễn đạt](../writing/LANGUAGE_AND_WRITING.md), đối chiếu [các ví dụ biên tập](../writing/WRITING_EXAMPLES.md) và tuân thủ [nguyên tắc biên soạn](../writing/DOCUMENTATION_GUIDE.md) đối với mọi văn bản trên GitHub: tiêu đề, mô tả, bình luận, nhận xét rà soát, thông báo commit và nội dung phát hành. Phần diễn giải issue và PR dùng tiếng Việt; tên nhánh và toàn bộ thông báo commit dùng tiếng Anh theo quy tắc ngôn ngữ của dự án. Giữ nguyên định danh kỹ thuật và nội dung trích dẫn cần đối chiếu.
 
 Nội dung phải phục vụ việc hiểu vấn đề, thực hiện thay đổi hoặc đánh giá kết quả. Nêu đối tượng, điều kiện, hành vi và ảnh hưởng cụ thể. Những câu như “đã làm theo yêu cầu”, “đã đọc tài liệu”, “hoàn tất trao đổi” hoặc lời kể về quá trình giao tiếp với công cụ AI không mô tả thay đổi của dự án và không được dùng thay cho nội dung issue, PR hay commit. Bình luận mới cần bổ sung kết quả, bằng chứng, quyết định hoặc câu hỏi cụ thể có ảnh hưởng đến công việc.
 
@@ -19,7 +19,7 @@ Người đóng góp duy nhất của dự án là `rango-udi`. Không đặt đ
 | Sửa đổi nhỏ, mục tiêu đã rõ và có thể hoàn thành trong một PR | Mô tả trực tiếp trong PR; không bắt buộc tạo issue trước. |
 | Lỗi cần điều tra, đề xuất cần quyết định hoặc công việc qua nhiều đợt | Tạo issue để giữ mô tả vấn đề, điều kiện hoàn thành và phần còn mở; liên kết các PR thực hiện. |
 | Phạm vi lớn gồm nhiều kết quả có thể kiểm chứng độc lập | Chia thành các công việc có mục tiêu và điều kiện hoàn thành cụ thể; giữ liên kết tới công việc tổng hợp. |
-| Thay đổi cần giữ lý do, kết quả và bằng chứng theo phiên bản | Lập bản ghi theo [quy tắc quản lý bản ghi](RECORDS_GUIDE.md), dẫn tới bản ghi từ issue hoặc PR. |
+| Thay đổi cần giữ lý do, kết quả và bằng chứng theo phiên bản | Lập bản ghi theo [quy tắc quản lý bản ghi](../writing/RECORDS_GUIDE.md), dẫn tới bản ghi từ issue hoặc PR. |
 
 Không bắt buộc dùng GitHub Projects, milestone, nhãn hoặc nhiều mẫu biểu cho mọi công việc. Chỉ bổ sung khi chúng giúp lọc, sắp xếp hoặc theo dõi phụ thuộc thực tế. Không sao chép toàn bộ cùng một nội dung vào issue, PR và bản ghi: issue giữ vấn đề và tiến độ, PR giải thích thay đổi được đề nghị hợp nhất, bản ghi giữ kết quả theo phiên bản. Mỗi nơi phải có đủ thông tin để hiểu mục đích và liên kết trực tiếp tới phần chi tiết.
 
@@ -59,7 +59,7 @@ Một commit cần thể hiện thay đổi có thể hiểu và rà soát đư�
 
 Dùng dấu `!` hoặc phần `BREAKING CHANGE:` khi thay đổi phá vỡ hợp đồng đã có, kèm mô tả ảnh hưởng và cách chuyển đổi trong phần thân. Loại commit không tự xác định phiên bản Inuz: chọn phiên bản theo [quy tắc phiên bản](VERSIONING.md), không suy ra từ số commit hoặc tự tăng thành phần A.
 
-Kiểm tra phần thay đổi được đưa vào commit, gồm tệp mới, để loại bí mật, kết quả sinh không cần lưu và sửa đổi ngoài mục tiêu. Giữ nguyên lịch sử bản ghi đã hợp nhất theo [quy tắc tính bất biến](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính). Không ghi đè lịch sử đã chia sẻ hoặc thay danh tính tác giả để chuẩn hóa hình thức commit.
+Kiểm tra phần thay đổi được đưa vào commit, gồm tệp mới, để loại bí mật, kết quả sinh không cần lưu và sửa đổi ngoài mục tiêu. Giữ nguyên lịch sử bản ghi đã hợp nhất theo [quy tắc tính bất biến](../writing/RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính). Không ghi đè lịch sử đã chia sẻ hoặc thay danh tính tác giả để chuẩn hóa hình thức commit.
 
 ## Nội dung và cấu trúc PR
 
@@ -99,9 +99,9 @@ Khi dùng cấu trúc trên cho PR thực tế, thay phần kiểm chứng bằn
 
 ## Bản cập nhật và thời gian
 
-Phiên bản trong PR phải ghi rõ là phiên bản bản cập nhật hay phiên bản phần mềm. Liên kết tới [bản cập nhật](records/updates/INDEX.md) để tra cứu lý do, kết quả và bằng chứng; không chép lại toàn bộ bản ghi. PR không phải bản phát hành phần mềm. Nếu nhiều PR cùng thực hiện một đợt cập nhật, nêu phần công việc của từng PR và dùng các liên kết để xác định kết quả còn thiếu; không sửa bản ghi đã hợp nhất để bổ sung kết quả mới.
+Phiên bản trong PR phải ghi rõ là phiên bản bản cập nhật hay phiên bản phần mềm. Liên kết tới [bản cập nhật](../records/updates/INDEX.md) để tra cứu lý do, kết quả và bằng chứng; không chép lại toàn bộ bản ghi. PR không phải bản phát hành phần mềm. Nếu nhiều PR cùng thực hiện một đợt cập nhật, nêu phần công việc của từng PR và dùng các liên kết để xác định kết quả còn thiếu; không sửa bản ghi đã hợp nhất để bổ sung kết quả mới.
 
-GitHub lưu thời điểm tạo, cập nhật, đóng issue và hợp nhất PR; Git lưu thời điểm commit. Dùng các mốc đó để tra cứu thao tác đã xảy ra, không yêu cầu gõ lại chúng trong mỗi mô tả hoặc tiêu đề. Khi nêu thời gian kiểm chứng, thời hạn hay quyết định trong văn bản, ghi rõ đó là loại mốc nào; dùng `hh:mm:ss dd/mm/yyyy UTC+07:00` cho thời điểm, hoặc ngày kèm múi giờ khi chỉ xác định đến ngày. Mốc dự kiến phải được phân biệt với mốc hoàn thành. Bản ghi trong repository vẫn tuân thủ đầy đủ [quy tắc thời điểm của bản ghi](RECORDS_GUIDE.md#tên-tệp-thời-điểm-và-phiên-bản).
+GitHub lưu thời điểm tạo, cập nhật, đóng issue và hợp nhất PR; Git lưu thời điểm commit. Dùng các mốc đó để tra cứu thao tác đã xảy ra, không yêu cầu gõ lại chúng trong mỗi mô tả hoặc tiêu đề. Khi nêu thời gian kiểm chứng, thời hạn hay quyết định trong văn bản, ghi rõ đó là loại mốc nào; dùng `hh:mm:ss dd/mm/yyyy UTC+07:00` cho thời điểm, hoặc ngày kèm múi giờ khi chỉ xác định đến ngày. Mốc dự kiến phải được phân biệt với mốc hoàn thành. Bản ghi trong repository vẫn tuân thủ đầy đủ [quy tắc thời điểm của bản ghi](../writing/RECORDS_GUIDE.md#tên-tệp-thời-điểm-và-phiên-bản).
 
 ## Rà soát và hoàn tất
 
@@ -111,4 +111,4 @@ Trước khi hợp nhất, đọc toàn bộ phần thay đổi, đối chiếu 
 
 Không cần mở PR hoặc lập bản cập nhật chỉ để thông báo đã đọc tài liệu hay đã tiếp nhận dự án. Khi có thay đổi thực tế, issue, PR, commit và bản ghi phải giúp người đọc xác định đã thay đổi điều gì, vì sao thay đổi và căn cứ nào xác nhận kết quả.
 
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)

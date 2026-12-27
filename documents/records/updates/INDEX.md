@@ -1,4 +1,4 @@
-[Điều hướng tài liệu](../../../NAVIGATION.md)
+[Điều hướng tài liệu](../../INDEX.md)
 
 # Bản ghi cập nhật
 
@@ -6,6 +6,7 @@ Tra cứu các bản cập nhật và bản ghi liên quan theo cùng phiên b�
 
 | Phiên bản | Bản cập nhật | Bản ghi liên quan |
 |---|---|---|
+| `0.1.8.0` | [Tổ chức tài liệu theo nhu cầu và chuẩn hóa tiêu đề](0.1.8.0_27122026_documentation-structure.md) | — |
 | `0.1.7.0` | [Bổ sung nguyên tắc quản lý công việc trên GitHub](0.1.7.0_27122026_github-workflow-guidelines.md) | — |
 | `0.1.6.0` | [Chuẩn hóa phiên bản các loại bản ghi](0.1.6.0_26122026_record-version-alignment.md) | — |
 | `0.1.5.0` | [Rà soát sâu và hoàn thiện bộ tài liệu Inuz](0.1.5.0_26122026_deep-documentation-review.md) | [Kế hoạch](../plans/0.1.5.0_26122026_inuz-implementation-plan.md) |
@@ -18,4 +19,4 @@ Tra cứu các bản cập nhật và bản ghi liên quan theo cùng phiên b�
 | `0.1.0.1` | [Chuẩn hóa và phục hồi nội dung tài liệu](0.1.0.1_23122026_documentation-standardization.md) | [Kế hoạch](../plans/0.1.0.1_23122026_inuz-implementation-plan.md) |
 | `v0.1.0` | [Biên soạn tài liệu khởi tạo](<v0.1.0 23-12-2026 initial-documentation.md>) | — |
 
-[Điều hướng tài liệu](../../../NAVIGATION.md)
+[Điều hướng tài liệu](../../INDEX.md)

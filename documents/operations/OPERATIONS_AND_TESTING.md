@@ -1,26 +1,25 @@
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Vận hành và kiểm thử
 
-## 11. Vận hành và chất lượng
 
-### 11.1. Quan sát hệ thống
+## Quan sát hệ thống
 
-Inuz thu thập chỉ số hoạt động, nhật ký và thông tin về quá trình một yêu cầu đi qua các thành phần (tracing), theo [bộ công nghệ quan sát hệ thống](TECHNOLOGY_STACK.md#310-quan-sát-hệ-thống-và-vận-hành). Spring Boot Actuator và Micrometer xuất chỉ số theo định dạng Prometheus; Micrometer Tracing tạo thông tin theo dõi và xuất theo OpenTelemetry [22](https://docs.micrometer.io/)[23](https://opentelemetry.io/docs/). Nhật ký có định dạng JSON. Nếu yêu cầu có mã theo dõi `traceId` và mã tổ chức `tenantId`, ghi chúng vào nhật ký để người vận hành có thể lần theo quá trình xử lý. Ghi tên thao tác GraphQL nếu xác định được, thời gian thực thi và số trường được xử lý để phát hiện truy vấn chậm; không ghi toàn bộ truy vấn, biến đầu vào hoặc thông tin xác thực nếu chúng chứa dữ liệu nhạy cảm. Không dùng mã tenant, mã người dùng hoặc mã theo dõi làm nhãn chỉ số có số lượng giá trị không giới hạn. Lỗi chưa được xử lý được gửi đến Sentry khi sản phẩm sử dụng công cụ này.
+Inuz thu thập chỉ số hoạt động, nhật ký và thông tin về quá trình một yêu cầu đi qua các thành phần (tracing), theo [bộ công nghệ quan sát hệ thống](../design/TECHNOLOGY_STACK.md#quan-sát-hệ-thống-và-vận-hành). Spring Boot Actuator và Micrometer xuất chỉ số theo định dạng Prometheus; Micrometer Tracing tạo thông tin theo dõi và xuất theo OpenTelemetry [22](https://docs.micrometer.io/)[23](https://opentelemetry.io/docs/). Nhật ký có định dạng JSON. Nếu yêu cầu có mã theo dõi `traceId` và mã tổ chức `tenantId`, ghi chúng vào nhật ký để người vận hành có thể lần theo quá trình xử lý. Ghi tên thao tác GraphQL nếu xác định được, thời gian thực thi và số trường được xử lý để phát hiện truy vấn chậm; không ghi toàn bộ truy vấn, biến đầu vào hoặc thông tin xác thực nếu chúng chứa dữ liệu nhạy cảm. Không dùng mã tenant, mã người dùng hoặc mã theo dõi làm nhãn chỉ số có số lượng giá trị không giới hạn. Lỗi chưa được xử lý được gửi đến Sentry khi sản phẩm sử dụng công cụ này.
 
-### 11.2. Đóng gói và triển khai
+## Đóng gói và triển khai
 
 Ứng dụng Spring Boot được đóng gói thành Docker image bằng Cloud Native Buildpacks thông qua tác vụ `bootBuildImage` của project Gradle khởi chạy. Ví dụ ứng dụng thương mại điện tử dùng `./gradlew :app:ecommerce:bootBuildImage` khi project đó được khai báo. Chỉ đóng gói project đã có cấu hình xây dựng; không giả định mọi module là một ứng dụng có thể khởi chạy. Môi trường phát triển khai báo các dịch vụ cần dùng trong `compose.yaml`, trong đó có PostgreSQL khi ứng dụng cần truy cập dữ liệu; chỉ bật Redis hoặc MinIO khi module được sử dụng cần đến dịch vụ đó. Docker Compose quản lý các dịch vụ theo cấu hình môi trường đã chọn; [hợp đồng CLI](CLI_CONTRACT.md) quy định cách khởi động và dừng. Chỉ sử dụng tính năng tích hợp Docker Compose của Spring Boot trong môi trường phát triển nếu nó không điều khiển cùng dịch vụ với CLI hoặc công cụ quản lý khác. Mỗi môi trường có một cơ chế chịu trách nhiệm tạo, khởi động và dừng dịch vụ. Tách trạng thái container đang chạy khỏi khả năng ứng dụng tiếp nhận yêu cầu; chỉ chuyển sang bước phụ thuộc khi kiểm tra trạng thái sẵn sàng thành công.
 
-### Cấu hình môi trường
+## Cấu hình môi trường
 
-Mỗi môi trường có một cấu hình xác định rõ ứng dụng, tên dự án Docker Compose, những dịch vụ được bật, đường dẫn cấu hình, vùng lưu dữ liệu và địa chỉ kết nối. Cấu hình phải cho phép xác định duy nhất phạm vi của một bộ dịch vụ. Môi trường phát triển, kiểm thử và vận hành chính thức không dùng chung thông tin xác thực hoặc vùng lưu dữ liệu nếu chưa xác định và chấp thuận nhu cầu. Phân biệt cấu hình môi trường của Inuz với profile của Docker Compose và Spring Boot; [hợp đồng CLI](CLI_CONTRACT.md#9-profile-môi-trường) mô tả cách chọn môi trường.
+Mỗi môi trường có một cấu hình xác định rõ ứng dụng, tên dự án Docker Compose, những dịch vụ được bật, đường dẫn cấu hình, vùng lưu dữ liệu và địa chỉ kết nối. Cấu hình phải cho phép xác định duy nhất phạm vi của một bộ dịch vụ. Môi trường phát triển, kiểm thử và vận hành chính thức không dùng chung thông tin xác thực hoặc vùng lưu dữ liệu nếu chưa xác định và chấp thuận nhu cầu. Phân biệt cấu hình môi trường của Inuz với profile của Docker Compose và Spring Boot; [hợp đồng CLI](CLI_CONTRACT.md#profile-môi-trường) mô tả cách chọn môi trường.
 
 Tệp cấu hình mẫu nêu tên biến, công dụng, kiểu giá trị, điều kiện bắt buộc và giá trị minh họa an toàn. Đặt cấu hình không nhạy cảm dùng chung ở một nơi, không ghi lại cùng số cổng hay địa chỉ kết nối trong nhiều script. Tệp cấu hình thực tế của môi trường không được ghi vào kho mã khi chứa bí mật. Không mặc nhiên cấp giá trị cho biến bắt buộc bị thiếu. Chỉ tạo bí mật mới khi chưa có giá trị và thao tác được phép thực hiện; không ghi đè xác thực đang được dùng bởi dịch vụ hay dữ liệu hiện có.
 
-Dùng biến môi trường hoặc kho bí mật được chủ dự án chọn; không đưa bí mật vào đối số dòng lệnh, Docker image, tài nguyên bản dịch, nhật ký hoặc kết quả kiểm tra cấu hình. Giới hạn quyền đọc tệp chứa bí mật. Kiểm tra cả dữ liệu truyền vào công cụ xây dựng và nội dung gói phân phối theo [nguyên tắc bảo vệ nguồn](DEVELOPMENT_GUIDE.md#đóng-góp-review-và-bảo-vệ-nguồn). Khi thay cấu hình kết nối, xác nhận ứng dụng và dịch vụ đọc cùng giá trị, kiểm tra lại quyền truy cập và trạng thái sẵn sàng.
+Dùng biến môi trường hoặc kho bí mật được chủ dự án chọn; không đưa bí mật vào đối số dòng lệnh, Docker image, tài nguyên bản dịch, nhật ký hoặc kết quả kiểm tra cấu hình. Giới hạn quyền đọc tệp chứa bí mật. Kiểm tra cả dữ liệu truyền vào công cụ xây dựng và nội dung gói phân phối theo [nguyên tắc bảo vệ nguồn](../development/DEVELOPMENT_GUIDE.md#đóng-góp-review-và-bảo-vệ-nguồn). Khi thay cấu hình kết nối, xác nhận ứng dụng và dịch vụ đọc cùng giá trị, kiểm tra lại quyền truy cập và trạng thái sẵn sàng.
 
-### Phân bổ cổng dịch vụ
+## Phân bổ cổng dịch vụ
 
 Mọi dịch vụ do Inuz quản lý phải được khai báo cổng tiếp nhận kết nối trong cấu hình của dự án và môi trường. Không sử dụng cổng mà công nghệ hoặc Docker image chọn khi thiếu cấu hình. Quy tắc áp dụng cho ứng dụng, cơ sở dữ liệu, bộ nhớ đệm, lưu trữ tệp, công cụ quản trị, cổng chuyển tiếp yêu cầu, giao diện người dùng và hệ thống giám sát, cả cổng tiếp nhận kết nối bên trong container và cổng công bố trên máy chủ. Ví dụ, không sử dụng các cổng mặc định `80`, `443`, `8080`, `8000`, `3000`, `5173`, `5432`, `3306`, `6379`, `9000`, `9001`, `9090` hoặc những cổng mặc định khác của công nghệ được sử dụng.
 
@@ -47,7 +46,7 @@ Không công bố cổng cơ sở dữ liệu, bộ nhớ đệm, giao diện qu
 
 Trước khi khởi động, các kiểm tra theo [hợp đồng CLI](CLI_CONTRACT.md#validate--kiểm-tra-điều-kiện-vận-hành) phải phát hiện cấu hình cổng thiếu, sai, sử dụng cổng mặc định, xung đột giữa dịch vụ hoặc bị tiến trình khác chiếm trên máy chủ. Khi kiểm tra thất bại, báo tên dịch vụ, biến môi trường, cổng, cấu hình môi trường và nguyên nhân. Nếu cổng đang được chính container dịch vụ đã chọn sử dụng, xác nhận quyền sở hữu tài nguyên thay vì coi đó là tiến trình bên ngoài; kiểm tra lại sau khi khởi động. Không dừng tiến trình khác hoặc thay đổi giá trị đã khai báo thay cho người vận hành. Sau khi khởi chạy, xác nhận cổng thực tế, địa chỉ kết nối và trạng thái sẵn sàng của từng dịch vụ.
 
-### Sao lưu và phục hồi
+## Sao lưu và phục hồi
 
 Bản sao lưu có thể chứa dữ liệu nhạy cảm của nhiều tenant; lưu bên ngoài vùng dữ liệu sẽ bị thay đổi hoặc xóa, giới hạn quyền đọc và bảo vệ thông tin xác thực. Ghi loại dữ liệu, môi trường nguồn, thời điểm tạo, phiên bản cấu trúc dữ liệu, tên công cụ, phạm vi dữ liệu và giá trị kiểm tra tính toàn vẹn. Không lưu thông tin kết nối chứa mật khẩu trong phần mô tả bản sao lưu. Chỉ coi bản sao lưu có thể sử dụng khi đã kiểm tra định dạng, toàn vẹn và khả năng phục hồi phù hợp với dữ liệu cần giữ.
 
@@ -55,7 +54,7 @@ Trước khi thay đổi cấu trúc cơ sở dữ liệu có nguy cơ mất d�
 
 Với việc phục hồi, xác minh môi trường đích, phạm vi, phiên bản dữ liệu và tình trạng bản sao lưu; dừng các dịch vụ có thể ghi dữ liệu vào đích. Giữ bản sao lưu của dữ liệu hiện tại nếu cần bảo toàn. Thử phục hồi trong môi trường biệt lập trước khi phục hồi dữ liệu quan trọng. Sau khi thực hiện, xác nhận kết nối, cấu trúc, dữ liệu cần giữ và quyền truy cập theo tenant, rồi mới cho phép dịch vụ nhận yêu cầu. Hành vi lệnh được quy định trong [hợp đồng CLI](CLI_CONTRACT.md).
 
-### Xử lý sự cố
+## Xử lý sự cố
 
 | Dấu hiệu | Kiểm tra | Cách xử lý |
 |---|---|---|
@@ -68,7 +67,7 @@ Với việc phục hồi, xác minh môi trường đích, phạm vi, phiên b�
 
 Các bước trên mô tả cách xác minh vấn đề. Dùng những lệnh CLI tương ứng khi các lệnh đã được triển khai; không xem ví dụ hợp đồng là bằng chứng đã có công cụ chạy được.
 
-### 11.3. Chiến lược kiểm thử
+## Chiến lược kiểm thử
 
 Kiểm thử được tổ chức theo bốn phần của kiến trúc Hexagonal. Kiểm thử quy tắc nghiệp vụ (`domain`) chạy bằng Java thuần, không cần Spring. Kiểm thử phần điều phối chức năng (`application`) sử dụng các lớp giả lập giao diện kết nối ra bên ngoài trong bộ nhớ, vì vậy không cần cơ sở dữ liệu. Kiểm thử các lớp kết nối công nghệ (`adapter`) sử dụng công nghệ thực tế: kiểm tra lớp lưu trữ dữ liệu và chính sách bảo vệ từng dòng (RLS) trên PostgreSQL bằng Testcontainers [21](https://testcontainers.com/), còn lớp GraphQL sử dụng `GraphQlTester` để gửi truy vấn và đối chiếu kết quả. Kiểm thử module bằng `@ApplicationModuleTest` để kiểm tra việc phối hợp thành phần và sự kiện trong module. Khi kiểm tra tương tác nhiều module, chọn phạm vi nạp phù hợp hoặc dùng kiểm thử ứng dụng; không coi việc nạp một module là nghiệm thu toàn hệ thống.
 
@@ -80,6 +79,6 @@ Các trường hợp phải kiểm tra khi chức năng tương ứng được t
 - Sự kiện bị lỗi, gửi lại và xử lý trùng không tạo thêm tác động; giao dịch bị hủy không công bố thành công nghiệp vụ.
 - CLI từ chối cấu hình sai, phạm vi xung đột, cổng mặc định hoặc bị chiếm, bảo toàn dữ liệu và bí mật; kiểm tra sao lưu/phục hồi bằng dữ liệu thử nghiệm. Không nghiệm thu công cụ ghi/xóa bằng môi trường chứa dữ liệu thật cần giữ.
 
-Chạy `ApplicationModules.of(...).verify()` và kiểm tra ArchUnit trong quy trình tích hợp liên tục để chặn phụ thuộc sai giữa module và các gói. Dùng JaCoCo để theo dõi phần mã nguồn `domain` và `application` được thực thi trong kiểm thử; tỷ lệ bao phủ không thay thế các trường hợp kiểm tra đúng hành vi và quyền. PIT áp dụng cho module có nghiệp vụ phức tạp theo [điều kiện lựa chọn thư viện](TECHNOLOGY_STACK.md#311-kiểm-thử-và-chất-lượng-mã).
+Chạy `ApplicationModules.of(...).verify()` và kiểm tra ArchUnit trong quy trình tích hợp liên tục để chặn phụ thuộc sai giữa module và các gói. Dùng JaCoCo để theo dõi phần mã nguồn `domain` và `application` được thực thi trong kiểm thử; tỷ lệ bao phủ không thay thế các trường hợp kiểm tra đúng hành vi và quyền. PIT áp dụng cho module có nghiệp vụ phức tạp theo [điều kiện lựa chọn thư viện](../design/TECHNOLOGY_STACK.md#kiểm-thử-và-chất-lượng-mã).
 
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)

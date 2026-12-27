@@ -1,4 +1,4 @@
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Quy tắc phiên bản
 
@@ -8,18 +8,18 @@ Phiên bản của Inuz sử dụng bốn thành phần số nguyên không âm,
 <major rework / announcement release>.<major release / major update / new feature>.<QoL / regular update>.<minor fix / hot fix>
 ```
 
-Dạng giá trị là `A.B.C.D`. Mỗi nhóm thuật ngữ trong cấu trúc trên tương ứng với một thành phần số; dấu gạch chéo phân cách các loại thay đổi thuộc cùng một cấp, không phải điều kiện yêu cầu thực hiện đồng thời các loại thay đổi. Quy tắc này áp dụng cho phiên bản phần mềm Inuz và phiên bản của [bản cập nhật](records/updates/INDEX.md). Phiên bản phần mềm được quản lý độc lập với phiên bản bản cập nhật. Các loại bản ghi khác sử dụng phiên bản của bản cập nhật liên quan theo [quy tắc quản lý bản ghi](RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật). Phiên bản công nghệ bên ngoài, thư viện phụ thuộc, schema dữ liệu và tệp thay đổi cấu trúc cơ sở dữ liệu (migration) tuân theo quy ước của thành phần quản lý phiên bản đó.
+Dạng giá trị là `A.B.C.D`. Mỗi nhóm thuật ngữ trong cấu trúc trên tương ứng với một thành phần số; dấu gạch chéo phân cách các loại thay đổi thuộc cùng một cấp, không phải điều kiện yêu cầu thực hiện đồng thời các loại thay đổi. Quy tắc này áp dụng cho phiên bản phần mềm Inuz và phiên bản của [bản cập nhật](../records/updates/INDEX.md). Phiên bản phần mềm được quản lý độc lập với phiên bản bản cập nhật. Các loại bản ghi khác sử dụng phiên bản của bản cập nhật liên quan theo [quy tắc quản lý bản ghi](../writing/RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật). Phiên bản công nghệ bên ngoài, thư viện phụ thuộc, schema dữ liệu và tệp thay đổi cấu trúc cơ sở dữ liệu (migration) tuân theo quy ước của thành phần quản lý phiên bản đó.
 
 ## Ý nghĩa của từng thành phần
 
 ### A — major rework / announcement release
 
 - **Major rework:** Tái thiết kế hoặc làm lại trên quy mô lớn, thay đổi nền tảng của hệ thống hoặc của phạm vi đang được quản lý phiên bản. Thay đổi có thể ảnh hưởng đến kiến trúc, tổ chức thành phần, mô hình hoạt động, phương thức sử dụng hoặc hướng phát triển tổng thể; cần đánh giá phạm vi và tác động trước khi xác định cấp này.
-- **Announcement release:** Bản phát hành được xác định là mốc công bố quan trọng của sản phẩm hoặc dự án. Mốc công bố có thể được xác lập theo ý nghĩa của lần phát hành, không bắt buộc phải đi kèm một major rework. Việc dự kiến công bố, lập kế hoạch hoặc thông báo một bản phát hành tương lai không phải là một bản phát hành đã thực hiện; căn cứ phát hành được ghi theo [quy tắc bản ghi phát hành](RECORDS_GUIDE.md#nội-dung-theo-loại).
+- **Announcement release:** Bản phát hành được xác định là mốc công bố quan trọng của sản phẩm hoặc dự án. Mốc công bố có thể được xác lập theo ý nghĩa của lần phát hành, không bắt buộc phải đi kèm một major rework. Việc dự kiến công bố, lập kế hoạch hoặc thông báo một bản phát hành tương lai không phải là một bản phát hành đã thực hiện; căn cứ phát hành được ghi theo [quy tắc bản ghi phát hành](../writing/RECORDS_GUIDE.md#nội-dung-theo-loại).
 
 Thành phần A biểu thị một mốc ngoại lệ, rất hiếm khi xảy ra trong vòng đời dự án và có thể giữ nguyên trong suốt vòng đời đó. Không xem việc tăng A là một bước phải thực hiện định kỳ hoặc một mục tiêu phát triển. Trong các đợt bảo trì, phát triển chức năng và phát hành thông thường, giữ nguyên A và xác định B, C hoặc D theo loại thay đổi.
 
-Chỉ tăng A khi chủ dự án có quyết định rõ ràng xác định mốc cụ thể là **major rework** hoặc **announcement release** và chấp thuận tăng thành phần A. Quyết định phải xác định phạm vi, lý do, loại mốc và phiên bản được chấp thuận; ghi nhận trong [bản ghi cập nhật phiên bản](RECORDS_GUIDE.md) phù hợp. Quy mô thay đổi, số lượng tính năng, thời gian phát triển, số lượng bản phát hành, việc đạt một ngưỡng số hoặc việc công bố thông tin không phải là căn cứ để tự tăng A. Bản phát hành lớn và chức năng mới thuộc B khi không có quyết định nâng chúng thành mốc A.
+Chỉ tăng A khi chủ dự án có quyết định rõ ràng xác định mốc cụ thể là **major rework** hoặc **announcement release** và chấp thuận tăng thành phần A. Quyết định phải xác định phạm vi, lý do, loại mốc và phiên bản được chấp thuận; ghi nhận trong [bản ghi cập nhật phiên bản](../writing/RECORDS_GUIDE.md) phù hợp. Quy mô thay đổi, số lượng tính năng, thời gian phát triển, số lượng bản phát hành, việc đạt một ngưỡng số hoặc việc công bố thông tin không phải là căn cứ để tự tăng A. Bản phát hành lớn và chức năng mới thuộc B khi không có quyết định nâng chúng thành mốc A.
 
 Người đóng góp, công cụ xây dựng, script, CI và công cụ phát hành không được tự xác định hoặc tự tăng thành phần A. Nếu thay đổi có dấu hiệu thuộc major rework hoặc announcement release nhưng chưa có quyết định của chủ dự án, giữ nguyên A và trình bày phương án cần xác nhận; không tự gán một cấp thấp hơn cho mốc đó để thay thế quyết định. Các cập nhật độc lập thuộc B, C hoặc D vẫn được quản lý theo loại thay đổi thực tế.
 
@@ -56,12 +56,12 @@ Chọn thành phần theo bản chất, phạm vi và tác động của thay đ
 
 Mỗi thành phần là một số nguyên, không giới hạn từ 0 đến 9. Việc một thành phần đạt hoặc vượt 9 không làm tăng thành phần đứng trước. So sánh phiên bản theo giá trị số của từng thành phần từ trái sang phải, không so sánh cả phiên bản như một chuỗi ký tự.
 
-Việc chọn cấp phiên bản không thay thế đánh giá tương thích API, dữ liệu, cấu hình, quy trình nâng cấp hoặc rủi ro vận hành. Phiên bản không tự chứng minh rằng phần mềm đã hoàn thành, kiểm chứng hoặc phát hành. Chỉ công bố bản phát hành khi đáp ứng điều kiện ghi nhận trong [quy tắc bản ghi phát hành](RECORDS_GUIDE.md#nội-dung-theo-loại).
+Việc chọn cấp phiên bản không thay thế đánh giá tương thích API, dữ liệu, cấu hình, quy trình nâng cấp hoặc rủi ro vận hành. Phiên bản không tự chứng minh rằng phần mềm đã hoàn thành, kiểm chứng hoặc phát hành. Chỉ công bố bản phát hành khi đáp ứng điều kiện ghi nhận trong [quy tắc bản ghi phát hành](../writing/RECORDS_GUIDE.md#nội-dung-theo-loại).
 
 ## Áp dụng và bảo toàn lịch sử
 
-Phiên bản phần mềm và chuỗi bản cập nhật trong `updates/` được tăng độc lập theo quy tắc trên. Mỗi bản cập nhật mới có phiên bản lớn hơn bản cập nhật trước. Kế hoạch, danh sách công việc, ghi chú, bản ghi lỗi, báo cáo và bản ghi phát hành dùng đúng bốn thành phần số của bản cập nhật mà chúng liên quan; không tăng phiên bản riêng cho từng loại bản ghi. Ghi phiên bản nhất quán trong tên tệp và phần thông tin của bản ghi, hoặc trong cấu hình nguồn và thông tin phát hành đối với phần mềm. [Quy tắc phiên bản theo bản cập nhật](RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật) mô tả cách xác định và liên kết các bản ghi. Không suy ra phiên bản phần mềm từ phiên bản bản cập nhật hoặc ngược lại.
+Phiên bản phần mềm và chuỗi bản cập nhật trong `updates/` được tăng độc lập theo quy tắc trên. Mỗi bản cập nhật mới có phiên bản lớn hơn bản cập nhật trước. Kế hoạch, danh sách công việc, ghi chú, bản ghi lỗi, báo cáo và bản ghi phát hành dùng đúng bốn thành phần số của bản cập nhật mà chúng liên quan; không tăng phiên bản riêng cho từng loại bản ghi. Ghi phiên bản nhất quán trong tên tệp và phần thông tin của bản ghi, hoặc trong cấu hình nguồn và thông tin phát hành đối với phần mềm. [Quy tắc phiên bản theo bản cập nhật](../writing/RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật) mô tả cách xác định và liên kết các bản ghi. Không suy ra phiên bản phần mềm từ phiên bản bản cập nhật hoặc ngược lại.
 
-Giữ nguyên tên, phiên bản, tag, nội dung và dấu vân tay của bản ghi hoặc bản phát hành đã công bố, trừ ngoại lệ di chuyển hoặc chuẩn hóa phiên bản bản ghi theo [quy tắc bảo toàn lịch sử](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính). Áp dụng quy tắc hiện hành khi xác định phiên bản tiếp theo; ghi nhận đính chính theo [quy tắc tính bất biến](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính) thay vì đổi số phiên bản lịch sử.
+Giữ nguyên tên, phiên bản, tag, nội dung và dấu vân tay của bản ghi hoặc bản phát hành đã công bố, trừ ngoại lệ di chuyển hoặc chuẩn hóa phiên bản bản ghi theo [quy tắc bảo toàn lịch sử](../writing/RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính). Áp dụng quy tắc hiện hành khi xác định phiên bản tiếp theo; ghi nhận đính chính theo [quy tắc tính bất biến](../writing/RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính) thay vì đổi số phiên bản lịch sử.
 
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
