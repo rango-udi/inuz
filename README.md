@@ -16,6 +16,6 @@ Kiến trúc tổ chức mã nguồn theo module và triển khai mỗi ứng d�
 
 ## Đóng góp
 
-Người đóng góp áp dụng [nguyên tắc phát triển và bảo trì mã nguồn](documents/DEVELOPMENT_GUIDE.md), [nguyên tắc biên soạn và bảo trì tài liệu](documents/DOCUMENTATION_GUIDE.md) và giữ quyền tác giả, thông báo giấy phép cùng điều kiện sử dụng của từng thành phần.
+Người đóng góp duy nhất của dự án là `rango-udi`. Việc phát triển và bảo trì tuân theo [nguyên tắc phát triển và bảo trì mã nguồn](documents/DEVELOPMENT_GUIDE.md), [quản lý công việc trên GitHub](documents/GITHUB_WORKFLOW.md), [nguyên tắc biên soạn và bảo trì tài liệu](documents/DOCUMENTATION_GUIDE.md), đồng thời giữ quyền tác giả, thông báo giấy phép cùng điều kiện sử dụng của từng thành phần.
 
 [Điều hướng tài liệu](NAVIGATION.md)

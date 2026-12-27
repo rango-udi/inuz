@@ -6,6 +6,7 @@ Tra cứu các bản cập nhật và bản ghi liên quan theo cùng phiên b�
 
 | Phiên bản | Bản cập nhật | Bản ghi liên quan |
 |---|---|---|
+| `0.1.7.0` | [Bổ sung nguyên tắc quản lý công việc trên GitHub](0.1.7.0_27122026_github-workflow-guidelines.md) | — |
 | `0.1.6.0` | [Chuẩn hóa phiên bản các loại bản ghi](0.1.6.0_26122026_record-version-alignment.md) | — |
 | `0.1.5.0` | [Rà soát sâu và hoàn thiện bộ tài liệu Inuz](0.1.5.0_26122026_deep-documentation-review.md) | [Kế hoạch](../plans/0.1.5.0_26122026_inuz-implementation-plan.md) |
 | `0.1.4.0` | [Chuẩn hóa ngôn ngữ, lối hành văn và tổ chức tài liệu](0.1.4.0_26122026_documentation-standardization.md) | — |

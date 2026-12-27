@@ -51,7 +51,7 @@ Khi chưa xác định được yêu cầu cụ thể, không biến danh mục 
 
 ## Đóng góp, review và bảo vệ nguồn
 
-Đặt tên nhánh và commit bằng tiếng Anh, theo Conventional Commits, ví dụ `docs(architecture): clarify module boundaries`. Yêu cầu hợp nhất mã (pull request) nêu mục đích, thay đổi trước và sau, dữ liệu, API hoặc cấu hình bị ảnh hưởng, kiểm thử đã chạy, giới hạn và cách phục hồi nếu có. Chủ dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Xác định phiên bản phần mềm theo [Quy tắc phiên bản](VERSIONING.md); không suy ra phiên bản phần mềm từ bản ghi cập nhật tài liệu. Không sửa nhánh của người khác hoặc ghi đè thay đổi không liên quan.
+Áp dụng [nguyên tắc quản lý công việc trên GitHub](GITHUB_WORKFLOW.md) khi theo dõi issue, đặt tên nhánh, viết commit, chuẩn bị PR và rà soát trước khi hợp nhất. Người đóng góp duy nhất của dự án là `rango-udi`; quy trình không yêu cầu thêm người phê duyệt độc lập. Chủ dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Xác định phiên bản phần mềm theo [Quy tắc phiên bản](VERSIONING.md); không suy ra phiên bản phần mềm từ bản ghi cập nhật tài liệu. Không ghi đè thay đổi không liên quan.
 
 Khi thay đổi tài liệu có ảnh hưởng đến cách hành xử của chương trình, ghi rõ yêu cầu nào được sửa, quyết định nào vẫn cần chủ dự án chấp thuận và các thành phần cần kiểm tra khi triển khai. Quyền sửa mã không đồng nghĩa với quyền triển khai, thay khóa bí mật, ghi dữ liệu thực hoặc xóa tài nguyên. Chỉ thực hiện thao tác vận hành trong phạm vi được giao và đáp ứng các điều kiện an toàn.
 
