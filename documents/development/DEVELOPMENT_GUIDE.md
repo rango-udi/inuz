@@ -1,8 +1,8 @@
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Nguyên tắc phát triển và bảo trì mã nguồn
 
-Những nguyên tắc dưới đây áp dụng khi thiết kế, viết, rà soát và bảo trì mã nguồn, không phụ thuộc ngôn ngữ lập trình hay loại sản phẩm. [Kiến trúc Inuz](ARCHITECTURE.md) quy định công nghệ và cách tổ chức các thành phần; [kế hoạch xây dựng](records/plans/INDEX.md) xác định công việc theo từng giai đoạn.
+Những nguyên tắc dưới đây áp dụng khi thiết kế, viết, rà soát và bảo trì mã nguồn, không phụ thuộc ngôn ngữ lập trình hay loại sản phẩm. [Kiến trúc Inuz](../design/ARCHITECTURE.md) quy định công nghệ và cách tổ chức các thành phần; [kế hoạch xây dựng](../records/plans/INDEX.md) xác định công việc theo từng giai đoạn.
 
 ## Nguyên tắc dùng chung
 
@@ -21,21 +21,21 @@ Những nguyên tắc dưới đây áp dụng khi thiết kế, viết, rà so�
 
 ## Cách viết mã
 
-Mã nguồn sử dụng tiếng Anh theo [quy tắc ngôn ngữ](DOCUMENTATION_GUIDE.md#ngôn-ngữ-và-cách-diễn-đạt). [Quy ước Java](CODE_CONVENTIONS.md) quy định tên lớp, phương thức và thành phần. Tên phải mô tả hành động hoặc đối tượng thực tế. Khi sửa một phần nhỏ, tuân thủ quy ước định dạng của tệp hiện có thay vì định dạng lại cả tệp.
+Mã nguồn sử dụng tiếng Anh theo [quy tắc ngôn ngữ](../writing/DOCUMENTATION_GUIDE.md#ngôn-ngữ-và-cách-diễn-đạt). [Quy ước Java](CODE_CONVENTIONS.md) quy định tên lớp, phương thức và thành phần. Tên phải mô tả hành động hoặc đối tượng thực tế. Khi sửa một phần nhỏ, tuân thủ quy ước định dạng của tệp hiện có thay vì định dạng lại cả tệp.
 
 Hàm hoặc lớp có cách sử dụng phức tạp cần giải thích mục đích, dữ liệu đầu vào, kết quả, lỗi, quyền và những thay đổi mà nó có thể gây ra. Trước khi tạo một giao diện, kiểm tra xem có thành phần nào thực sự cần gọi hoặc thay cách thực hiện hay không; không tạo giao diện cho mọi lớp chỉ để khớp cấu trúc gói. Chú thích mã giải thích vì sao một điều kiện phải được duy trì hoặc lý do lựa chọn cách xử lý; không kể lại từng dòng mã. Đặt quy tắc nghiệp vụ ở nơi có thể kiểm thử mà không cần khởi động toàn bộ ứng dụng. Tránh tạo chuỗi phương thức chỉ chuyển tiếp tham số mà không bổ sung công việc có ý nghĩa.
 
-Viết thông báo hướng đến người dùng bằng tiếng Anh trong tệp nguồn và tra cứu bằng khóa theo [quy tắc quốc tế hóa](LOCALIZATION.md). Cấu hình dịch vụ theo [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ).
+Viết thông báo hướng đến người dùng bằng tiếng Anh trong tệp nguồn và tra cứu bằng khóa theo [quy tắc quốc tế hóa](../design/LOCALIZATION.md). Cấu hình dịch vụ theo [quy tắc phân bổ cổng](../operations/OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ).
 
 Thông báo lỗi cho biết điều gì không hợp lệ và cách xử lý nếu người dùng có thể khắc phục. Giữ mã lỗi ổn định để máy khách nhận diện lỗi. Không trả thông tin về chuỗi lời gọi hàm, mật khẩu, thông tin xác thực hoặc dữ liệu của người khác. Không báo thành công khi chức năng chưa thực hiện được yêu cầu.
 
 ## Quy trình thực hiện và đồng bộ tài liệu
 
-1. Đọc yêu cầu, tài liệu chính, mã nguồn, cấu hình, quy định cấu trúc và thay đổi cơ sở dữ liệu cùng các kiểm thử liên quan. Đối chiếu [kiến trúc](ARCHITECTURE.md), [kế hoạch](records/plans/INDEX.md) hoặc [hợp đồng CLI](CLI_CONTRACT.md) theo công việc. Nếu thiết kế và mã nguồn không khớp, xác định vấn đề cần quyết định. Không sửa quy tắc để che lỗi hoặc lấy quy tắc của dự án khác thay cho quyết định của Inuz.
+1. Đọc yêu cầu, tài liệu chính, mã nguồn, cấu hình, quy định cấu trúc và thay đổi cơ sở dữ liệu cùng các kiểm thử liên quan. Đối chiếu [kiến trúc](../design/ARCHITECTURE.md), [kế hoạch](../records/plans/INDEX.md) hoặc [hợp đồng CLI](../operations/CLI_CONTRACT.md) theo công việc. Nếu thiết kế và mã nguồn không khớp, xác định vấn đề cần quyết định. Không sửa quy tắc để che lỗi hoặc lấy quy tắc của dự án khác thay cho quyết định của Inuz.
 2. Chọn mức thay đổi nhỏ nhất đáp ứng yêu cầu và điều kiện nghiệm thu. Với nền tảng dùng chung, bắt đầu từ một thao tác thực tế có thể kiểm tra từ lúc nhận yêu cầu đến khi lưu và trả kết quả; chỉ mở rộng khi công việc này đạt điều kiện. Xác định dữ liệu, quyền truy cập, khả năng tương thích, tác động ngoài mong muốn và rủi ro khi vận hành.
 3. Sửa nơi quy định hoặc tạo ra nội dung: đặc tả đã được chấp thuận, lớp nghiệp vụ, lớp kết nối công nghệ, cấu hình hoặc công cụ sinh mã. Sau đó cập nhật thành phần sử dụng kết quả; không chỉ sửa tệp đã được sinh ra.
 4. Viết kiểm thử hồi quy tái hiện lỗi hoặc yêu cầu, bao gồm tình huống thao tác bị từ chối. Chạy kiểm tra theo mức rủi ro và đọc các thay đổi trong Git, kể cả tệp mới.
-5. Cập nhật [tài liệu nền tảng](DOCUMENTATION_GUIDE.md) và [bản ghi cập nhật phiên bản](RECORDS_GUIDE.md) đúng loại. Ghi lệnh, mã commit, môi trường, kết quả và giới hạn kiểm tra. Những việc chưa đáp ứng điều kiện hoàn thành được ghi tại bản ghi, không dùng bản ghi cũ thay cho quy định hiện hành.
+5. Cập nhật [tài liệu nền tảng](../writing/DOCUMENTATION_GUIDE.md) và [bản ghi cập nhật phiên bản](../writing/RECORDS_GUIDE.md) đúng loại. Ghi lệnh, mã commit, môi trường, kết quả và giới hạn kiểm tra. Những việc chưa đáp ứng điều kiện hoàn thành được ghi tại bản ghi, không dùng bản ghi cũ thay cho quy định hiện hành.
 
 ## Kiểm soát độ phức tạp
 
@@ -51,7 +51,7 @@ Khi chưa xác định được yêu cầu cụ thể, không biến danh mục 
 
 ## Đóng góp, review và bảo vệ nguồn
 
-Đặt tên nhánh và commit bằng tiếng Anh, theo Conventional Commits, ví dụ `docs(architecture): clarify module boundaries`. Yêu cầu hợp nhất mã (pull request) nêu mục đích, thay đổi trước và sau, dữ liệu, API hoặc cấu hình bị ảnh hưởng, kiểm thử đã chạy, giới hạn và cách phục hồi nếu có. Chủ dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Xác định phiên bản phần mềm theo [Quy tắc phiên bản](VERSIONING.md); không suy ra phiên bản phần mềm từ bản ghi cập nhật tài liệu. Không sửa nhánh của người khác hoặc ghi đè thay đổi không liên quan.
+Áp dụng [nguyên tắc quản lý công việc trên GitHub](GITHUB_WORKFLOW.md) khi theo dõi issue, đặt tên nhánh, viết commit, chuẩn bị PR và rà soát trước khi hợp nhất. Người đóng góp duy nhất của dự án là `rango-udi`; quy trình không yêu cầu thêm người phê duyệt độc lập. Chủ dự án quyết định thay đổi hợp đồng, phạm vi và phát hành. Xác định phiên bản phần mềm theo [Quy tắc phiên bản](VERSIONING.md); không suy ra phiên bản phần mềm từ bản ghi cập nhật tài liệu. Không ghi đè thay đổi không liên quan.
 
 Khi thay đổi tài liệu có ảnh hưởng đến cách hành xử của chương trình, ghi rõ yêu cầu nào được sửa, quyết định nào vẫn cần chủ dự án chấp thuận và các thành phần cần kiểm tra khi triển khai. Quyền sửa mã không đồng nghĩa với quyền triển khai, thay khóa bí mật, ghi dữ liệu thực hoặc xóa tài nguyên. Chỉ thực hiện thao tác vận hành trong phạm vi được giao và đáp ứng các điều kiện an toàn.
 
@@ -70,4 +70,4 @@ Giữ thông báo bản quyền, giấy phép, nguồn và ghi công đối vớ
 
 Không yêu cầu toàn bộ kiểm thử hệ thống cho thay đổi tài liệu hoặc lỗi nhỏ khi không có rủi ro liên quan. Không dùng dữ liệu cần giữ để kiểm thử lệnh xóa. Không thay đổi điều kiện bảo mật chỉ để kiểm thử thành công.
 
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)

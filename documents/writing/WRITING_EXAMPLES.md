@@ -1,4 +1,4 @@
-[Điều hướng tài liệu](../../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Ví dụ biên tập ngôn ngữ và lối hành văn
 
@@ -126,6 +126,6 @@ Nguồn: [documents/MODULE_DESIGN.md — dòng 13](https://github.com/rango-udi/
 
 **Đánh giá**
 
-Số thứ tự không cung cấp thêm thông tin nếu không có tài liệu nào dùng nó để tham chiếu; tên bảng phải giúp người đọc nhận biết nội dung. Chỉ loại bỏ số sau khi kiểm tra tham chiếu. Việc đổi tiêu đề không được làm mất nội dung trong bảng, trong đó có các cột trách nhiệm và điểm mở rộng.
+Số thứ tự không cung cấp thêm thông tin nếu không có tài liệu nào dùng nó để tham chiếu; tên bảng phải giúp người đọc nhận biết nội dung. Khi loại bỏ số, cập nhật các tham chiếu theo tên chủ đề. Việc đổi tiêu đề không được làm mất nội dung trong bảng, trong đó có các cột trách nhiệm và điểm mở rộng.
 
-[Điều hướng tài liệu](../../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)

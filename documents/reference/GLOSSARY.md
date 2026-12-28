@@ -1,4 +1,4 @@
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Thuật ngữ Inuz
 
@@ -38,4 +38,4 @@
 | Readiness | Trạng thái dịch vụ đã đáp ứng điều kiện tiếp nhận yêu cầu; container đang chạy chưa đủ chứng minh dịch vụ sẵn sàng. |
 | ADR (Architecture Decision Record) | Ghi chú ngắn lưu một quyết định kiến trúc, bối cảnh và lý do. |
 
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)

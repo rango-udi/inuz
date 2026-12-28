@@ -1,12 +1,12 @@
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Cô lập tenant và quản lý dữ liệu
 
 Inuz cần tách dữ liệu của từng tổ chức sử dụng hệ thống (tenant). Tài liệu xác định cách phân tách dữ liệu, tổ chức bảng và mở rộng khả năng phục vụ khi lượng dữ liệu hoặc số yêu cầu tăng.
 
-## 4. Multi-tenancy
+## Multi-tenancy
 
-### 4.1. Ba mô hình cô lập dữ liệu
+### Ba mô hình cô lập dữ liệu
 
 Multi-tenancy nghĩa là nhiều khách hàng, gọi là tenant, dùng chung một hệ thống nhưng dữ liệu của mỗi tenant phải tách biệt hoàn toàn với tenant khác. Có ba mô hình phổ biến, và mỗi mô hình đánh đổi giữa mức cô lập và chi phí vận hành [12](https://hibernate.org/orm/documentation/).
 
@@ -18,7 +18,7 @@ Multi-tenancy nghĩa là nhiều khách hàng, gọi là tenant, dùng chung m�
 | Schema per tenant | Mỗi tenant một schema PostgreSQL. | Cô lập mạnh hơn, sao lưu được từng tenant. | Migration phải chạy cho từng schema. | Vài chục đến vài trăm tenant. |
 | Database per tenant | Mỗi tenant một cơ sở dữ liệu. | Mức phân tách dữ liệu cao hơn; có thể phù hợp yêu cầu tuân thủ cần cơ sở dữ liệu độc lập. | Tốn tài nguyên, vận hành phức tạp. | Khách hàng doanh nghiệp lớn. |
 
-### 4.2. Lựa chọn của Inuz: shared schema với hai lớp bảo vệ
+### Lựa chọn của Inuz: shared schema với hai lớp bảo vệ
 
 Inuz ưu tiên sử dụng chung các bảng cho nhiều tenant (shared schema). Mã `tenant_id` trên từng dòng xác định dữ liệu thuộc tổ chức nào. Bên cạnh kiểm tra ở ứng dụng, PostgreSQL Row-Level Security (RLS) bảo vệ dữ liệu ngay tại cơ sở dữ liệu. RLS là cơ chế cho phép bảng khai báo chính sách lọc dòng, để cơ sở dữ liệu tự từ chối trả về hoặc ghi những dòng không thuộc phiên làm việc hiện tại [13](https://www.postgresql.org/docs/current/ddl-rowsecurity.html). Hai lớp bảo vệ bổ sung cho nhau: Hibernate lọc truy vấn ở tầng ứng dụng, và RLS chặn ở tầng cơ sở dữ liệu nếu một câu lệnh SQL viết tay quên điều kiện lọc. RLS không thay thế phân quyền nghiệp vụ và không bảo vệ trước tài khoản có quyền sửa chính sách hoặc mã ứng dụng tùy ý thay đổi tenant.
 
@@ -77,15 +77,15 @@ public abstract class TenantScopedEntity {
 
 Sản phẩm chỉ phục vụ một khách hàng, ví dụ một nhà hàng, cấu hình `platform.tenancy.mode=single` và `platform.tenancy.fixed-tenant-id` với mã tenant cố định. Chế độ này vẫn kiểm tra danh tính, quyền và RLS; từ chối yêu cầu có mã tenant khác, không coi một tenant là lý do để vô hiệu hóa cô lập dữ liệu. Hai chế độ một tenant và nhiều tenant sử dụng cùng mã nguồn. Khi một khách hàng lớn yêu cầu cô lập mạnh hơn, platform/tenancy có thể cung cấp giao diện `TenantDataSourceResolver` để chọn schema hoặc cơ sở dữ liệu riêng. Chỉ triển khai khi có nhu cầu đã xác nhận và quy trình chuyển dữ liệu, cấu hình kết nối, migration, kiểm soát quyền và phục hồi được kiểm chứng.
 
-### 4.3. Multi-vendor nằm trên multi-tenant
+### Multi-vendor nằm trên multi-tenant
 
 Hai khái niệm này khác nhau và Inuz tách thành hai tầng. Tenant là chủ nền tảng thuê hệ thống, ví dụ một sàn thương mại điện tử. Vendor là nhà bán hoạt động bên trong sàn đó. Dữ liệu của nhà bán nằm trong phạm vi tenant và được phân biệt bằng cột `vendor_id` tại bảng cần phân quyền theo nhà bán. Kiểm tra quyền nhà bán tại lớp điều phối ứng dụng ngoài chính sách RLS theo tenant. Người bán thuộc một tenant không được dùng định danh của nhà bán khác để đọc hay ghi dữ liệu. Cách làm này tránh nhân đôi cơ chế cô lập, và một sàn có hàng nghìn vendor vẫn nằm trong một schema.
 
-## 9. Dữ liệu và hiệu năng
+## Dữ liệu và hiệu năng
 
-### 9.1. Quy ước cơ sở dữ liệu
+### Quy ước cơ sở dữ liệu
 
-Để mọi module lưu dữ liệu theo cùng một cách, các bảng nghiệp vụ chứa dữ liệu thuộc tenant sử dụng các cột nền phù hợp, theo [quy tắc cô lập tenant](#42-lựa-chọn-của-inuz-shared-schema-với-hai-lớp-bảo-vệ). Khóa chính id dùng UUID phiên bản 7, loại UUID xếp theo thời gian nên các bản ghi mới nằm gần nhau trong chỉ mục B-tree và chèn nhanh hơn UUID ngẫu nhiên [12](https://hibernate.org/orm/documentation/). Cột lock_counter phục vụ khóa lạc quan (optimistic locking): khi hai giao dịch cùng sửa một dòng, giao dịch ghi sau bị từ chối thay vì ghi đè lên thay đổi của giao dịch trước. Cột `deleted_at` ghi thời điểm xóa mềm, nghĩa là dòng được đánh dấu đã xóa và bị loại khỏi truy vấn thông thường nhưng vẫn còn trong bảng để khôi phục hoặc đối soát. Lớp cơ sở chỉ khai báo cột; repository phải thực thi điều kiện loại dòng đã xóa cả khi dùng SQL viết tay. Chỉ khôi phục hoặc xóa vĩnh viễn khi quy tắc nghiệp vụ và quyền cho phép.
+Để mọi module lưu dữ liệu theo cùng một cách, các bảng nghiệp vụ chứa dữ liệu thuộc tenant sử dụng các cột nền phù hợp, theo [quy tắc cô lập tenant](#lựa-chọn-của-inuz-shared-schema-với-hai-lớp-bảo-vệ). Khóa chính id dùng UUID phiên bản 7, loại UUID xếp theo thời gian nên các bản ghi mới nằm gần nhau trong chỉ mục B-tree và chèn nhanh hơn UUID ngẫu nhiên [12](https://hibernate.org/orm/documentation/). Cột lock_counter phục vụ khóa lạc quan (optimistic locking): khi hai giao dịch cùng sửa một dòng, giao dịch ghi sau bị từ chối thay vì ghi đè lên thay đổi của giao dịch trước. Cột `deleted_at` ghi thời điểm xóa mềm, nghĩa là dòng được đánh dấu đã xóa và bị loại khỏi truy vấn thông thường nhưng vẫn còn trong bảng để khôi phục hoặc đối soát. Lớp cơ sở chỉ khai báo cột; repository phải thực thi điều kiện loại dòng đã xóa cả khi dùng SQL viết tay. Chỉ khôi phục hoặc xóa vĩnh viễn khi quy tắc nghiệp vụ và quyền cho phép.
 
 **Cột nền của bảng nghiệp vụ**
 
@@ -99,7 +99,7 @@ Hai khái niệm này khác nhau và Inuz tách thành hai tầng. Tenant là ch
 
 Tên bảng viết bằng `snake_case` ở số nhiều. Với khóa ngoại và ràng buộc duy nhất thuộc phạm vi tenant, thiết kế để không nối dữ liệu sang tenant khác hoặc tạo xung đột không đúng phạm vi; khi có quan hệ trên hai bảng dữ liệu tenant, kiểm tra cả mã tenant và định danh được tham chiếu. Không tạo quan hệ JPA xuyên module. Mỗi module có thư mục migration riêng `db/migration/<group>/<module>/` và tiền tố số hiệu riêng. Ứng dụng phải khai báo tất cả thư mục migration của module đã chọn, bảo đảm phiên bản migration không trùng trong cùng lịch sử Flyway và xác định thứ tự theo phụ thuộc. Không sửa tệp migration đã áp dụng; bổ sung phiên bản tiếp theo [20](https://documentation.red-gate.com/flyway).
 
-### 9.2. Lộ trình mở rộng theo chi phí tăng dần
+### Lộ trình mở rộng theo chi phí tăng dần
 
 Mở rộng hệ thống theo thứ tự từ phương án ít tốn chi phí đến phương án tốn nhiều chi phí hơn. Chỉ chuyển sang bước sau khi kết quả đo cho thấy bước trước không còn đáp ứng nhu cầu thực tế.
 
@@ -109,10 +109,10 @@ Chạy nhiều máy chủ ứng dụng phía sau bộ cân bằng tải. Ứng d
 
 Có thể bổ sung bản sao PostgreSQL phục vụ truy vấn đọc nặng. `AbstractRoutingDataSource` là phương án chọn nguồn dữ liệu. Chỉ đưa truy vấn chấp nhận dữ liệu trễ sang bản sao; `@Transactional(readOnly = true)` không tự bảo đảm điều này. Truy vấn cần đọc dữ liệu vừa ghi hoặc kiểm tra quyền và trạng thái hiện tại phải đọc nguồn dữ liệu chính. Bản sao vẫn phải thực thi cùng quy tắc tenant, quyền và xóa mềm.
 
-Chuyển tìm kiếm lên bậc cao hơn trong [mục 3.5](TECHNOLOGY_STACK.md#35-tìm-kiếm) khi chỉ mục toàn văn của PostgreSQL không còn đáp ứng.
+Chuyển tìm kiếm lên bậc cao hơn trong [Tìm kiếm](TECHNOLOGY_STACK.md#tìm-kiếm) khi chỉ mục toàn văn của PostgreSQL không còn đáp ứng.
 
-Nếu một module chịu tải lớn, cân nhắc tách nó thành dịch vụ độc lập và chọn RabbitMQ hoặc Kafka khi cần truyền sự kiện qua mạng, theo [quy tắc kiến trúc](ARCHITECTURE.md#21-modular-monolith-làm-điểm-xuất-phát).
+Nếu một module chịu tải lớn, cân nhắc tách nó thành dịch vụ độc lập và chọn RabbitMQ hoặc Kafka khi cần truyền sự kiện qua mạng, theo [quy tắc kiến trúc](ARCHITECTURE.md#modular-monolith-làm-điểm-xuất-phát).
 
 Có thể bật virtual thread của Java bằng `spring.threads.virtual.enabled=true` sau khi xác nhận phiên bản JDK và Spring Boot tương thích. Virtual thread giúp giảm chi phí chờ kết nối trong nhiều trường hợp, nhưng không tăng số kết nối cơ sở dữ liệu hoặc hạn mức dịch vụ bên ngoài. Chỉ áp dụng sau khi kiểm tra số kết nối, độ trễ và tải thực tế.
 
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)

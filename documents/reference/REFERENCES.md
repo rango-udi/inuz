@@ -1,4 +1,4 @@
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Tài liệu tham khảo kỹ thuật
 
@@ -146,4 +146,4 @@ Các trang tham khảo trực tiếp về cấu hình và hợp đồng:
 - [Spring Boot — quốc tế hóa](https://docs.spring.io/spring-boot/reference/features/internationalization.html).
 - [General Translation — bắt đầu và cấu hình CLI](https://generaltranslation.com/en-GB/docs/overview/get-started), [cấu hình CLI phiên bản 12](https://generaltranslation.com/en-US/docs/cli/v12/guides/configuring).
 
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)

@@ -1,8 +1,8 @@
-[Điều hướng tài liệu](../../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Ngôn ngữ và cách diễn đạt
 
-Áp dụng các nguyên tắc này khi biên soạn tài liệu Inuz, cùng [nguyên tắc biên soạn và bảo trì tài liệu](../DOCUMENTATION_GUIDE.md). Phần diễn giải phải giúp người chưa quen với hệ thống hiểu được nội dung theo trình tự hợp lý, thay vì chỉ có ích cho người đã biết cách hệ thống hoạt động.
+Áp dụng các nguyên tắc này khi biên soạn tài liệu Inuz, cùng [nguyên tắc biên soạn và bảo trì tài liệu](DOCUMENTATION_GUIDE.md). Phần diễn giải phải giúp người chưa quen với hệ thống hiểu được nội dung theo trình tự hợp lý, thay vì chỉ có ích cho người đã biết cách hệ thống hoạt động.
 
 ## Viết câu và đoạn văn
 
@@ -26,9 +26,9 @@ Không tạo thuật ngữ hoặc lớp khái niệm mới nếu có thể mô t
 
 Chỉ giữ câu, đoạn, bảng, tiêu đề, ví dụ và liên kết khi chúng cung cấp thông tin mới, giúp người đọc tra cứu hoặc hướng dẫn hành động. Một câu chỉ nhắc lại mục đích đã rõ từ tiêu đề hoặc nội dung ngay sau nó có thể bỏ. Trang điều hướng không cần liên kết dẫn về chính nó.
 
-Duy trì một tài liệu chính cho mỗi quy tắc hoặc hợp đồng. Tài liệu khác liên kết đến nội dung chính và chỉ giải thích cách áp dụng trong phạm vi của mình. Ví dụ, quy tắc phân bổ cổng thuộc [tài liệu vận hành](../OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ); [hợp đồng CLI](../CLI_CONTRACT.md) mô tả cách lệnh kiểm tra và phản hồi khi cấu hình không đạt. [Quy tắc phiên bản](../VERSIONING.md) định nghĩa đầy đủ bốn thành phần số; tài liệu liên quan chỉ dẫn đến quy tắc và giải thích cách áp dụng.
+Duy trì một tài liệu chính cho mỗi quy tắc hoặc hợp đồng. Tài liệu khác liên kết đến nội dung chính và chỉ giải thích cách áp dụng trong phạm vi của mình. Ví dụ, quy tắc phân bổ cổng thuộc [tài liệu vận hành](../operations/OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ); [hợp đồng CLI](../operations/CLI_CONTRACT.md) mô tả cách lệnh kiểm tra và phản hồi khi cấu hình không đạt. [Quy tắc phiên bản](../development/VERSIONING.md) định nghĩa đầy đủ bốn thành phần số; tài liệu liên quan chỉ dẫn đến quy tắc và giải thích cách áp dụng.
 
-Không giữ số thứ tự bảng, ví dụ hoặc phần chỉ do chúng xuất hiện trong một tài liệu trước đó. Khi tên mô tả đã giúp người đọc hiểu nội dung, chỉ cần tên đó. Kiểm tra toàn bộ tham chiếu trước khi loại bỏ số hoặc đổi tiêu đề. Không xóa nội dung hữu ích, bằng chứng lịch sử, định danh kỹ thuật hay liên kết cần thiết vì muốn giảm độ dài. Khi một ví dụ được rút gọn để giải thích một ý, ghi rõ phần minh họa và phần cần thiết để chạy thực tế; đối chiếu với ví dụ liên quan để không tạo ra tên, kiểu dữ liệu hoặc yêu cầu trái nhau.
+Mỗi trang sử dụng tiêu đề mô tả nội dung và thứ bậc của chính trang đó. Không giữ số chương, số mục, số bảng hoặc số ví dụ được mang sang từ bản toàn văn. Khi tách nội dung, bỏ bản toàn văn trùng lặp và cập nhật toàn bộ đường dẫn, neo cùng lời dẫn theo tên chủ đề; liên kết cũ không phải lý do để giữ cách đánh số sai. Số thứ tự của bước thao tác hoặc tập ví dụ trong cùng một trang chỉ dùng khi giúp đọc và đối chiếu. Không xóa nội dung hữu ích, bằng chứng lịch sử, định danh kỹ thuật hay liên kết cần thiết vì muốn giảm độ dài. Khi một ví dụ được rút gọn để giải thích một ý, ghi rõ phần minh họa và phần cần thiết để chạy thực tế; đối chiếu với ví dụ liên quan để không tạo ra tên, kiểu dữ liệu hoặc yêu cầu trái nhau.
 
 ## Kiểm tra trước khi hoàn tất
 
@@ -41,4 +41,4 @@ Không giữ số thứ tự bảng, ví dụ hoặc phần chỉ do chúng xu�
 
 Đối chiếu [các ví dụ biên tập](WRITING_EXAMPLES.md) để xem cách chuyển từ lời diễn giải cô đọng sang câu văn cụ thể. Cách đánh giá các ví dụ và nguồn gốc của chúng được ghi trong [ghi chú rà soát](../records/notes/0.1.3.0_26122026_language-and-writing-review.md).
 
-[Điều hướng tài liệu](../../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)

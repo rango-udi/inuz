@@ -1,12 +1,10 @@
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Hợp đồng và thiết kế GraphQL
 
 Các module cung cấp API GraphQL theo cùng quy ước về cấu trúc truy vấn, kết quả, lỗi, phân quyền và cập nhật dữ liệu theo thời gian thực (subscription).
 
-## 6. Thiết kế GraphQL
-
-### 6.1. Schema-first và chia tệp theo module
+## Schema-first và chia tệp theo module
 
 Inuz áp dụng schema-first: lập trình viên định nghĩa các kiểu dữ liệu và thao tác mà API cung cấp trong tệp `.graphqls`, sau đó viết lớp tiếp nhận yêu cầu (controller) theo định nghĩa đó. Mỗi module đặt tệp schema trong `src/main/resources/graphql/<module>/`. Cấu hình ứng dụng đặt `spring.graphql.schema.locations=classpath*:graphql/**/` để Spring Boot tìm schema trong các module được chọn, kể cả thư viện trên classpath. Tham khảo [cấu hình schema của Spring Boot](https://docs.spring.io/spring-boot/reference/web/spring-graphql.html) và Spring for GraphQL [3](https://docs.spring.io/spring-graphql/reference/). Module `platform/graphql` định nghĩa kiểu dùng chung như `PageInfo`, `Money` và `DateTime`, cùng kiểu gốc `Query` và `Mutation` khi các thao tác đó được cung cấp. Module chức năng dùng từ khóa `extend` để bổ sung trường. Kiểm tra scalar, kiểu và trường không bị khai báo trùng; nếu một kiểu nằm ở module tùy chọn, không tham chiếu nó từ schema bắt buộc. Khi một ứng dụng thêm module, schema của module đó được ghép vào schema chung mà không cần sửa tệp nào của module khác.
 
@@ -34,7 +32,7 @@ type Order {
 }
 ```
 
-### 6.2. Quy ước API
+## Quy ước API
 
 Mọi module áp dụng các quy ước sau để ứng dụng khách có thể xử lý kết quả và lỗi theo cùng một cách.
 
@@ -50,7 +48,7 @@ Mọi module áp dụng các quy ước sau để ứng dụng khách có thể 
 
 Trả mã lỗi ổn định và thông báo an toàn theo [quy tắc quốc tế hóa](LOCALIZATION.md). Trường kết quả của mutation có thể rỗng khi lỗi nghiệp vụ xảy ra; không trả dữ liệu như thể thao tác đã thành công. Với quyền bị từ chối, trả lỗi theo quy tắc bảo mật mà không tiết lộ tài nguyên của người khác. Giữ chi tiết lỗi hệ thống và chuỗi lời gọi hàm ở phía máy chủ; không ghi dữ liệu nhạy cảm vào nhật ký.
 
-### 6.3. Vấn đề N+1 và truy vấn quá tải
+## Vấn đề N+1 và truy vấn quá tải
 
 GraphQL cho phép ứng dụng khách chọn trường dữ liệu cần trả về. Cần tránh vấn đề N+1 ngay khi thiết kế truy vấn. Chẳng hạn, nếu lấy 50 đơn hàng rồi truy vấn riêng nhà bán (vendor) của từng đơn, cơ sở dữ liệu phải thực hiện 51 truy vấn thay vì 2. Dùng `@BatchMapping` và DataLoader để gom yêu cầu lấy dữ liệu cùng loại trong phạm vi một yêu cầu GraphQL. Chỉ dùng khi có trường cần truy vấn thêm, không tạo lớp nạp dữ liệu dư thừa cho dữ liệu đã có.
 
@@ -90,8 +88,8 @@ Các giao diện và lớp dữ liệu của ví dụ là phần hợp đồng c
 
 Ứng dụng cũng phải giới hạn số tầng dữ liệu lồng nhau và lượng xử lý mà một truy vấn yêu cầu. Inuz cấu hình MaxQueryDepthInstrumentation và MaxQueryComplexityInstrumentation của GraphQL Java, đọc ngưỡng từ hai thuộc tính platform.graphql.max-depth (giá trị minh họa 10) và platform.graphql.max-complexity (giá trị minh họa 200). Các giá trị này là ví dụ thiết kế, ứng dụng phải xác định ngưỡng theo tải và kiểm tra truy vấn thực tế; giới hạn số kết quả phân trang và chi phí truy vấn phải được áp dụng cùng nhau. Theo hướng dẫn OWASP, môi trường sản xuất còn đặt giới hạn thời gian thực thi, giới hạn kích thước truy vấn và tắt introspection với người dùng chưa đăng nhập [16](https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html). Với máy khách công khai cần mức bảo vệ cao hơn, Inuz cho phép chỉ chấp nhận truy vấn đã đăng ký trước (persisted queries).
 
-### 6.4. Subscription cho tính năng thời gian thực
+## Subscription cho tính năng thời gian thực
 
 Chat, thông báo và cập nhật trạng thái đơn dùng GraphQL subscription qua WebSocket, do module platform/realtime cung cấp. Khi ứng dụng chạy trên một máy, `Sinks.Many` của Reactor cung cấp sự kiện. Khi chạy trên nhiều máy, Redis Pub/Sub phân phối cùng một sự kiện đến các máy. Hai cách truyền sự kiện đều thực hiện giao diện `RealtimeBus`, nên không cần thay đổi mã nghiệp vụ. Chỉ cho phép người dùng đăng ký và nhận dữ liệu thuộc tenant và tài nguyên họ có quyền truy cập; kiểm tra cả lúc đăng ký và lúc chuyển sự kiện. Khi kết nối bị gián đoạn hoặc quyền thay đổi, máy khách phải đọc lại trạng thái qua truy vấn được phép; không coi WebSocket hay Redis Pub/Sub là nơi lưu lịch sử sự kiện.
 
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)

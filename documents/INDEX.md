@@ -1,0 +1,14 @@
+# Tài liệu Inuz theo nhu cầu sử dụng
+
+| Nhu cầu | Bắt đầu từ | Nội dung tra cứu |
+|---|---|---|
+| Tìm hiểu Inuz và cách chia module | [Tổng quan dự án](../README.md), [thiết kế hệ thống](design/INDEX.md) | Mục tiêu, nguyên tắc kiến trúc, trách nhiệm module và lựa chọn công nghệ. |
+| Chọn công nghệ để xây nền tảng MVP | [Bộ công nghệ nền tảng](design/FOUNDATION_MVP.md) | Phạm vi khung/lõi, bộ phiên bản, dependency, toàn vẹn dữ liệu và điều kiện nghiệm thu. |
+| Thiết kế API, dữ liệu hoặc quyền truy cập | [Hợp đồng và dữ liệu](design/INDEX.md#api-dữ-liệu-và-quyền-truy-cập) | GraphQL, cô lập tenant, danh tính, phân quyền và bản dịch. |
+| Chuẩn bị hoặc vận hành dịch vụ | [Vận hành](operations/INDEX.md) | Hợp đồng CLI, cấu hình môi trường, cổng, sao lưu, phục hồi và xử lý sự cố. |
+| Phát triển, kiểm thử hoặc đưa thay đổi lên GitHub | [Phát triển và quản lý thay đổi](development/INDEX.md) | Quy trình sửa đổi, Java, kiểm chứng, issue, PR, commit và phiên bản. |
+| Viết, rà soát hoặc quản lý tài liệu | [Biên soạn và hành văn](writing/INDEX.md) | Nguyên tắc biên soạn, ví dụ biên tập và quản lý bản ghi theo phiên bản. |
+| Xem kế hoạch hoặc tìm kết quả một đợt cập nhật | [Kế hoạch](records/plans/INDEX.md), [lịch sử cập nhật](records/updates/INDEX.md) | Phạm vi dự kiến, quyết định còn mở, thay đổi đã thực hiện và bằng chứng theo thời điểm. |
+| Tra thuật ngữ hoặc nguồn kỹ thuật | [Tra cứu](reference/INDEX.md) | Giải thích khái niệm và tài liệu tham khảo chính thức. |
+
+Các trang chuyên đề trình bày quy tắc và hợp đồng của Inuz. Khi thực hiện một thao tác, đối chiếu với mã nguồn và cấu hình của revision đang sử dụng; ví dụ thiết kế không xác nhận chức năng đã được triển khai. Kế hoạch và kết quả thực hiện được tra cứu tại [nhóm bản ghi](records/INDEX.md).

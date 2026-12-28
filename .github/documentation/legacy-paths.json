@@ -1,3 +1,20 @@
 {
-  "documents/IMPLEMENTATION_PLAN.md": "documents/records/plans/0.1.0.1_23122026_inuz-implementation-plan.md"
+  "documents/IMPLEMENTATION_PLAN.md": "documents/records/plans/0.1.0.1_23122026_inuz-implementation-plan.md",
+  "documents/ARCHITECTURE.md": "documents/design/ARCHITECTURE.md",
+  "documents/MODULE_DESIGN.md": "documents/design/MODULE_DESIGN.md",
+  "documents/TECHNOLOGY_STACK.md": "documents/design/TECHNOLOGY_STACK.md",
+  "documents/TENANCY_AND_DATA.md": "documents/design/TENANCY_AND_DATA.md",
+  "documents/IDENTITY_AND_SECURITY.md": "documents/design/IDENTITY_AND_SECURITY.md",
+  "documents/GRAPHQL_CONTRACT.md": "documents/design/GRAPHQL_CONTRACT.md",
+  "documents/LOCALIZATION.md": "documents/design/LOCALIZATION.md",
+  "documents/CLI_CONTRACT.md": "documents/operations/CLI_CONTRACT.md",
+  "documents/OPERATIONS_AND_TESTING.md": "documents/operations/OPERATIONS_AND_TESTING.md",
+  "documents/DEVELOPMENT_GUIDE.md": "documents/development/DEVELOPMENT_GUIDE.md",
+  "documents/CODE_CONVENTIONS.md": "documents/development/CODE_CONVENTIONS.md",
+  "documents/GITHUB_WORKFLOW.md": "documents/development/GITHUB_WORKFLOW.md",
+  "documents/VERSIONING.md": "documents/development/VERSIONING.md",
+  "documents/DOCUMENTATION_GUIDE.md": "documents/writing/DOCUMENTATION_GUIDE.md",
+  "documents/RECORDS_GUIDE.md": "documents/writing/RECORDS_GUIDE.md",
+  "documents/GLOSSARY.md": "documents/reference/GLOSSARY.md",
+  "documents/REFERENCES.md": "documents/reference/REFERENCES.md"
 }

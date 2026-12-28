@@ -1,8 +1,10 @@
-[Điều hướng tài liệu](../../../NAVIGATION.md)
+[Điều hướng tài liệu](../../INDEX.md)
 
 # Kế hoạch
 
 **Kế hoạch hiện hành**
+
+Tra cứu lựa chọn công nghệ, phiên bản và điều kiện nghiệm thu khung/lõi tại [bộ công nghệ cho nền tảng MVP](../../design/FOUNDATION_MVP.md). Nội dung này xác định bộ công nghệ cho phạm vi nền tảng; các quyết định về giấy phép, quyền xuất bản namespace và sản phẩm đầu tiên tiếp tục được xử lý theo thời điểm trong kế hoạch.
 
 - [0.1.5.0 — Kế hoạch xây dựng Inuz theo phạm vi kiểm chứng](0.1.5.0_26122026_inuz-implementation-plan.md) — [Bản cập nhật 0.1.5.0](../updates/0.1.5.0_26122026_deep-documentation-review.md).
 
@@ -11,4 +13,4 @@
 - [0.1.2.0 — Bổ sung quốc tế hóa và phân bổ cổng](0.1.2.0_23122026_localization-and-port-allocation.md) — [Bản cập nhật 0.1.2.0](../updates/0.1.2.0_23122026_localization-and-port-policy.md).
 - [0.1.0.1 — Kế hoạch xây dựng Inuz](0.1.0.1_23122026_inuz-implementation-plan.md) — [Bản cập nhật 0.1.0.1](../updates/0.1.0.1_23122026_documentation-standardization.md).
 
-[Bản ghi cập nhật phiên bản](../INDEX.md) · [Điều hướng tài liệu](../../../NAVIGATION.md)
+[Bản ghi cập nhật phiên bản](../INDEX.md) · [Điều hướng tài liệu](../../INDEX.md)

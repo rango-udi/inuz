@@ -1,4 +1,4 @@
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
 
 # Quốc tế hóa và bản địa hóa
 
@@ -9,7 +9,7 @@ Quốc tế hóa (internationalization, i18n) tổ chức phần mềm để n�
 - Thông báo lỗi hướng đến người sử dụng, thông báo chức năng, nội dung email và mẫu thông báo được tra cứu bằng khóa ổn định. Module sở hữu nội dung cũng sở hữu các khóa của mình; đặt tên khóa tiếng Anh có tiền tố module, ví dụ `ordering.error.insufficient-stock`.
 - Kiểu `ErrorCode`, mã lỗi API, enum, tên trường, dữ liệu lưu trữ, nhật ký kỹ thuật, lệnh CLI và mã thoát giữ nguyên định danh tiếng Anh. Không dịch định danh hoặc dùng chuỗi đã dịch làm điều kiện nghiệp vụ.
 - Nội dung do người dùng nhập, danh mục sản phẩm, bản ghi giao dịch và dữ liệu tenant không được tự coi là chuỗi cần dịch. Nếu sản phẩm cần nội dung nghiệp vụ đa ngôn ngữ, module sở hữu dữ liệu xác định mô hình và quyền truy cập theo nghiệp vụ đó.
-- Giá trị ngày, giờ, số và tiền trong hợp đồng theo [quy ước GraphQL](GRAPHQL_CONTRACT.md#62-quy-ước-api). Định dạng theo locale thuộc lớp trình bày, email hoặc thông báo; locale không quyết định tiền tệ hay múi giờ của giao dịch.
+- Giá trị ngày, giờ, số và tiền trong hợp đồng theo [quy ước GraphQL](GRAPHQL_CONTRACT.md#quy-ước-api). Định dạng theo locale thuộc lớp trình bày, email hoặc thông báo; locale không quyết định tiền tệ hay múi giờ của giao dịch.
 
 ## Tra cứu nội dung và locale
 
@@ -49,4 +49,4 @@ Chỉ dịch nội dung giao diện và mẫu thông báo do dự án sở hữu
 
 Kiểm thử tra cứu khóa trong tệp nguồn và tệp bản dịch, chọn ngôn ngữ không hỗ trợ, trường hợp thiếu bản dịch, chèn tham số vào thông báo và giữ mã lỗi khi đổi ngôn ngữ. Kiểm tra các module không ghi đè khóa nhau. Kiểm thử tác vụ xử lý sau khi yêu cầu kết thúc để xác nhận mã ngôn ngữ được truyền đúng và không bị lẫn giữa các yêu cầu. Khi sử dụng công cụ dịch bên ngoài, kiểm tra khóa, vị trí chèn tham số, dấu thoát và khả năng đóng gói ứng dụng từ tệp cục bộ khi không kết nối nhà cung cấp.
 
-[Điều hướng tài liệu](../NAVIGATION.md)
+[Điều hướng tài liệu](../INDEX.md)
