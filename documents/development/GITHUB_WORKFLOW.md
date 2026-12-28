@@ -6,11 +6,19 @@ Tài liệu quy định cách sử dụng issue, nhánh, commit và yêu cầu h
 
 ## Nguyên tắc chung
 
-Áp dụng toàn bộ [nguyên tắc ngôn ngữ và cách diễn đạt](../writing/LANGUAGE_AND_WRITING.md), đối chiếu [các ví dụ biên tập](../writing/WRITING_EXAMPLES.md) và tuân thủ [nguyên tắc biên soạn](../writing/DOCUMENTATION_GUIDE.md) đối với mọi văn bản trên GitHub: tiêu đề, mô tả, bình luận, nhận xét rà soát, thông báo commit và nội dung phát hành. Phần diễn giải issue và PR dùng tiếng Việt; tên nhánh và toàn bộ thông báo commit dùng tiếng Anh theo quy tắc ngôn ngữ của dự án. Giữ nguyên định danh kỹ thuật và nội dung trích dẫn cần đối chiếu.
+Áp dụng toàn bộ [nguyên tắc ngôn ngữ và cách diễn đạt](../writing/LANGUAGE_AND_WRITING.md), đối chiếu [các ví dụ biên tập](../writing/WRITING_EXAMPLES.md) và tuân thủ [nguyên tắc biên soạn](../writing/DOCUMENTATION_GUIDE.md) đối với mọi văn bản trên GitHub. Issue và PR có thể dùng tiếng Việt hoặc tiếng Anh theo mẫu được chọn; không cần điền hai bản cùng nội dung. Tên nhánh và toàn bộ thông báo commit tiếp tục dùng tiếng Anh. Giữ nguyên định danh kỹ thuật và nội dung trích dẫn cần đối chiếu.
+
+Dự án hiện chưa có kế hoạch nhận đóng góp bên ngoài theo [Contributing](../../CONTRIBUTING.md). Mẫu biểu không phải lời mời nhận contributor; quy trình trong tài liệu áp dụng cho việc duy trì và những thay đổi được phép. Tra cứu [Code of Conduct](../../CODE_OF_CONDUCT.md) về ứng xử và báo cáo vi phạm.
 
 Nội dung phải phục vụ việc hiểu vấn đề, thực hiện thay đổi hoặc đánh giá kết quả. Nêu đối tượng, điều kiện, hành vi và ảnh hưởng cụ thể. Những câu như “đã làm theo yêu cầu”, “đã đọc tài liệu”, “hoàn tất trao đổi” hoặc lời kể về quá trình giao tiếp với công cụ AI không mô tả thay đổi của dự án và không được dùng thay cho nội dung issue, PR hay commit. Bình luận mới cần bổ sung kết quả, bằng chứng, quyết định hoặc câu hỏi cụ thể có ảnh hưởng đến công việc.
 
 Người đóng góp duy nhất của dự án là `rango-udi`. Không đặt điều kiện phải có người thứ hai phê duyệt để hoàn tất quy trình trong tài liệu này; `rango-udi` rà soát thay đổi và quyết định hợp nhất. Không thêm công cụ AI hoặc danh tính không thực sự đóng góp vào danh sách người đóng góp hay trường đồng tác giả của commit. Các thông báo giấy phép và ghi công của thành phần bên thứ ba vẫn được giữ theo [nguyên tắc bảo vệ nguồn](DEVELOPMENT_GUIDE.md#đóng-góp-review-và-bảo-vệ-nguồn).
+
+## Chọn mẫu và ngôn ngữ
+
+GitHub dùng [mẫu PR tiếng Việt mặc định](../../.github/pull_request_template.md). Chọn [mẫu tiếng Anh](../../.github/PULL_REQUEST_TEMPLATE/en.md) bằng tham số `template=en.md` trong đường dẫn tạo PR, ví dụ [mở so sánh với mẫu tiếng Anh](https://github.com/rango-udi/inuz/compare?expand=1&template=en.md); vẫn phải chọn đúng nhánh trước khi gửi. Mô tả PR giữ một ngôn ngữ, ba phần tương đương về mục tiêu, phạm vi và kiểm chứng.
+
+Trang [tạo issue](https://github.com/rango-udi/inuz/issues/new/choose) có báo lỗi và đề xuất tài liệu/thiết kế, mỗi loại gồm tiếng Việt và tiếng Anh. Không gắn nhãn hoặc người nhận chưa được cấu hình. Issue trống vẫn được phép cho vấn đề không thuộc mẫu; nội dung phải có mục tiêu, căn cứ và phạm vi. Không đăng bí mật hoặc chứng cứ riêng tư; các kênh tiếp nhận được nêu đúng khả năng hiện có trong Contributing và Code of Conduct.
 
 ## Chọn cách theo dõi công việc
 

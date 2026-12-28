@@ -18,6 +18,12 @@ Kiến trúc tổ chức mã nguồn theo module và triển khai mỗi ứng d�
 
 ## Đóng góp
 
+Dự án hiện chưa có kế hoạch tiếp nhận đóng góp bên ngoài. Tra cứu [Contributing bằng tiếng Việt và tiếng Anh](CONTRIBUTING.md), [quy tắc ứng xử](CODE_OF_CONDUCT.md) và các mẫu issue/PR trước khi gửi nội dung. Việc cung cấp mẫu không cam kết nhận contributor hoặc hợp nhất PR bên ngoài.
+
 Người đóng góp duy nhất của dự án là `rango-udi`. Việc phát triển và bảo trì tuân theo [nguyên tắc phát triển và bảo trì mã nguồn](documents/development/DEVELOPMENT_GUIDE.md), [quản lý công việc trên GitHub](documents/development/GITHUB_WORKFLOW.md), [nguyên tắc biên soạn và bảo trì tài liệu](documents/writing/DOCUMENTATION_GUIDE.md), đồng thời giữ quyền tác giả, thông báo giấy phép cùng điều kiện sử dụng của từng thành phần.
+
+## Giấy phép
+
+Copyright (c) 2026 rango-udi. Inuz được cấp phép theo **GNU Affero General Public License, phiên bản 3 duy nhất (`AGPL-3.0-only`)**; đọc toàn bộ điều kiện trong [LICENSE](LICENSE). Giữ thông báo và giấy phép riêng của thành phần bên thứ ba. AGPL bao gồm điều kiện cung cấp Corresponding Source cho người dùng tương tác từ xa với phiên bản đã sửa đổi theo mục 13; đoạn giới thiệu này không thay thế toàn văn giấy phép. Chính sách chưa nhận đóng góp không hạn chế các quyền mà AGPL cấp.
 
 [Điều hướng tài liệu](documents/INDEX.md)

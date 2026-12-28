@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Chính sách đóng góp / Contribution policy"
+    url: https://github.com/rango-udi/inuz/blob/main/CONTRIBUTING.md
+    about: "Chưa có kế hoạch nhận đóng góp bên ngoài / External contributions are not currently planned."
+  - name: "Quy tắc ứng xử / Code of Conduct"
+    url: https://github.com/rango-udi/inuz/blob/main/CODE_OF_CONDUCT.md
+    about: "Đọc phạm vi, cách báo cáo và xử lý / Read scope, reporting, and enforcement."

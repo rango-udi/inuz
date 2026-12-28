@@ -6,6 +6,7 @@ Tra cứu các bản cập nhật và bản ghi liên quan theo cùng phiên b�
 
 | Phiên bản | Bản cập nhật | Bản ghi liên quan |
 |---|---|---|
+| `0.1.11.0` | [AGPL và chính sách dự án song ngữ](0.1.11.0_28122026_license-and-bilingual-project-policies.md) | — |
 | `0.1.10.0` | [Cấu hình tập trung, file logging và hợp đồng thực thi](0.1.10.0_28122026_settings-file-logging-runtime.md) | — |
 | `0.1.9.0` | [Xác định bộ công nghệ cho nền tảng MVP](0.1.9.0_28122026_foundation-mvp-stack.md) | — |
 | `0.1.8.0` | [Tổ chức tài liệu theo nhu cầu và chuẩn hóa tiêu đề](0.1.8.0_27122026_documentation-structure.md) | — |
