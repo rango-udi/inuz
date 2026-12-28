@@ -95,7 +95,7 @@ Khi chủ động thay dependency, rà version catalog/BOM và graph rồi chạ
 ./gradlew test :app:sample:bootJar
 ```
 
-Đọc phần thay đổi của lockfile và checksum trước khi commit. Metadata khởi tạo xác nhận tính nhất quán với artifact đã tải từ Maven Central qua TLS; nó không chứng minh mọi dependency không có lỗ hổng, đã được kiểm toán giấy phép hoặc có nhà cung cấp ký xác nhận. GitHub Actions chạy build/test với JDK 21, action được khóa commit; tình trạng lần chạy phải xem trên PR.
+Đọc phần thay đổi của lockfile và checksum trước khi commit. Khi tạo metadata ban đầu hoặc kiểm tra độ đầy đủ, dùng `GRADLE_USER_HOME` trỏ tới cache riêng có metadata phân giải mới và cùng cấu hình registry/TLS được tin cậy; cache cũ có thể bỏ qua việc tải một số tệp BOM cha hoặc `.module`, làm metadata chưa đủ cho checkout khác. Không xóa cache của môi trường đang sử dụng hoặc tự chấp nhận checksum mới khi chưa đối chiếu nguồn. Metadata khởi tạo xác nhận tính nhất quán với artifact đã tải từ Maven Central qua TLS; nó không chứng minh mọi dependency không có lỗ hổng, đã được kiểm toán giấy phép hoặc có nhà cung cấp ký xác nhận. GitHub Actions chạy build/test với JDK 21, action được khóa commit; tình trạng lần chạy phải xem trên PR.
 
 Để chạy fixture tích hợp riêng, cần Python 3 tiêu chuẩn và Docker tại socket cục bộ, ngoài JDK 21 và JAR đã build:
 

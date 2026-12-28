@@ -136,4 +136,27 @@ class CliTest {
             process.waitFor();
         }
     }
+
+    @Test
+    void shellPreflightRejectsAJavaRuntimeWithoutItsCompiler() throws Exception {
+        Path jdk = directory.resolve("runtime-only");
+        Files.createDirectories(jdk.resolve("bin"));
+        Path javaExecutable = jdk.resolve("bin/java");
+        Files.writeString(javaExecutable, "#!/bin/sh\nexit 0\n");
+        Files.setPosixFilePermissions(
+                javaExecutable,
+                java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+        ProcessBuilder command =
+                new ProcessBuilder(
+                        Path.of(System.getProperty("inuz.test.root"), "inuz").toString(),
+                        "version");
+        command.environment().put("JAVA_HOME", jdk.toString());
+        Process process = command.start();
+        String error =
+                new String(
+                        process.getErrorStream().readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8);
+        assertEquals(3, process.waitFor());
+        assertTrue(error.contains("INUZ-GRADLE-E0002"));
+    }
 }
