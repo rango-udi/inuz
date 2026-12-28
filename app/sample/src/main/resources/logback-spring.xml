@@ -1,0 +1,4 @@
+<configuration>
+    <appender name="INUZ" class="els.inuz.app.sample.LoggingBridge"/>
+    <root level="INFO"><appender-ref ref="INUZ"/></root>
+</configuration>

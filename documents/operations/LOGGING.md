@@ -4,6 +4,8 @@
 
 Backend, CLI, Gradle, bước giải quyết dependency và bộ điều khiển Docker ghi sự kiện theo một hợp đồng chung. File là nơi lưu nhật ký vận hành; console có thể bật thêm bằng `INUZ_LOG_CONSOLE_ENABLED`. Nhật ký kiểm toán nghiệp vụ trong cơ sở dữ liệu vẫn tuân thủ [hợp đồng bảo mật](../design/IDENTITY_AND_SECURITY.md), không bị thay bằng log vận hành hoặc bị xóa theo dung lượng log.
 
+Phạm vi đã triển khai và cách chạy khung hiện tại được ghi tại [hướng dẫn khởi tạo](../development/PROJECT_SETUP.md). Các phần chưa có mã trong hướng dẫn đó vẫn là yêu cầu của hợp đồng, chưa phải chức năng đã hoàn tất.
+
 ## Công nghệ và trách nhiệm
 
 Dùng SLF4J 2.0.20 và Logback 1.6.8 do BOM Boot 4.2.1 quản lý cho JVM, cùng `java.time`, `ZoneId`, `ZoneOffset` và TZDB của JDK cho thời gian. Không thêm Log4j2 hoặc thư viện chuyển tiếp tạo vòng lặp. Bộ ghi file dùng chung nhận sự kiện đã chuẩn hóa; adapter của CLI/Gradle/Docker chuyển đầu ra và trạng thái về hợp đồng này, không tự đặt cách xoay/xóa file trong từng gói.

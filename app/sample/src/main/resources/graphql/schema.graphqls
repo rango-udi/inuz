@@ -1,0 +1,7 @@
+scalar DateTime
+scalar BigDecimal
+
+# Placeholder schema for composition checks; the public API is closed by the security chain.
+type Query {
+    foundationStatus: String!
+}

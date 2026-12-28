@@ -8,6 +8,7 @@
 | Chuẩn bị hoặc vận hành dịch vụ | [Vận hành](operations/INDEX.md) | Hợp đồng CLI, cấu hình môi trường, cổng, sao lưu, phục hồi và xử lý sự cố. |
 | Cấu hình chế độ chạy và logging | [Settings](operations/SETTINGS.md), [native/Docker](operations/RUNTIME_MODES.md), [file log](operations/LOGGING.md) | Một tệp cấu hình, chính sách dung lượng/lịch và điểm tích hợp dịch vụ. |
 | Tìm cách sửa lỗi/cảnh báo | [Danh mục chẩn đoán](reference/diagnostics/INDEX.md) | Mã theo gói, mức, điều kiện, thông báo và hành động khắc phục. |
+| Khởi tạo checkout và chạy khung native | [Hướng dẫn khởi tạo](development/PROJECT_SETUP.md) | Công cụ, cấu trúc, settings, build, PostgreSQL, CLI và giới hạn đang có. |
 | Phát triển, kiểm thử hoặc đưa thay đổi lên GitHub | [Phát triển và quản lý thay đổi](development/INDEX.md) | Quy trình sửa đổi, Java, kiểm chứng, issue, PR, commit và phiên bản. |
 | Tra giấy phép và chính sách tham gia | [LICENSE](../LICENSE), [Contributing](../CONTRIBUTING.md), [Code of Conduct](../CODE_OF_CONDUCT.md) | AGPL-3.0-only và chính sách song ngữ; hiện chưa có kế hoạch nhận đóng góp bên ngoài. |
 | Tra trạng thái hỗ trợ bảo mật | [Security policy](../SECURITY.md) | Chính sách tiếng Việt/Anh: hiện chưa hỗ trợ bảo mật và chưa tiếp nhận báo cáo lỗ hổng. |

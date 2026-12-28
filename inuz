@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+java_command=java
+if [[ -n ${JAVA_HOME:-} ]]; then java_command="$JAVA_HOME/bin/java"; fi
+if ! command -v "$java_command" >/dev/null 2>&1; then
+    printf '%s\n' '[GRADLE-ERR] INUZ-GRADLE-E0002 Required Java toolchain is unavailable. Select a complete JDK 21 using JAVA_HOME.' >&2
+    exit 3
+fi
+java_command=$(readlink -f -- "$(command -v "$java_command")")
+javac_command="${java_command%/*}/javac"
+if [[ ! -x "$javac_command" ]] || [[ ! $("$javac_command" -version 2>&1) =~ ^javac[[:space:]]21(\.|$) ]]; then
+    printf '%s\n' '[GRADLE-ERR] INUZ-GRADLE-E0002 Required Java toolchain is unavailable. Select a complete JDK 21 using JAVA_HOME.' >&2
+    exit 3
+fi
+exec "$java_command" --source 21 "$root/tools/launcher/Launch.java" "$root" "$@"

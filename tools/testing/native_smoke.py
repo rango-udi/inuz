@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Explicit integration fixture: PostgreSQL in Docker, application and CLI on the host.
+
+Requires a built sample JAR, JDK 21, Python 3 and the managed local Docker socket.
+Creates only synthetic credentials/data. Native CLI invocations cannot find Docker.
+"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import socket
+import subprocess
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[2]
+IMAGE = (
+    "postgres:18.7-bookworm@sha256:"
+    "d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0"
+)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--separate-management",action="store_true")
+    options=parser.parse_args()
+    docker = shutil.which("docker")
+    if docker is None:
+        raise RuntimeError("This explicit fixture requires Docker; native runtime does not.")
+    fixture = Path(tempfile.mkdtemp(prefix="inuz-test-"))
+    settings = fixture / "inuz.settings"
+    environment = os.environ.copy()
+    # The runtime is tested with Docker absent, while the fixture retains its client path.
+    java_home = environment.get("JAVA_HOME")
+    if not java_home:
+        raise RuntimeError("Select a complete JDK 21 using JAVA_HOME.")
+    environment["PATH"] = str(Path(java_home) / "bin") + ":/usr/bin:/bin"
+    docker_environment = os.environ.copy()
+    for key in ["DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_TLS", "DOCKER_TLS_VERIFY", "DOCKER_CERT_PATH"]:
+        docker_environment.pop(key, None)
+    client = [docker, "--host=unix:///var/run/docker.sock"]
+    name = "inuz-foundation-fixture-" + secrets.token_hex(6)
+    password = secrets.token_urlsafe(24)
+    app_password = secrets.token_urlsafe(24)
+    created = False
+    safe_to_remove = False
+
+    def cli(*arguments, expected=0):
+        result = subprocess.run(
+            [str(ROOT / "inuz"), "--settings", str(settings), *arguments],
+            env=environment, text=True, capture_output=True, timeout=200,
+        )
+        if result.returncode != expected:
+            # Keep diagnostic codes, excluding arbitrary output that could contain settings.
+            codes = re.findall(r"INUZ-[A-Z]+-[EW][0-9]{4}", result.stderr)
+            raise RuntimeError(f"CLI {arguments[0]} exited {result.returncode}; diagnostics={codes}")
+        return result
+
+    try:
+        result = subprocess.run(
+            client + ["run", "-d", "--name", name, "-e", "POSTGRES_PASSWORD",
+                      "-e", "POSTGRES_DB=inuz_fixture", "-p", "127.0.0.1::18722",
+                      IMAGE, "-c", "port=18722"],
+            env=docker_environment | {"POSTGRES_PASSWORD": password}, capture_output=True,
+        )
+        if result.returncode != 0:
+            raise RuntimeError("Could not create the isolated PostgreSQL fixture.")
+        created = True
+        for _ in range(60):
+            ready = subprocess.run(
+                client + ["exec", name, "pg_isready", "-U", "postgres", "-p", "18722"],
+                env=docker_environment, capture_output=True,
+            )
+            if ready.returncode == 0:
+                break
+            time.sleep(0.5)
+        else:
+            raise RuntimeError("PostgreSQL fixture readiness timed out.")
+        db_port = subprocess.check_output(
+            client + ["port", name, "18722/tcp"], env=docker_environment, text=True,
+        ).strip().rsplit(":", 1)[1]
+        with socket.socket() as available:
+            available.bind(("127.0.0.1", 0))
+            api_port = str(available.getsockname()[1])
+        sql = (
+            f"CREATE ROLE inuz_app LOGIN PASSWORD '{app_password}' NOSUPERUSER NOBYPASSRLS; "
+            "CREATE ROLE inuz_migration NOLOGIN;"
+        )
+        result = subprocess.run(
+            client + ["exec", "-i", name, "psql", "-U", "postgres", "-p", "18722",
+                      "-d", "inuz_fixture", "-v", "ON_ERROR_STOP=1"],
+            env=docker_environment, input=sql, text=True, capture_output=True,
+        )
+        if result.returncode != 0:
+            raise RuntimeError("Fixture role setup failed.")
+        changes = {
+            "INUZ_PROJECT_NAME": name, "INUZ_DB_PORT": db_port,
+            "INUZ_API_PORT": api_port, "INUZ_API_HOST_PORT": api_port,
+            "INUZ_DB_NAME": "inuz_fixture", "INUZ_DB_PASSWORD": app_password,
+            "INUZ_DB_SSL_MODE": "disable",
+            "INUZ_APP_JAR": str(ROOT / "app/sample/build/libs/inuz-app-sample.jar"),
+            "INUZ_START_TIMEOUT_SECONDS": "60", "INUZ_STOP_TIMEOUT_SECONDS": "15",
+            "INUZ_LOG_CONSOLE_ENABLED": "false",
+        }
+        if options.separate_management:
+            with socket.socket() as available:
+                available.bind(("127.0.0.1",0))
+                changes["INUZ_MANAGEMENT_PORT"]=str(available.getsockname()[1])
+            changes["INUZ_MANAGEMENT_SEPARATE_PORT"]="true"
+        content = (ROOT / "inuz.settings.template").read_text()
+        for key, value in changes.items():
+            content = re.sub(r"(?m)^" + key + r"=.*$", lambda _, k=key, v=value: k + "=" + v, content)
+        # The parent directory is private, and the settings file is protected before use.
+        settings.write_text(content)
+        settings.chmod(0o600)
+        cli("config", "validate")
+        cli("start", "--app", "--wait")
+        cli("status", "--app")
+        cli("health", "--app")
+        cli("ps", "--running")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{api_port}/graphql",
+            data=b'{"query":"{ foundationStatus }"}', headers={"Content-Type": "application/json"},
+        )
+        try:
+            urllib.request.urlopen(request, timeout=5)
+            raise AssertionError("The closed GraphQL API accepted an external request.")
+        except urllib.error.HTTPError as failure:
+            assert failure.code in (401, 403)
+        query_url=f"http://127.0.0.1:{api_port}/graphql?query=%7BfoundationStatus%7D"
+        try:
+            urllib.request.urlopen(query_url,timeout=5)
+            raise AssertionError("The closed GraphQL API accepted a GET request.")
+        except urllib.error.HTTPError as failure:
+            assert failure.code in (401,403)
+        cli("start", "--app", "--wait")
+        previous = settings.read_bytes()
+        cli("bootstrap", "--env")
+        assert settings.read_bytes() == previous
+        cli("logs", "--label", "[CLI]", "--tail", "5")
+        events = []
+        for segment in (fixture / ".inuz/logs").rglob("*.log"):
+            for line in segment.read_text().splitlines():
+                assert app_password not in line and password not in line
+                events.append(json.loads(line))
+        assert any(event["tag"] == "[CLI]" for event in events)
+        assert any(event["package"] == "platform.core" for event in events)
+        subprocess.run(client + ["stop", name], env=docker_environment, check=True, capture_output=True)
+        cli("health", "--app", expected=4)
+        cli("stop", "--app")
+        assert "STOPPED" in cli("status", "--app").stdout
+        print(json.dumps({"native_without_docker_on_path": True, "postgresql": "18.7",
+                          "restricted_role": True, "readiness_query": True, "closed_graphql": True,
+                          "idempotent_start": True, "settings_preserved": True,
+                          "shared_jsonl_events": len(events), "database_loss_rejected": True,
+                          "owned_stop": True,"separate_management":options.separate_management}, indent=2))
+    finally:
+        if settings.exists():
+            try:
+                cli("stop", "--app")
+                safe_to_remove = True
+            except Exception:
+                print(f"Cleanup could not verify process shutdown; private state retained at {fixture}")
+        else:
+            safe_to_remove = True
+        if created:
+            subprocess.run(client + ["rm", "-f", name], env=docker_environment, capture_output=True)
+        if safe_to_remove:
+            shutil.rmtree(fixture)
+
+
+if __name__ == "__main__":
+    main()

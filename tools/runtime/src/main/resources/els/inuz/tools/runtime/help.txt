@@ -1,0 +1,20 @@
+Inuz foundation CLI (JDK 21, Bash/POSIX)
+Usage: ./inuz [--settings <path>] [--profile <dev|staging|prod>] <command> [options]
+
+Core: help, manual <command>, version, docs [--settings|--commands|--architecture|...]
+Configuration: env <generate|list|show|check> [--app|--db], config <show|validate|check>
+Preflight: validate [--env|--all|--docker]
+Bootstrap: bootstrap [--env|--build|--all] [--dry-run]
+Build: rebuild [--app] [--no-cache] [--dry-run]
+Native lifecycle: start [--app|--all] [--build] [--wait] [--dry-run]
+                  stop|down [--app|--all] [--timeout <seconds>] [--dry-run]
+                  restart [--app|--all] [--wait] [--dry-run]
+Observation: status [--app|--all] [--verbose], health [--app|--all]
+             ps [--all|--running|--stopped]
+             logs [--app|--all] [--tail <count>] [--package <id>] [--label <tag>]
+
+Only external PostgreSQL and the native driver are available in this scaffold.
+Database administration, destructive operations, Docker, update, logs --follow/--since
+and application authentication/tenant workflows are not implemented. Unsupported
+operations fail explicitly; help/manual do not require settings or running services.
+No security support or vulnerability reporting is currently offered: see SECURITY.md.

@@ -4,6 +4,8 @@
 
 `inuz.settings` là nguồn cấu hình chính của một bộ dịch vụ Inuz. Tên biến, giá trị cổng, chế độ chạy, kết nối, logging và tham chiếu bí mật được quản lý tại đây. [inuz.settings.template](../../inuz.settings.template) chứa các giá trị khởi đầu và chú thích tiếng Anh cho từng tùy chọn. Không duy trì thêm các tệp `.env` theo từng gói để người vận hành phải đồng bộ bằng tay.
 
+Phạm vi đã triển khai và cách chạy khung hiện tại được ghi tại [hướng dẫn khởi tạo](../development/PROJECT_SETUP.md). Các phần chưa có mã trong hướng dẫn đó vẫn là yêu cầu của hợp đồng, chưa phải chức năng đã hoàn tất.
+
 ## Định dạng và phạm vi
 
 Tệp dùng UTF-8, mỗi dòng khai báo `KEY=VALUE`; dấu `=` đầu tiên phân cách tên và giá trị. Tên khóa là định danh biến môi trường viết hoa. Khoảng trắng đầu/cuối được bỏ; dòng trống và dòng có ký tự đầu tiên sau khoảng trắng là `#` được bỏ qua. Chấp nhận xuống dòng LF hoặc CRLF. Dấu `#` trong giá trị là dữ liệu, không mở chú thích cuối dòng.
