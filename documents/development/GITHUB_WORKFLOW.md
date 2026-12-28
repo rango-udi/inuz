@@ -16,9 +16,11 @@ Người đóng góp duy nhất của dự án là `rango-udi`. Không đặt đ
 
 ## Chọn mẫu và ngôn ngữ
 
-GitHub dùng [mẫu PR tiếng Việt mặc định](../../.github/pull_request_template.md). Chọn [mẫu tiếng Anh](../../.github/PULL_REQUEST_TEMPLATE/en.md) bằng tham số `template=en.md` trong đường dẫn tạo PR, ví dụ [mở so sánh với mẫu tiếng Anh](https://github.com/rango-udi/inuz/compare?expand=1&template=en.md); vẫn phải chọn đúng nhánh trước khi gửi. Mô tả PR giữ một ngôn ngữ, ba phần tương đương về mục tiêu, phạm vi và kiểm chứng.
+Hai mẫu PR được đặt trong `.github/PULL_REQUEST_TEMPLATE/`: [tiếng Việt](../../.github/PULL_REQUEST_TEMPLATE/pull_request_vi.md) và [tiếng Anh](../../.github/PULL_REQUEST_TEMPLATE/pull_request_en.md). Mở trang so sánh bằng liên kết [tạo PR tiếng Việt](https://github.com/rango-udi/inuz/compare?expand=1&template=pull_request_vi.md) hoặc [tạo PR tiếng Anh](https://github.com/rango-udi/inuz/compare?expand=1&template=pull_request_en.md), rồi chọn đúng nhánh trước khi gửi. Nếu đi từ một trang so sánh khác, giữ nguyên base/head và thêm tham số `template=pull_request_vi.md` hoặc `template=pull_request_en.md`; dùng `&` khi URL đã có tham số. Mô tả PR giữ một ngôn ngữ, ba phần tương đương về mục tiêu, phạm vi và kiểm chứng.
 
-Trang [tạo issue](https://github.com/rango-udi/inuz/issues/new/choose) có báo lỗi và đề xuất tài liệu/thiết kế, mỗi loại gồm tiếng Việt và tiếng Anh. Không gắn nhãn hoặc người nhận chưa được cấu hình. Issue trống vẫn được phép cho vấn đề không thuộc mẫu; nội dung phải có mục tiêu, căn cứ và phạm vi. Không đăng bí mật hoặc chứng cứ riêng tư; các kênh tiếp nhận được nêu đúng khả năng hiện có trong Contributing và Code of Conduct.
+GitHub chọn nhiều mẫu PR qua tham số `template` theo [hướng dẫn chính thức](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository). PR không có bảng chọn hoặc `config.yml` như issue; không dùng front matter `name`/`about` của issue cho mẫu PR. Repository không còn tệp mẫu PR mặc định bên ngoài thư mục, nên đường dẫn tạo PR không có tham số chọn mẫu sẽ không tự nạp bản tiếng Việt. Các liên kết trên chỉ hoạt động khi mẫu đã có trên nhánh mặc định.
+
+Trang [tạo issue](https://github.com/rango-udi/inuz/issues/new/choose) có báo lỗi và đề xuất tài liệu/thiết kế, mỗi loại gồm tiếng Việt và tiếng Anh. Không gắn nhãn hoặc người nhận chưa được cấu hình. Issue trống vẫn được phép cho vấn đề không thuộc mẫu; nội dung phải có mục tiêu, căn cứ và phạm vi. Không đăng bí mật hoặc chứng cứ riêng tư; báo cáo lỗ hổng theo [Security policy](../../SECURITY.md), còn vi phạm ứng xử theo Code of Conduct.
 
 ## Chọn cách theo dõi công việc
 

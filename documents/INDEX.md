@@ -10,6 +10,7 @@
 | Tìm cách sửa lỗi/cảnh báo | [Danh mục chẩn đoán](reference/diagnostics/INDEX.md) | Mã theo gói, mức, điều kiện, thông báo và hành động khắc phục. |
 | Phát triển, kiểm thử hoặc đưa thay đổi lên GitHub | [Phát triển và quản lý thay đổi](development/INDEX.md) | Quy trình sửa đổi, Java, kiểm chứng, issue, PR, commit và phiên bản. |
 | Tra giấy phép và chính sách tham gia | [LICENSE](../LICENSE), [Contributing](../CONTRIBUTING.md), [Code of Conduct](../CODE_OF_CONDUCT.md) | AGPL-3.0-only và chính sách song ngữ; hiện chưa có kế hoạch nhận đóng góp bên ngoài. |
+| Báo cáo vấn đề bảo mật | [Security policy](../SECURITY.md) | Phạm vi, phiên bản, kênh báo cáo hiện có, nội dung báo cáo và phối hợp xử lý bằng tiếng Việt/Anh. |
 | Viết, rà soát hoặc quản lý tài liệu | [Biên soạn và hành văn](writing/INDEX.md) | Nguyên tắc biên soạn, ví dụ biên tập và quản lý bản ghi theo phiên bản. |
 | Xem kế hoạch hoặc tìm kết quả một đợt cập nhật | [Kế hoạch](records/plans/INDEX.md), [lịch sử cập nhật](records/updates/INDEX.md) | Phạm vi dự kiến, quyết định còn mở, thay đổi đã thực hiện và bằng chứng theo thời điểm. |
 | Tra thuật ngữ hoặc nguồn kỹ thuật | [Tra cứu](reference/INDEX.md) | Giải thích khái niệm và tài liệu tham khảo chính thức. |

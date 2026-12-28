@@ -8,7 +8,7 @@ Tài liệu quy định cách lựa chọn nội dung, diễn đạt, phân lo�
 
 [Phong cách ngôn ngữ và lối hành văn](INDEX.md) trình bày các nguyên tắc chi tiết và ví dụ trước/sau khi biên tập để người đọc đối chiếu khi viết hoặc rà soát tài liệu.
 
-Các tài liệu cộng đồng [Contributing](../../CONTRIBUTING.md), [Code of Conduct](../../CODE_OF_CONDUCT.md) và mẫu issue/PR có bản tiếng Việt và tiếng Anh theo lựa chọn ngôn ngữ. Đây là phạm vi song ngữ của dự án; mỗi bản giữ đầy đủ ý nghĩa, điều kiện và giới hạn, không yêu cầu người gửi điền cả hai. Các nguyên tắc hành văn vẫn áp dụng cho cả hai ngôn ngữ. Văn bản giấy phép giữ nguyên bản chính thức, không tự dịch hoặc sửa điều khoản.
+Các tài liệu cộng đồng [Contributing](../../CONTRIBUTING.md), [Code of Conduct](../../CODE_OF_CONDUCT.md), [Security policy](../../SECURITY.md) và mẫu issue/PR có bản tiếng Việt và tiếng Anh theo lựa chọn ngôn ngữ. Đây là phạm vi song ngữ của dự án; mỗi bản giữ đầy đủ ý nghĩa, điều kiện và giới hạn, không yêu cầu người gửi điền cả hai. Các nguyên tắc hành văn vẫn áp dụng cho cả hai ngôn ngữ. Văn bản giấy phép giữ nguyên bản chính thức, không tự dịch hoặc sửa điều khoản.
 
 Các nguyên tắc hành văn áp dụng cho mọi văn bản của dự án, gồm tài liệu, issue, PR, bình luận rà soát, thông báo commit và nội dung phát hành. [Nguyên tắc quản lý công việc trên GitHub](../development/GITHUB_WORKFLOW.md) quy định mục đích, cấu trúc và cách liên kết các nội dung này. Quy tắc ngôn ngữ cho từng loại nội dung ở đoạn dưới vẫn được giữ nguyên.
 

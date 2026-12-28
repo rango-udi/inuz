@@ -16,5 +16,7 @@
   "documents/DOCUMENTATION_GUIDE.md": "documents/writing/DOCUMENTATION_GUIDE.md",
   "documents/RECORDS_GUIDE.md": "documents/writing/RECORDS_GUIDE.md",
   "documents/GLOSSARY.md": "documents/reference/GLOSSARY.md",
-  "documents/REFERENCES.md": "documents/reference/REFERENCES.md"
+  "documents/REFERENCES.md": "documents/reference/REFERENCES.md",
+  ".github/pull_request_template.md": ".github/PULL_REQUEST_TEMPLATE/pull_request_vi.md",
+  ".github/PULL_REQUEST_TEMPLATE/en.md": ".github/PULL_REQUEST_TEMPLATE/pull_request_en.md"
 }
