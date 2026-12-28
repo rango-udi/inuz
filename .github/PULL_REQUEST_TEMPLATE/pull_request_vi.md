@@ -1,7 +1,7 @@
 <!-- Chọn một ngôn ngữ. English: https://github.com/rango-udi/inuz/compare?expand=1&template=pull_request_en.md -->
 <!-- Dự án chưa có kế hoạch nhận đóng góp bên ngoài. Đọc CONTRIBUTING.md; mẫu này không cam kết nhận PR. -->
 <!-- Không đưa bí mật, dữ liệu cá nhân hoặc nội dung trao đổi với công cụ AI thay cho mô tả thay đổi. -->
-<!-- Báo cáo lỗ hổng theo SECURITY.md: https://github.com/rango-udi/inuz/blob/main/SECURITY.md; không gửi chi tiết qua PR công khai. -->
+<!-- Hiện chưa hỗ trợ bảo mật hoặc tiếp nhận báo cáo lỗ hổng; đọc SECURITY.md: https://github.com/rango-udi/inuz/blob/main/SECURITY.md; không gửi chi tiết qua PR công khai. -->
 
 ## Mục tiêu
 

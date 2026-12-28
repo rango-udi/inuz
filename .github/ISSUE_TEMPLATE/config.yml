@@ -6,6 +6,6 @@ contact_links:
   - name: "Quy tắc ứng xử / Code of Conduct"
     url: https://github.com/rango-udi/inuz/blob/main/CODE_OF_CONDUCT.md
     about: "Đọc phạm vi, cách báo cáo và xử lý / Read scope, reporting, and enforcement."
-  - name: "Báo cáo bảo mật / Security reporting"
+  - name: "Trạng thái hỗ trợ bảo mật / Security support status"
     url: https://github.com/rango-udi/inuz/blob/main/SECURITY.md
-    about: "Xem kênh tiếp nhận; không đăng chi tiết lỗ hổng công khai / Check reporting channels; keep vulnerability details private."
+    about: "Hiện chưa hỗ trợ bảo mật hoặc tiếp nhận báo cáo lỗ hổng / Security support and vulnerability reporting are not currently available."
