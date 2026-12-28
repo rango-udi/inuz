@@ -16,7 +16,7 @@ MVP nền tảng phải chứng minh một yêu cầu đi từ xác thực ngư�
 | Danh tính và quyền được kiểm tra ở máy chủ | Spring Security, OAuth2 Resource Server, JOSE, bcrypt, Passay và Bucket4j | Đăng nhập, cấp và xác minh token, thay token làm mới sau mỗi lần dùng, thu hồi, kiểm tra quyền theo tài nguyên và giới hạn tốc độ. |
 | Thông báo giữ đúng ngôn ngữ và mã lỗi | Spring MessageSource và tài nguyên properties cục bộ | Nguồn tiếng Anh, bản dịch tiếng Việt, ngôn ngữ không hỗ trợ, tham số và mã lỗi không đổi khi đổi ngôn ngữ. |
 | Sự kiện giữa module không mất do lỗi giao dịch | Spring Modulith với event publication registry trên JPA | Lưu dữ liệu và trạng thái công bố trong cùng giao dịch; kiểm thử hủy giao dịch, xử lý lại, chống trùng và thiết lập tenant ở thành phần nhận. |
-| Có thể vận hành và kiểm chứng | Actuator, nhật ký có cấu trúc, Docker Compose và Testcontainers | Cổng được khai báo, trạng thái sẵn sàng thực tế, tài khoản cơ sở dữ liệu hạn chế và kiểm thử trên PostgreSQL thật. |
+| Có thể vận hành và kiểm chứng | Settings tập trung, Logback/SLF4J, Actuator, bộ điều khiển native/Docker và Testcontainers | Cổng được khai báo, trạng thái sẵn sàng thực tế, tài khoản cơ sở dữ liệu hạn chế và kiểm thử trên PostgreSQL thật. |
 
 Phạm vi này tương ứng khung và lõi nền tảng, chưa phải MVP thương mại điện tử hay nhà hàng. Việc chọn sản phẩm đầu tiên, nghiệp vụ thanh toán, email, kho tệp và giao diện người dùng thuộc quyết định sản phẩm tiếp theo. Không bổ sung dịch vụ chỉ để khớp danh mục module.
 
@@ -29,7 +29,7 @@ Phạm vi này tương ứng khung và lõi nền tảng, chưa phải MVP thư�
 | Khung ứng dụng | Spring Boot 4.2.1 | Plugin và BOM cùng phiên bản. [Yêu cầu hệ thống tại tag 4.2.1](https://github.com/spring-projects/spring-boot/blob/v4.2.1/documentation/spring-boot-docs/src/docs/antora/modules/ROOT/pages/system-requirements.adoc) chấp nhận Java 21 và Gradle 9.x. |
 | Quản lý module | Spring Modulith 2.2.0 | Nhập `spring-modulith-bom`; [POM của core 2.2.0](https://repo.maven.apache.org/maven2/org/springframework/modulith/spring-modulith-core/2.2.0/spring-modulith-core-2.2.0.pom) sử dụng dòng Boot 4.2 và Framework 7.1. |
 | Cơ sở dữ liệu | PostgreSQL 18.7 | Một cơ sở dữ liệu cho dữ liệu nghiệp vụ và trạng thái sự kiện. Image lựa chọn là `postgres:18.7-bookworm`; khóa digest khi khai báo môi trường và kiểm thử. Không dùng H2 để nghiệm thu RLS. |
-| Điều khiển dịch vụ cục bộ | Docker Engine và Compose v2 | Dùng một cơ chế quản lý dịch vụ theo [quy tắc vận hành](../operations/OPERATIONS_AND_TESTING.md#đóng-gói-và-triển-khai). Không cần Kubernetes trong phạm vi này. |
+| Điều khiển dịch vụ | Native trước, adapter Docker Engine/Compose v2 dùng chung khi bật | Chọn bằng `INUZ_DOCKER_ENABLED` trong [settings](../operations/SETTINGS.md); giai đoạn đầu không cần Docker để chạy native. Dùng [một điểm tích hợp dịch vụ](../operations/RUNTIME_MODES.md), chưa cần Kubernetes. |
 | Giao diện dòng lệnh | Bash trên Linux/POSIX, một điểm gọi `./inuz` | Triển khai theo từng đợt của [hợp đồng CLI](../operations/CLI_CONTRACT.md); không tạo đồng thời bản PowerShell hoặc framework CLI riêng. |
 
 Chọn các phiên bản trên làm một bộ thống nhất. Không trộn starter Boot 3 với Boot 4, Spring Framework 6 với 7 hoặc tùy ý nâng riêng Hibernate và Jackson ngoài BOM. Các phiên bản là lựa chọn triển khai; kết quả kiểm chứng theo thời điểm được lưu tại [bản cập nhật lựa chọn công nghệ](../records/updates/0.1.9.0_28122026_foundation-mvp-stack.md).
@@ -58,6 +58,23 @@ Hướng xác thực của MVP là Inuz tự cấp JWT, để luồng nền tả
 
 Toàn vẹn dữ liệu cần được thực thi bằng ràng buộc và giao dịch, không chỉ bằng thư viện. Mọi truy cập dữ liệu tenant phải thiết lập mã tenant đã xác thực trên chính kết nối giao dịch, trước truy vấn đầu tiên; tài khoản ứng dụng không có quyền vượt RLS. Khóa ngoại và ràng buộc duy nhất phải giữ đúng phạm vi tenant. Kiểm tra cả SQL viết tay, tác vụ nền và thành phần nhận sự kiện theo [hợp đồng dữ liệu](TENANCY_AND_DATA.md).
 
+## Cấu hình, logging và chẩn đoán dùng chung
+
+[inuz.settings](../operations/SETTINGS.md) dùng định dạng KEY=VALUE có giới hạn, đọc như dữ liệu và kiểm tra qua một schema; Bash không source hoặc eval. Dùng JDK để phân tích/kiểm tra và truyền map hiệu lực tới Spring hoặc tiến trình con. Không dùng `Properties.load` nguyên trạng nếu nó chấp nhận escape/nối dòng trái hợp đồng, và không thêm một thư viện dotenv với quy tắc nội suy khác. Bước tạo settings còn thiếu không cần chạy backend; nếu chưa có JDK/bộ ghi, lỗi preflight được báo an toàn qua stderr.
+
+SLF4J 2.0.20, Logback 1.6.8, `java.time`, `java.nio.file` và khóa file của JDK là bộ lựa chọn cho [logging dạng file](../operations/LOGGING.md). Bộ ghi chung thực hiện chính sách riêng về các khoảng giờ tính từ lần chạy, lịch theo timezone, ngưỡng tối đa 95%, quota và ghi đè segment cũ; đây là phần cần triển khai/kiểm thử, không phải tính năng tự có chỉ bằng cấu hình rolling tiêu chuẩn. Chỉ dùng một writer cho mỗi file và đồng bộ ngân sách giữa các tiến trình.
+
+Bộ thu cục bộ dùng Unix-domain socket của JDK để nhận log từ backend, CLI và adapter công cụ, với quyền truy cập, giới hạn sự kiện, thời gian chờ và xác nhận ghi. Không cần broker hoặc dịch vụ thu log bên ngoài cho việc dùng chung một file. Đây là thành phần runtime phải được triển khai cùng chính sách lưu trữ, không phải tính năng đã tồn tại trong repository chỉ nhờ lựa chọn API.
+
+Gradle dùng khả năng báo tác vụ và dependency của phiên bản được khóa, tích hợp qua adapter/Build Service phù hợp với Gradle 9; không quét chuỗi tùy ý để suy ra thành công. CLI và Docker chuyển trạng thái và sự kiện đã làm sạch vào cùng hợp đồng log. [Danh mục lỗi/cảnh báo](../reference/diagnostics/INDEX.md) đăng ký mã cho từng chủ sở hữu; không dùng catch tổng quát để nuốt lỗi hoặc đưa exception nội bộ ra API.
+
+| Phần cần chuẩn bị | Cơ chế lựa chọn | Điều kiện trước khi nghiệm thu |
+|---|---|---|
+| Khởi tạo cấu hình | Một template, một settings cục bộ; schema và bộ đọc dùng chung | Kiểu/đơn vị/nguồn rõ ràng, khóa trùng bị từ chối, không ghi đè và không thực thi dữ liệu |
+| Chạy có/không Docker | Danh mục dịch vụ và adapter native/Docker của CLI | Cùng phạm vi lifecycle, cổng, quyền sở hữu, health và bảo toàn dữ liệu |
+| File logging | Logback/SLF4J với chính sách byte, thời gian và routing chung | Đủ các tổ hợp trong [hợp đồng kiểm chứng](../operations/LOGGING.md#điều-kiện-kiểm-chứng), không chỉ tạo được một file |
+| Lỗi/cảnh báo | Bảng mã theo gói và adapter ánh xạ | Mỗi điều kiện đã biết có kiểm thử, thông báo nguồn dễ sửa và trạng thái đúng; theo dõi mã dự phòng |
+
 ## Bộ kiểm thử
 
 | Công việc | Lựa chọn |
@@ -67,6 +84,8 @@ Toàn vẹn dữ liệu cần được thực thi bằng ràng buộc và giao d
 | Kiểm thử module | `org.springframework.modulith:spring-modulith-starter-test`, `ApplicationModules.verify()` và `com.tngtech.archunit:archunit-junit5:1.5.1`. |
 | Kiểm thử PostgreSQL thật | `org.springframework.boot:spring-boot-testcontainers`, `org.testcontainers:testcontainers-postgresql`, `org.testcontainers:testcontainers-junit-jupiter`; tên artifact theo Testcontainers 2. |
 | Theo dõi độ phủ | Plugin JaCoCo khi có mã và kiểm thử; đo phần domain/application, không đặt tỷ lệ tùy ý thay cho điều kiện hành vi. |
+
+Không bắt native phải có Docker chỉ để chạy CLI hoặc kiểm tra bộ điều khiển. Với kiểm thử tích hợp DB, có thể chọn fixture PostgreSQL native được cấp riêng hoặc Testcontainers khi môi trường có Docker; cả hai phải chạy cùng các assertion về dữ liệu/quyền. Không thay bằng H2, bỏ qua bộ kiểm tra bắt buộc hoặc trả thành công cho một lần chạy không có test. Fixture không được dùng thông tin xác thực hoặc dữ liệu cần giữ của môi trường người vận hành.
 
 Khi nghiệm thu nền tảng, chạy xuyên suốt API, Spring Security, ORM, PostgreSQL RLS và migration. Bổ sung các trường hợp thất bại về module, quyền, tenant, khóa lạc quan, đầu vào, giới hạn truy vấn và cấu hình cổng. Kiểm tra sao lưu/phục hồi trên dữ liệu thử nghiệm trước khi hỗ trợ lệnh vận hành dữ liệu. Các phép kiểm tra tương thích thư viện riêng lẻ không thay những điều kiện này.
 

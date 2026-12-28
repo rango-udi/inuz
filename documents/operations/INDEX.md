@@ -5,6 +5,10 @@
 | Nhu cầu | Tài liệu |
 |---|---|
 | Tra cú pháp, phạm vi, tác động và mã thoát của lệnh | [Hợp đồng CLI](CLI_CONTRACT.md) |
+| Quản lý một tệp cấu hình và các biến môi trường | [inuz.settings và template](SETTINGS.md) |
+| Chạy trực tiếp hoặc bật Docker qua một điểm tích hợp | [Hai chế độ thực thi](RUNTIME_MODES.md) |
+| Lưu log theo file/gói, hạn mức và lịch | [Logging dạng file](LOGGING.md) |
+| Tra mã lỗi/cảnh báo của backend và công cụ | [Danh mục chẩn đoán](../reference/diagnostics/INDEX.md) |
 | Xác định cấu hình môi trường và bảo vệ bí mật | [Cấu hình môi trường](OPERATIONS_AND_TESTING.md#cấu-hình-môi-trường) |
 | Khai báo và kiểm tra cổng dịch vụ | [Phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ) |
 | Đóng gói ứng dụng và quản lý dịch vụ phụ thuộc | [Đóng gói và triển khai](OPERATIONS_AND_TESTING.md#đóng-gói-và-triển-khai) |

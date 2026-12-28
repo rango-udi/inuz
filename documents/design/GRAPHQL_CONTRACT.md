@@ -48,6 +48,8 @@ Mọi module áp dụng các quy ước sau để ứng dụng khách có thể 
 
 Trả mã lỗi ổn định và thông báo an toàn theo [quy tắc quốc tế hóa](LOCALIZATION.md). Trường kết quả của mutation có thể rỗng khi lỗi nghiệp vụ xảy ra; không trả dữ liệu như thể thao tác đã thành công. Với quyền bị từ chối, trả lỗi theo quy tắc bảo mật mà không tiết lộ tài nguyên của người khác. Giữ chi tiết lỗi hệ thống và chuỗi lời gọi hàm ở phía máy chủ; không ghi dữ liệu nhạy cảm vào nhật ký.
 
+Mã thuộc [danh mục chẩn đoán theo gói](../reference/diagnostics/INDEX.md), không chỉ riêng GraphQL. Khi chuyển lỗi từ IAM, tenancy hoặc nghiệp vụ, giữ mã gốc và chỉ chuyển hình thức kết quả theo hợp đồng; không đổi tất cả lỗi thành một mã thực thi chung. Mỗi mã hướng đến người dùng có khóa thông báo và tham số được kiểm tra trong tài nguyên của module sở hữu.
+
 ## Vấn đề N+1 và truy vấn quá tải
 
 GraphQL cho phép ứng dụng khách chọn trường dữ liệu cần trả về. Cần tránh vấn đề N+1 ngay khi thiết kế truy vấn. Chẳng hạn, nếu lấy 50 đơn hàng rồi truy vấn riêng nhà bán (vendor) của từng đơn, cơ sở dữ liệu phải thực hiện 51 truy vấn thay vì 2. Dùng `@BatchMapping` và DataLoader để gom yêu cầu lấy dữ liệu cùng loại trong phạm vi một yêu cầu GraphQL. Chỉ dùng khi có trường cần truy vấn thêm, không tạo lớp nạp dữ liệu dư thừa cho dữ liệu đã có.

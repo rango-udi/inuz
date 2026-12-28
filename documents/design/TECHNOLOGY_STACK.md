@@ -159,6 +159,12 @@ Quan sát hệ thống (observability) gồm ba loại tín hiệu: chỉ số �
 | Grafana, Loki, Tempo hoặc Jaeger, ELK [61](https://grafana.com/docs/)[60](https://www.jaegertracing.io/docs/) | Hiển thị chỉ số, lưu log, lưu vết. | Chọn một | Chọn một bộ cho từng tín hiệu: Prometheus với Grafana cho chỉ số; Loki hoặc ELK cho log; Tempo hoặc Jaeger cho vết. Bộ Grafana (Loki, Tempo) dùng chung giao diện nên ít thành phần học hơn. |
 | WatchDog [67](https://github.com/IzyPro/WatchDog) | Trình xem log request và ngoại lệ theo thời gian thực. | Không chọn | WatchDog được dẫn chiếu là thư viện ASP.NET Core, không phải cho Spring Boot. Các nhu cầu quan sát hệ thống có thể đáp ứng bằng Actuator, Micrometer, Sentry và Grafana theo điều kiện sử dụng của từng công cụ; không cần cài tất cả. Khi đánh giá một thư viện Java cùng tên, xác định chính xác artifact và khả năng tương thích. |
 
+## Cấu hình tập trung và logging dạng file
+
+MVP dùng [inuz.settings](../operations/SETTINGS.md) làm nguồn cấu hình, [hợp đồng chạy native/Docker](../operations/RUNTIME_MODES.md) cho vòng đời và [logging dạng file](../operations/LOGGING.md) cho các producer. Bộ lựa chọn là SLF4J 2.0.20 và Logback 1.6.8 do BOM Boot 4.2.1 quản lý, cùng API thời gian, filesystem và khóa file của JDK. Không thêm parser dotenv, backend logging hoặc công cụ xoay file có hợp đồng khác chỉ vì thuận tiện cho một gói.
+
+Các yêu cầu xoay theo khoảng tính từ lần chạy, ngưỡng tối đa 95%, hạn mức chung/từng gói và nhãn phẳng cần chính sách ghi dùng chung có kiểm thử. Không tuyên bố Logback rolling có sẵn bao phủ toàn bộ các quy tắc đó. Danh mục [lỗi và cảnh báo](../reference/diagnostics/INDEX.md) là hợp đồng cho backend và công cụ, không chỉ cho GraphQL.
+
 ## Kiểm thử và chất lượng mã
 
 Kiểm thử gồm bốn tầng, trình bày ở [Chiến lược kiểm thử](../operations/OPERATIONS_AND_TESTING.md#chiến-lược-kiểm-thử). Các thư viện dưới đây phục vụ từng tầng và đo chất lượng mã.

@@ -1,0 +1,277 @@
+# Inuz settings schema 1. This file is data, never a shell script.
+# Copy to inuz.settings only when that file is absent; do not overwrite user configuration.
+# UTF-8 KEY=VALUE, one key per line, first = separates the value. Leading/trailing whitespace is trimmed.
+# Full-line # comments only. No quotes, escape sequences, substitutions, includes, or executable expressions.
+# Empty secret values are intentionally unset. Required secrets/resources must be supplied before startup.
+# Paths are relative to this settings file unless absolute. Do not commit inuz.settings.
+# See documents/operations/SETTINGS.md and LOGGING.md for validation, inheritance, and lifecycle rules.
+
+# Configuration and environment
+# Required schema revision. Integer; only 1 is accepted. This is not the application version.
+INUZ_CONFIG_SCHEMA_VERSION=1
+
+# Environment identity: dev, staging, or prod. --profile must match this value; it never selects a second settings file.
+INUZ_ENVIRONMENT=dev
+
+# Unique resource owner name: lowercase letters, digits, and hyphens; 1-48 characters. Use a distinct name for each installation.
+INUZ_PROJECT_NAME=inuz-dev
+
+# Process environment override policy: deny or allow. allow accepts only registered INUZ keys and records their names and source, never secret values.
+INUZ_SETTINGS_ENV_POLICY=deny
+
+# Private runtime state directory, relative to the selected settings file. Contains process ownership records, not user data.
+INUZ_RUNTIME_DIR=.inuz/runtime
+
+# Persistent managed data directory, relative to the selected settings file. Lifecycle commands must preserve it.
+INUZ_DATA_DIR=.inuz/data
+
+# Backup destination, relative to the selected settings file. destroy must never remove backups.
+INUZ_BACKUP_DIR=.inuz/backups
+
+# Application and native execution
+# Gradle application project to build. Must name a project actually declared by the build; never synthesize a missing project.
+INUZ_APP_GRADLE_PROJECT=:app:sample
+
+# Executable JAR path relative to the settings file. The future build must produce this configured path; startup refuses a missing file.
+INUZ_APP_JAR=app/sample/build/libs/inuz-app-sample.jar
+
+# Native update source: reviewed HTTPS artifact URL. Empty disables update --app until an explicit source is supplied; never embed credentials in this URL.
+INUZ_APP_UPDATE_SOURCE=
+
+# Expected SHA-256 of the native update artifact, exactly 64 hexadecimal characters. Required with UPDATE_SOURCE; do not replace a mismatch with a new expected value.
+INUZ_APP_UPDATE_SHA256=
+
+# Native application bind address. Container mode uses its service descriptor bind address; public exposure requires an explicit host binding.
+INUZ_APP_BIND_ADDRESS=127.0.0.1
+
+# Application listener port. Integer 1-65535; technology default ports and collisions are rejected.
+INUZ_API_PORT=18720
+
+# Docker published application port. Native mode uses INUZ_API_PORT and does not reserve this port separately.
+INUZ_API_HOST_PORT=18720
+
+# Use a separate Actuator listener: true or false. false uses the API listener with access control.
+INUZ_MANAGEMENT_SEPARATE_PORT=false
+
+# Separate Actuator listener port. Checked for conflicts only when the separate listener is enabled.
+INUZ_MANAGEMENT_PORT=18721
+
+# Reserved Redis listener port: 1-65535, nondefault. This does not enable Redis; check ownership/collisions only if the service is registered and selected.
+INUZ_REDIS_PORT=18723
+
+# Reserved object-storage API listener port. This does not choose or enable a storage provider; its module must supply a validated service descriptor first.
+INUZ_STORAGE_API_PORT=18724
+
+# Reserved object-storage console listener port. Keep unpublished unless explicit administrative access is required.
+INUZ_STORAGE_CONSOLE_PORT=18725
+
+# Positive startup readiness deadline in seconds. A live PID or container is not sufficient readiness.
+INUZ_START_TIMEOUT_SECONDS=120
+
+# Positive graceful shutdown deadline in seconds. Forced termination must be reported as an incomplete graceful stop.
+INUZ_STOP_TIMEOUT_SECONDS=30
+
+# Docker activation and service ownership
+# Execution driver switch: false=native, true=Docker adapter. Changing it requires an explicit stop and a new validated start; it never migrates data.
+INUZ_DOCKER_ENABLED=false
+
+# Single Compose entry file relative to the settings file. Required only in Docker mode; generated fragments are outputs of the shared service registry.
+INUZ_DOCKER_COMPOSE_FILE=compose.yaml
+
+# Host address for published Docker ports. Keep internal data services unpublished unless access is explicitly required.
+INUZ_DOCKER_PUBLISH_ADDRESS=127.0.0.1
+
+# Application image reference for Docker builds/runs. Local build tag is allowed in dev; deployment requires a reviewed immutable digest.
+INUZ_APP_IMAGE=inuz-app:local
+
+# Whether the selected driver owns the database lifecycle: true or false. false uses an existing external database and forbids stop/down/destroy of that service.
+INUZ_DB_MANAGED=false
+
+# PostgreSQL connections and migration
+# Host for a native or external PostgreSQL connection. For a managed Docker database the adapter resolves the db service alias without rewriting this file.
+INUZ_DB_HOST=127.0.0.1
+
+# PostgreSQL listener port, including inside a managed container. Integer 1-65535 and nondefault.
+INUZ_DB_PORT=18722
+
+# Database name; nonempty identifier owned by the selected environment.
+INUZ_DB_NAME=inuz
+
+# Application role. Must not be superuser, BYPASSRLS, table owner with policy-changing privileges, or migration administrator.
+INUZ_DB_USER=inuz_app
+
+# Secret application password. Empty means unset, not an empty password. Supply exactly one of PASSWORD and PASSWORD_FILE before connecting.
+INUZ_DB_PASSWORD=
+
+# Optional path to a protected application password file. No secret value is shipped in this template.
+INUZ_DB_PASSWORD_FILE=
+
+# Separate role for migration. Application requests must never reuse migration credentials.
+INUZ_DB_MIGRATION_USER=inuz_migration
+
+# Secret migration password. Empty means unset; mutually exclusive with MIGRATION_PASSWORD_FILE.
+INUZ_DB_MIGRATION_PASSWORD=
+
+# Optional protected migration password file; required instead of a literal migration password when using a secret store.
+INUZ_DB_MIGRATION_PASSWORD_FILE=
+
+# PostgreSQL TLS mode: verify-full or disable. disable is allowed only for an explicitly isolated dev/test database; never downgrade after a TLS error.
+INUZ_DB_SSL_MODE=verify-full
+
+# Trusted PostgreSQL CA path; required when verify-full needs an explicit trust root. Never disable verification to repair certificate errors.
+INUZ_DB_SSL_ROOT_CERT=
+
+# Apply reviewed pending migrations at startup: true or false. true requires separate migration credentials and the backup/migration preflight contract.
+INUZ_DB_MIGRATE_ON_START=false
+
+# Positive application JDBC pool limit. Must fit the database connection budget across all application instances.
+INUZ_DB_POOL_MAX_SIZE=10
+
+# Positive PostgreSQL connection timeout in seconds. Failure must stop dependent startup instead of retrying without a deadline.
+INUZ_DB_CONNECT_TIMEOUT_SECONDS=10
+
+# Identity, tenant and GraphQL
+# Tenant mode: single or multi. Both modes enforce authentication, authorization, transaction-local tenant context, and RLS.
+INUZ_TENANCY_MODE=single
+
+# Nonempty fixed tenant identifier required in single mode; ignored as a selection source in multi mode.
+INUZ_FIXED_TENANT_ID=local
+
+# Authentication mode for the foundation: internal_jwt. External OIDC requires a separately documented provider configuration.
+INUZ_AUTH_MODE=internal_jwt
+
+# Expected JWT issuer; must be nonempty and match issued tokens.
+INUZ_JWT_ISSUER=urn:inuz:local
+
+# Expected JWT audience; must be nonempty.
+INUZ_JWT_AUDIENCE=inuz-api
+
+# Nonsecret signing key identifier. Key material must be read from the protected files below.
+INUZ_JWT_KEY_ID=local
+
+# Protected signing key file path. Required for internal token issuance; never embed a private key in the template or command line.
+INUZ_JWT_PRIVATE_KEY_FILE=
+
+# Matching public verification key file path. Validate the configured key pair and permitted algorithm before token issuance.
+INUZ_JWT_PUBLIC_KEY_FILE=
+
+# Positive access token lifetime in seconds. Default is 15 minutes.
+INUZ_ACCESS_TOKEN_TTL_SECONDS=900
+
+# Positive refresh token lifetime in seconds; default is seven days. Rotate on every successful use and support revocation.
+INUZ_REFRESH_TOKEN_TTL_SECONDS=604800
+
+# Minimum password length: integer 12-72 and no greater than PASSWORD_MAX_LENGTH. Applied by the selected Passay policy.
+INUZ_PASSWORD_MIN_LENGTH=12
+
+# Maximum accepted password length, at least MIN_LENGTH and at most 72. Also reject input above 72 UTF-8 bytes before bcrypt; never silently truncate.
+INUZ_PASSWORD_MAX_LENGTH=72
+
+# BCrypt work factor: integer 10-16 for this schema. Confirm actual latency before deployment; never log raw passwords.
+INUZ_BCRYPT_STRENGTH=12
+
+# Maximum login attempts per key in a window; positive integer. Keys include appropriate IP/account context without leaking account existence.
+INUZ_LOGIN_RATE_LIMIT_REQUESTS=10
+
+# Positive login rate-limit window in seconds. Defaults to one minute; distributed operation needs a shared rate-limit store.
+INUZ_LOGIN_RATE_LIMIT_WINDOW_SECONDS=60
+
+# Positive API request allowance per authorized tenant/user/IP key for the window below.
+INUZ_API_RATE_LIMIT_REQUESTS=120
+
+# Positive API rate-limit window in seconds. A limit violation returns the documented warning and response status.
+INUZ_API_RATE_LIMIT_WINDOW_SECONDS=60
+
+# Positive GraphQL query depth limit; a starting policy to validate against the actual schema and workload.
+INUZ_GRAPHQL_MAX_DEPTH=10
+
+# Positive GraphQL query complexity limit; does not replace page-size and execution-time limits.
+INUZ_GRAPHQL_MAX_COMPLEXITY=200
+
+# Positive maximum page size. Reject oversized requests rather than silently expanding the limit.
+INUZ_GRAPHQL_MAX_PAGE_SIZE=100
+
+# Positive GraphQL execution deadline in seconds; cancellation must not report a failed write as successful.
+INUZ_GRAPHQL_TIMEOUT_SECONDS=30
+
+# Positive maximum encoded GraphQL request/query size in bytes, checked before expensive parsing; default is 64 KiB.
+INUZ_GRAPHQL_MAX_QUERY_BYTES=65536
+
+# Source/fallback locale. Foundation accepts en; request negotiation may select supported vi resources.
+INUZ_DEFAULT_LOCALE=en
+
+# File logging, routing and storage budgets
+# Private log root relative to the settings file. The writer may delete only owned closed log segments under this resolved root.
+INUZ_LOG_ROOT=.inuz/logs
+
+# Logical stream routing: single or package. single means one active stream, not unlimited retention in one physical file.
+INUZ_LOG_ROUTING=single
+
+# Registered package IDs for package routing, comma-separated. IDs map to safe subdirectories; arbitrary logger names never create directories.
+INUZ_LOG_PACKAGES=platform.core,platform.tenancy,platform.iam,platform.graphql,feature.sample,tools.cli,tools.gradle,tools.dependencies,tools.docker,tools.settings,tools.logging
+
+# File encoding/layout: jsonl or text. Both are UTF-8 and contain exactly one flat [TAG] classification per event.
+INUZ_LOG_FORMAT=jsonl
+
+# Minimum severity: INFO, WARN, or ERROR. Display tags are not a tag hierarchy or a severity inheritance mechanism.
+INUZ_LOG_MIN_LEVEL=INFO
+
+# Also emit safe diagnostics to the console: true or false. File output remains required after logger initialization.
+INUZ_LOG_CONSOLE_ENABLED=true
+
+# Per-file hard cap in bytes; integer at least 1048576. Default is 16 MiB. Rotation begins at the configured percentage before the hard cap.
+INUZ_LOG_MAX_FILE_BYTES=16777216
+
+# Per-stream hard budget across active and closed segments, in bytes. Default is 256 MiB; must be at least MAX_FILE_BYTES.
+INUZ_LOG_MAX_TOTAL_BYTES=268435456
+
+# Global hard budget across all owned streams, in bytes; default is 1 GiB. Per-package overrides cannot raise this global cap.
+INUZ_LOG_ROOT_MAX_BYTES=1073741824
+
+# Positive maximum retained segment count per stream. Set 1 for a single retained physical log file; rollover replaces the oldest closed segment.
+INUZ_LOG_MAX_FILES_PER_STREAM=16
+
+# Integer 1-95 inclusive. Begin rollover/oldest-closed-segment eviction at this percentage of the applicable file and byte budgets.
+INUZ_LOG_OVERWRITE_THRESHOLD_PERCENT=95
+
+# Budget action: overwrite_oldest or stop. overwrite_oldest removes whole oldest closed owned segments; it never edits part of a JSON line.
+INUZ_LOG_RETENTION_MODE=overwrite_oldest
+
+# Maximum encoded event size including newline, in bytes. Preserve header/code and mark message truncation. Must fit the smallest configured threshold and reserved headroom.
+INUZ_LOG_MAX_EVENT_BYTES=16384
+
+# If persistent file logging cannot continue: stop or stderr. stop rejects readiness/new work with a safe diagnostic; stderr explicitly reports loss of file persistence.
+INUZ_LOG_FAILURE_ACTION=stop
+
+# Positive maximum local collector connect/write acknowledgement time in milliseconds. Default is 5 seconds; a timeout must not be reported as a persisted event.
+INUZ_LOG_WRITE_TIMEOUT_MILLIS=5000
+
+# Log rotation schedule and time zone
+# Schedule: elapsed_hours, elapsed_days, daily, weekly, or monthly. Calendar modes use TIME_ZONE; elapsed modes count from this run start.
+INUZ_LOG_ROTATION_MODE=daily
+
+# Allowed elapsed-hour interval: 4, 8, 12, 16, 20, or 24. Used only with elapsed_hours.
+INUZ_LOG_ROTATION_HOURS=24
+
+# Allowed elapsed-day interval: 1, 3, 5, or 7. A day here is exactly 24 hours. Used only with elapsed_days.
+INUZ_LOG_ROTATION_DAYS=1
+
+# Time zone notation: IANA or UTC_OFFSET. IANA uses Java ZoneId/TZDB names; UTC_OFFSET uses Z or signed HH:MM, at most 18:00.
+INUZ_LOG_TIME_ZONE_STANDARD=IANA
+
+# Calendar boundary and filename zone. Must match the selected notation; never infer it from the host locale or host time zone.
+INUZ_LOG_TIME_ZONE=Asia/Ho_Chi_Minh
+
+# Optional per-package logging overrides (package mode only). Omitted values inherit their global counterpart.
+# Replace PLATFORM_IAM with an uppercased registered package ID with dots replaced by underscores.
+# Each override has the same type, range, and validation as its global counterpart.
+# In single mode any active per-package override is rejected because it would have no effect.
+# INUZ_LOG_PACKAGE_PLATFORM_IAM_MAX_FILE_BYTES=16777216
+# INUZ_LOG_PACKAGE_PLATFORM_IAM_MAX_TOTAL_BYTES=268435456
+# INUZ_LOG_PACKAGE_PLATFORM_IAM_MAX_FILES_PER_STREAM=16
+# INUZ_LOG_PACKAGE_PLATFORM_IAM_OVERWRITE_THRESHOLD_PERCENT=95
+# INUZ_LOG_PACKAGE_PLATFORM_IAM_ROTATION_MODE=daily
+# INUZ_LOG_PACKAGE_PLATFORM_IAM_ROTATION_HOURS=24
+# INUZ_LOG_PACKAGE_PLATFORM_IAM_ROTATION_DAYS=1
+# INUZ_LOG_PACKAGE_PLATFORM_IAM_TIME_ZONE_STANDARD=IANA
+# INUZ_LOG_PACKAGE_PLATFORM_IAM_TIME_ZONE=Asia/Ho_Chi_Minh

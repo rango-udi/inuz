@@ -47,6 +47,8 @@ Khi xảy ra hoạt động quan trọng như đăng nhập, đổi quyền, xó
 
 ## Bảo mật
 
+Settings cục bộ, file khóa và log được bảo vệ theo [hợp đồng cấu hình](../operations/SETTINGS.md) và [logging dạng file](../operations/LOGGING.md). Nhật ký kiểm toán trong `audit_log` không dùng chính sách ghi đè log vận hành. Mã lỗi/cảnh báo của IAM và tenant được tra cứu tại [danh mục nền tảng](../reference/diagnostics/PLATFORM.md); giữ phản hồi xác thực/tài nguyên không làm lộ thông tin cho người không có quyền.
+
 Áp dụng các biện pháp bảo mật sau và kiểm tra kết quả của từng biện pháp trước khi đưa ứng dụng vào môi trường sản xuất.
 
 **Biện pháp bảo mật và kết quả cần kiểm tra**

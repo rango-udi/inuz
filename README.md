@@ -10,6 +10,7 @@ Kiến trúc tổ chức mã nguồn theo module và triển khai mỗi ứng d�
 
 - [Thiết kế hệ thống, API và dữ liệu](documents/design/INDEX.md).
 - [Vận hành dịch vụ](documents/operations/INDEX.md).
+- [Cấu hình tập trung](documents/operations/SETTINGS.md), [logging dạng file](documents/operations/LOGGING.md) và [mã lỗi/cảnh báo](documents/reference/diagnostics/INDEX.md).
 - [Phát triển và quản lý thay đổi](documents/development/INDEX.md).
 - [Biên soạn tài liệu và hành văn](documents/writing/INDEX.md).
 - [Kế hoạch xây dựng](documents/records/plans/INDEX.md) và [lịch sử cập nhật](documents/records/updates/INDEX.md).
