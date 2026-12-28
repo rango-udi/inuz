@@ -4,6 +4,8 @@
 
 **Kế hoạch hiện hành**
 
+Tra cứu lựa chọn công nghệ, phiên bản và điều kiện nghiệm thu khung/lõi tại [bộ công nghệ cho nền tảng MVP](../../design/FOUNDATION_MVP.md). Nội dung này xác định bộ công nghệ cho phạm vi nền tảng; các quyết định về giấy phép, quyền xuất bản namespace và sản phẩm đầu tiên tiếp tục được xử lý theo thời điểm trong kế hoạch.
+
 - [0.1.5.0 — Kế hoạch xây dựng Inuz theo phạm vi kiểm chứng](0.1.5.0_26122026_inuz-implementation-plan.md) — [Bản cập nhật 0.1.5.0](../updates/0.1.5.0_26122026_deep-documentation-review.md).
 
 **Các bản trước để đối chiếu lịch sử**

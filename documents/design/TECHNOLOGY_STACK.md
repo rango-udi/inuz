@@ -4,6 +4,8 @@
 
 Bộ công nghệ được lựa chọn theo [bốn nguyên tắc thiết kế](ARCHITECTURE.md#bốn-nguyên-tắc-thiết-kế). Chỉ thêm thư viện khi ứng dụng cần chức năng mà thư viện đó cung cấp. Các bảng giải thích công dụng và điều kiện lựa chọn từng thư viện, không yêu cầu cài đặt tất cả thư viện cùng lúc.
 
+[Bộ công nghệ cho nền tảng MVP](FOUNDATION_MVP.md) xác định phạm vi khung và lõi, phiên bản được lựa chọn, nơi sử dụng dependency và điều kiện nghiệm thu. Khi bắt đầu triển khai, dùng bộ lựa chọn này; các bảng dưới đây tiếp tục là danh mục đánh giá cho những nhu cầu mở rộng.
+
 ## Cách đánh giá
 
 Đối chiếu từng thư viện với [bốn nguyên tắc thiết kế](ARCHITECTURE.md#bốn-nguyên-tắc-thiết-kế) để lựa chọn theo bốn nhóm sau. Đây là quy tắc lựa chọn, không phải yêu cầu thêm cả nhóm vào mỗi module.

@@ -3,6 +3,7 @@
 | Nhu cầu | Bắt đầu từ | Nội dung tra cứu |
 |---|---|---|
 | Tìm hiểu Inuz và cách chia module | [Tổng quan dự án](../README.md), [thiết kế hệ thống](design/INDEX.md) | Mục tiêu, nguyên tắc kiến trúc, trách nhiệm module và lựa chọn công nghệ. |
+| Chọn công nghệ để xây nền tảng MVP | [Bộ công nghệ nền tảng](design/FOUNDATION_MVP.md) | Phạm vi khung/lõi, bộ phiên bản, dependency, toàn vẹn dữ liệu và điều kiện nghiệm thu. |
 | Thiết kế API, dữ liệu hoặc quyền truy cập | [Hợp đồng và dữ liệu](design/INDEX.md#api-dữ-liệu-và-quyền-truy-cập) | GraphQL, cô lập tenant, danh tính, phân quyền và bản dịch. |
 | Chuẩn bị hoặc vận hành dịch vụ | [Vận hành](operations/INDEX.md) | Hợp đồng CLI, cấu hình môi trường, cổng, sao lưu, phục hồi và xử lý sự cố. |
 | Phát triển, kiểm thử hoặc đưa thay đổi lên GitHub | [Phát triển và quản lý thay đổi](development/INDEX.md) | Quy trình sửa đổi, Java, kiểm chứng, issue, PR, commit và phiên bản. |

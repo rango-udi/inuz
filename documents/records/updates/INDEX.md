@@ -6,6 +6,7 @@ Tra cứu các bản cập nhật và bản ghi liên quan theo cùng phiên b�
 
 | Phiên bản | Bản cập nhật | Bản ghi liên quan |
 |---|---|---|
+| `0.1.9.0` | [Xác định bộ công nghệ cho nền tảng MVP](0.1.9.0_28122026_foundation-mvp-stack.md) | — |
 | `0.1.8.0` | [Tổ chức tài liệu theo nhu cầu và chuẩn hóa tiêu đề](0.1.8.0_27122026_documentation-structure.md) | — |
 | `0.1.7.0` | [Bổ sung nguyên tắc quản lý công việc trên GitHub](0.1.7.0_27122026_github-workflow-guidelines.md) | — |
 | `0.1.6.0` | [Chuẩn hóa phiên bản các loại bản ghi](0.1.6.0_26122026_record-version-alignment.md) | — |
