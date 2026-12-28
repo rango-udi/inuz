@@ -6,6 +6,8 @@
 | Chọn công nghệ để xây nền tảng MVP | [Bộ công nghệ nền tảng](design/FOUNDATION_MVP.md) | Phạm vi khung/lõi, bộ phiên bản, dependency, toàn vẹn dữ liệu và điều kiện nghiệm thu. |
 | Thiết kế API, dữ liệu hoặc quyền truy cập | [Hợp đồng và dữ liệu](design/INDEX.md#api-dữ-liệu-và-quyền-truy-cập) | GraphQL, cô lập tenant, danh tính, phân quyền và bản dịch. |
 | Chuẩn bị hoặc vận hành dịch vụ | [Vận hành](operations/INDEX.md) | Hợp đồng CLI, cấu hình môi trường, cổng, sao lưu, phục hồi và xử lý sự cố. |
+| Cấu hình chế độ chạy và logging | [Settings](operations/SETTINGS.md), [native/Docker](operations/RUNTIME_MODES.md), [file log](operations/LOGGING.md) | Một tệp cấu hình, chính sách dung lượng/lịch và điểm tích hợp dịch vụ. |
+| Tìm cách sửa lỗi/cảnh báo | [Danh mục chẩn đoán](reference/diagnostics/INDEX.md) | Mã theo gói, mức, điều kiện, thông báo và hành động khắc phục. |
 | Phát triển, kiểm thử hoặc đưa thay đổi lên GitHub | [Phát triển và quản lý thay đổi](development/INDEX.md) | Quy trình sửa đổi, Java, kiểm chứng, issue, PR, commit và phiên bản. |
 | Viết, rà soát hoặc quản lý tài liệu | [Biên soạn và hành văn](writing/INDEX.md) | Nguyên tắc biên soạn, ví dụ biên tập và quản lý bản ghi theo phiên bản. |
 | Xem kế hoạch hoặc tìm kết quả một đợt cập nhật | [Kế hoạch](records/plans/INDEX.md), [lịch sử cập nhật](records/updates/INDEX.md) | Phạm vi dự kiến, quyết định còn mở, thay đổi đã thực hiện và bằng chứng theo thời điểm. |

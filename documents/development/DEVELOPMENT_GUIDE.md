@@ -59,6 +59,8 @@ Giữ thông báo bản quyền, giấy phép, nguồn và ghi công đối vớ
 
 ## Kiểm chứng tương ứng với loại thay đổi
 
+Khi thêm tùy chọn, lỗi hoặc dịch vụ, đồng bộ [template settings](../../inuz.settings.template), [danh mục chẩn đoán](../reference/diagnostics/INDEX.md) và [hợp đồng thực thi](../operations/RUNTIME_MODES.md) tương ứng. Mỗi gói dùng chính sách đọc cấu hình, logging và điều phối chung; không tạo một bộ `.env`, cách xoay log hoặc script Docker độc lập chỉ cho gói đó.
+
 | Thay đổi | Kiểm tra |
 |---|---|
 | Chỉ tài liệu | Đọc nội dung, kiểm tra liên kết, cấu trúc Markdown và đối chiếu ví dụ với mã nguồn nếu có. |

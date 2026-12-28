@@ -2,18 +2,18 @@
 
 # Hợp đồng giao diện dòng lệnh Inuz
 
-Inuz CLI là công cụ dòng lệnh quản lý việc chuẩn bị, khởi động, kiểm tra, bảo trì và dừng ứng dụng cùng các dịch vụ chạy bằng Docker Compose. Hợp đồng quy định cú pháp, tùy chọn, tác động, mã thoát và điều kiện an toàn của từng lệnh. Các ví dụ mô tả cách lệnh phải hoạt động; khi vận hành cần đối chiếu phiên bản phần mềm thực sự hỗ trợ lệnh.
+Inuz CLI quản lý việc chuẩn bị, khởi động, kiểm tra, bảo trì và dừng ứng dụng ở chế độ native hoặc Docker, theo [hợp đồng thực thi](RUNTIME_MODES.md). Hợp đồng quy định cú pháp, tùy chọn, tác động, mã thoát và điều kiện an toàn của từng lệnh. Các ví dụ mô tả cách lệnh phải hoạt động; khi vận hành cần đối chiếu phiên bản phần mềm thực sự hỗ trợ lệnh.
 
 ## Phạm vi và trách nhiệm
 
-Người dùng thực hiện các thao tác thông qua `./inuz`. CLI kiểm tra điều kiện, chuẩn bị cấu hình, gọi Docker Compose hoặc công cụ thực hiện công việc và báo kết quả. Docker Compose quản lý container, khai báo dịch vụ và thứ tự phụ thuộc giữa chúng.
+Người dùng thực hiện thao tác qua `./inuz`. CLI đọc [inuz.settings](SETTINGS.md), kiểm tra điều kiện và gọi bộ điều khiển được chọn bởi `INUZ_DOCKER_ENABLED`. Lớp điều phối và danh mục dịch vụ quản lý phụ thuộc, phạm vi, thời gian chờ và kết quả chung; adapter Docker dùng Compose khi chế độ này được bật.
 
 CLI đọc tên dịch vụ, cấu hình môi trường, tên và đường dẫn vùng lưu dữ liệu và biến môi trường của bộ dịch vụ được chọn. Redis, MinIO và dịch vụ giám sát chỉ thuộc phạm vi thao tác nếu được khai báo và bật. Docker image là gói chứa chương trình và môi trường cần để tạo container.
 
 ## Quy ước cú pháp
 
 ```sh
-./inuz [--profile <name>] <command> [subcommand] [options] [arguments]
+./inuz [--settings <path>] [--profile <name>] <command> [subcommand] [options] [arguments]
 ```
 
 - `command`: nhóm thao tác cấp cao, ví dụ `start`, `logs` hoặc `db`.
@@ -44,13 +44,15 @@ Các tùy chọn trong bảng không mặc nhiên áp dụng cho mọi lệnh. C
 
 Với những lệnh chỉ định dịch vụ như `start`, `stop`, `restart`, `down`, `status`, `logs` và `health`, nếu không có tùy chọn chọn phạm vi thì chọn mọi dịch vụ được bật trong môi trường, theo điều kiện riêng của lệnh. Không áp dụng quy tắc này cho `destroy`.
 
+Tùy chọn toàn cục `--settings` nhận đường dẫn tới một tệp cấu hình; mặc định là `inuz.settings` ở gốc dự án. `--profile` chỉ kiểm tra `INUZ_ENVIRONMENT` của tệp đó. Các lệnh tra cứu không cần dịch vụ đang chạy; lệnh cần cấu hình phải từ chối tệp thiếu hoặc sai theo [danh mục chẩn đoán](../reference/diagnostics/INDEX.md).
+
 ## Danh mục lệnh
 
 | Nhóm | Lệnh | Mục đích |
 |---|---|---|
 | Cốt lõi | `help`, `manual`, `version` | Tra cứu cách dùng và phiên bản CLI. |
 | Vòng đời | `bootstrap`, `start`, `stop`, `restart`, `down` | Khởi tạo và điều khiển dịch vụ. |
-| Giám sát | `status`, `ps`, `logs`, `health` | Quan sát container và tình trạng ứng dụng. |
+| Giám sát | `status`, `ps`, `logs`, `health` | Quan sát tiến trình/container và tình trạng ứng dụng. |
 | Tài liệu | `docs` | Mở tài liệu dự án tương ứng. |
 | Cấu hình | `env`, `config`, `validate` | Quản lý và kiểm tra cấu hình. |
 | Dữ liệu | `db`, `backup`, `restore` | Quản lý cơ sở dữ liệu và bản sao lưu. |
@@ -118,7 +120,7 @@ Nếu tên lệnh không tồn tại, CLI thông báo lỗi, gợi ý `help` và
 
 ### `version` — Xem phiên bản
 
-Hiển thị phiên bản Inuz CLI, phiên bản cấu trúc cấu hình và thông tin phiên bản Docker Compose mà CLI phát hiện được. Thông tin thành phần không xác định được phải hiển thị là chưa có dữ liệu, không tự suy đoán.
+Hiển thị phiên bản Inuz CLI, schema settings, bộ điều khiển và phiên bản công cụ phát hiện được. Trong native, Docker/Compose được ghi là không bắt buộc; không yêu cầu Docker chỉ để xem phiên bản CLI. Thông tin thành phần không xác định được phải hiển thị là chưa có dữ liệu, không tự suy đoán.
 
 **Cú pháp**
 
@@ -131,7 +133,7 @@ Hiển thị phiên bản Inuz CLI, phiên bản cấu trúc cấu hình và th�
 
 ### `bootstrap` — Khởi tạo môi trường
 
-Lệnh `bootstrap` chuẩn bị môi trường để máy chủ ứng dụng có thể được đóng gói và khởi chạy. Lệnh kiểm tra công cụ cần thiết, tạo thư mục phục vụ vận hành, khởi tạo tệp biến môi trường và sinh thông tin bí mật còn thiếu. Lệnh kiểm tra cổng dịch vụ, chuẩn bị tài nguyên Docker và có thể tạo image ứng dụng theo tùy chọn của người dùng.
+Lệnh `bootstrap` kiểm tra công cụ của bộ điều khiển đã chọn, tạo thư mục vận hành và tạo `inuz.settings` từ template khi chưa có. Giữ nguyên tệp đã tồn tại, báo các giá trị/bí mật cần bổ sung. Bước build tạo JAR trong native hoặc image trong Docker; chỉ chuẩn bị tài nguyên Docker khi chế độ hoặc bước được chọn yêu cầu.
 
 Đối chiếu [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ) của cấu hình môi trường trước khi chuẩn bị tài nguyên; chỉ khởi tạo từ giá trị phân bổ hợp lệ, giữ cấu hình đã có và báo lỗi nếu cổng thiếu, dùng giá trị mặc định của công nghệ hoặc xung đột.
 
@@ -147,16 +149,16 @@ Bootstrap không được tự xóa dữ liệu, ghi đè thông tin bí mật �
 
 | Tùy chọn | Mô tả |
 |---|---|
-| `--env` | Chỉ khởi tạo các tệp và biến môi trường còn thiếu. Giữ nguyên giá trị đã có. |
+| `--env` | Tạo `inuz.settings` từ template nếu chưa có; với tệp đã có, chỉ báo khóa còn thiếu và giữ nguyên nội dung. |
 | `--docker` | Kiểm tra Docker Engine, Docker Compose và chuẩn bị mạng Docker hoặc vùng lưu dữ liệu cần thiết theo cấu hình. |
-| `--build` | Tạo image ứng dụng sau khi kiểm tra cấu hình và các thành phần cần có. |
+| `--build` | Tạo JAR hoặc image theo bộ điều khiển đã chọn, sau khi kiểm tra điều kiện xây dựng. |
 | `--all` | Thực hiện toàn bộ các bước bootstrap được hỗ trợ. Khi không chỉ định bước, thực hiện toàn bộ bước khởi tạo được hỗ trợ. |
 | `--force` | Cho phép tạo lại các thành phần có thể tái tạo an toàn. Không được ghi đè thông tin bí mật hoặc xóa vùng lưu dữ liệu hiện hữu. |
 | `--dry-run` | In kế hoạch khởi tạo, không tạo hoặc sửa tài nguyên. |
 
 **Điều kiện và kết quả**
 
-Các bước khởi tạo thực hiện theo thứ tự kiểm tra công cụ, chuẩn bị cấu hình, kiểm tra cấu hình đã chuẩn bị rồi mới tạo tài nguyên Docker và image. Có thể tạo giá trị còn thiếu từ cấu hình mẫu đã khai báo theo bảng phân bổ cổng; không tự tìm cổng thay thế. Với `--env`, không cần Docker nếu không thực hiện kiểm tra phụ thuộc Docker. Với `--docker` hoặc `--build`, Docker phải được cài đặt và có thể truy cập. Các bước chưa được chọn chỉ được kiểm tra như điều kiện tiên quyết, không tự chạy thay người dùng. CLI báo rõ biến nào được tạo, biến nào còn thiếu và bước nào thất bại. Thông tin bí mật được sinh bằng nguồn ngẫu nhiên an toàn, chỉ hiển thị trạng thái tạo thành công; không in giá trị thông tin bí mật ra dòng lệnh hoặc nhật ký.
+Thứ tự là kiểm tra điều kiện tạo/đọc tệp, tạo settings nếu chưa có, đọc và kiểm tra cấu hình, xác định bộ điều khiển rồi kiểm tra công cụ và chuẩn bị/build tài nguyên của bước được chọn. Native không đòi Docker cho `--build`; `--docker` yêu cầu kiểm tra/chuẩn bị Docker rõ ràng và không đổi cờ trong settings. `--all` chỉ bao gồm các bước của bộ điều khiển đã chọn, không tự thêm Docker vào native. Không ghi đè cấu hình hay sinh bí mật vào template; giá trị bí mật còn thiếu chặn thao tác cần chúng. Mọi bước báo kết quả và mã lỗi theo [danh mục chẩn đoán](../reference/diagnostics/INDEX.md).
 
 **Ví dụ**
 
@@ -171,7 +173,7 @@ Các bước khởi tạo thực hiện theo thứ tự kiểm tra công cụ, c
 
 ### `start` — Khởi động dịch vụ
 
-Lệnh `start` khởi động các container theo quan hệ phụ thuộc giữa những dịch vụ được khai báo trong Docker Compose. Khi người dùng không chỉ định dịch vụ cần khởi động, lệnh khởi động tất cả dịch vụ được bật trong cấu hình môi trường đã chọn. Người dùng có thể sử dụng `--build` để tạo lại image trước khi khởi động và `--wait` để chờ các dịch vụ đạt trạng thái sẵn sàng.
+Lệnh `start` khởi động các dịch vụ được bật trong danh mục theo phụ thuộc, bằng native hoặc Docker đã chọn trong settings. Dịch vụ bên ngoài chỉ được kiểm tra, không bị khởi động thay. `--build` tạo lại artifact theo chế độ trước khi chạy; `--wait` chờ các phép kiểm tra sẵn sàng đạt trong deadline hữu hạn.
 
 **Cú pháp**
 
@@ -187,7 +189,7 @@ Lệnh `start` khởi động các container theo quan hệ phụ thuộc giữa
 | `--app` | Chỉ khởi động API của ứng dụng cùng thành phần phụ thuộc bắt buộc của ứng dụng. |
 | `--db` | Khởi động cơ sở dữ liệu và các dịch vụ mà cơ sở dữ liệu cần. |
 | `--infra` | Khởi động các dịch vụ hạ tầng tùy chọn được cấu hình. |
-| `--build` | Tạo image trước khi khởi động. |
+| `--build` | Tạo JAR hoặc image theo bộ điều khiển trước khi khởi động. |
 | `--wait` | Chờ các kiểm tra trạng thái hoạt động đạt trạng thái sẵn sàng hoặc hết thời gian chờ. |
 | `--dry-run` | Hiển thị các dịch vụ dự kiến khởi động mà không thực thi. |
 
@@ -208,7 +210,7 @@ Thời gian chờ của `--wait` lấy từ cấu hình dịch vụ, phải có 
 
 ### `stop` — Dừng dịch vụ
 
-Dừng các container đang chạy theo thứ tự phù hợp. Lệnh giữ container, mạng Docker, vùng lưu dữ liệu, cơ sở dữ liệu và dữ liệu lưu trữ. Khoảng thời gian chờ trước khi dừng phải cho phép ứng dụng hoàn tất công việc đang xử lý và đóng kết nối. `--timeout <seconds>` nhận số nguyên dương; nếu không truyền, dùng thời gian chờ được khai báo trong cấu hình. Không báo dừng an toàn nếu phải dừng cưỡng bức hoặc không xác định được kết quả.
+Dừng tiến trình hoặc container thuộc quyền quản lý theo thứ tự phụ thuộc. Lệnh giữ dữ liệu, cơ sở dữ liệu, cấu hình và các tài nguyên có thể dùng lại; không dừng dịch vụ bên ngoài. Khoảng thời gian chờ trước khi dừng phải cho phép ứng dụng hoàn tất công việc đang xử lý và đóng kết nối. `--timeout <seconds>` nhận số nguyên dương; nếu không truyền, dùng thời gian chờ được khai báo trong cấu hình. Không báo dừng an toàn nếu phải dừng cưỡng bức hoặc không xác định được kết quả.
 
 **Cú pháp**
 
@@ -224,7 +226,7 @@ Dừng các container đang chạy theo thứ tự phù hợp. Lệnh giữ cont
 | `--app` | Chỉ dừng ứng dụng máy chủ API. |
 | `--db` | Chỉ dừng cơ sở dữ liệu. Nếu dịch vụ đang chạy phụ thuộc cơ sở dữ liệu, từ chối và báo tên dịch vụ cần dừng trước. |
 | `--infra` | Chỉ dừng các dịch vụ hạ tầng. |
-| `--timeout <seconds>` | Thời gian chờ tối đa để container dừng trước khi CLI báo không hoàn tất quá trình dừng an toàn. |
+| `--timeout <seconds>` | Thời gian chờ tối đa để dịch vụ dừng trước khi báo không hoàn tất quá trình dừng an toàn. |
 | `--dry-run` | Hiển thị dịch vụ sẽ dừng mà không thực thi. |
 
 **Ví dụ**
@@ -254,7 +256,7 @@ Kiểm tra điều kiện khởi động, sau đó dừng và khởi động l�
 | `--app` | Chỉ khởi động lại ứng dụng máy chủ API. |
 | `--db` | Khởi động lại cơ sở dữ liệu. Nếu dịch vụ đang chạy phụ thuộc cơ sở dữ liệu, báo nguy cơ gián đoạn và từ chối khi không thể khởi động lại an toàn trong phạm vi đã chọn. |
 | `--infra` | Khởi động lại các dịch vụ hạ tầng. |
-| `--build` | Tạo image trước khi khởi động lại. |
+| `--build` | Tạo artifact của bộ điều khiển đã chọn trước khi khởi động lại. |
 | `--wait` | Chờ dịch vụ trở lại trạng thái sẵn sàng (`healthy`). |
 | `--timeout <seconds>` | Thời gian chờ dừng dịch vụ. |
 | `--dry-run` | Hiển thị kế hoạch khởi động lại mà không thực thi. |
@@ -267,9 +269,9 @@ Kiểm tra điều kiện khởi động, sau đó dừng và khởi động l�
 ./inuz restart --all --build --wait
 ```
 
-### `down` — Gỡ container và mạng Docker
+### `down` — Gỡ trạng thái chạy và tài nguyên tạm
 
-Gỡ các container và mạng do Docker Compose quản lý trong phạm vi được chọn, giữ lại mọi vùng lưu dữ liệu và nội dung của chúng, kể cả thư mục trên máy chủ được gắn vào container. `stop` chỉ dừng container, còn `down` gỡ container và mạng để tạo lại khi chạy `start`.
+Native dừng dịch vụ thuộc quyền quản lý và gỡ trạng thái chạy có thể tái tạo. Docker gỡ container và mạng thuộc phạm vi được chọn. Cả hai chế độ giữ mọi vùng dữ liệu, settings, log theo chính sách lưu và bản sao lưu. `stop` chỉ dừng dịch vụ; `down` gỡ thêm tài nguyên chạy để lần `start` sau tạo lại.
 
 **Cú pháp**
 
@@ -281,13 +283,13 @@ Gỡ các container và mạng do Docker Compose quản lý trong phạm vi đư
 
 | Tùy chọn | Mô tả |
 |---|---|
-| `--all` | Gỡ container và mạng Docker của toàn bộ dịch vụ trong môi trường. |
-| `--app` | Gỡ container thuộc ứng dụng máy chủ API. |
-| `--db` | Gỡ container cơ sở dữ liệu nhưng giữ toàn bộ vùng lưu dữ liệu. |
-| `--infra` | Gỡ container của các dịch vụ hạ tầng. |
+| `--all` | Gỡ trạng thái chạy/tài nguyên tạm của các dịch vụ được quản lý trong môi trường. |
+| `--app` | Gỡ tài nguyên chạy của ứng dụng máy chủ API. |
+| `--db` | Gỡ tài nguyên chạy của DB được quản lý, giữ toàn bộ dữ liệu; từ chối với DB bên ngoài. |
+| `--infra` | Gỡ tài nguyên chạy của hạ tầng thuộc quyền quản lý. |
 | `--dry-run` | Hiển thị tài nguyên sẽ bị gỡ. |
 
-Nếu chỉ gỡ một nhóm dịch vụ, giữ mạng mà dịch vụ khác còn sử dụng; không gỡ container bên ngoài phạm vi. Từ chối gỡ khi dịch vụ đang chạy khác cần kết nối đến tài nguyên sẽ bị gỡ. Không cung cấp tùy chọn xóa vùng lưu dữ liệu trong `down`. Việc xóa dữ liệu phải đi qua `destroy` với xác nhận riêng.
+Trong Docker, nếu chỉ gỡ một nhóm dịch vụ, giữ mạng mà dịch vụ khác còn sử dụng và không gỡ container ngoài phạm vi. Cả hai chế độ từ chối gỡ tài nguyên mà dịch vụ còn chạy cần tới. Không cung cấp tùy chọn xóa dữ liệu trong `down`; việc xóa phải đi qua `destroy` với xác nhận riêng.
 
 **Ví dụ**
 
@@ -302,7 +304,7 @@ Nếu chỉ gỡ một nhóm dịch vụ, giữ mạng mà dịch vụ khác cò
 
 ### `status` — Xem tổng quan hệ thống
 
-Hiển thị trạng thái dịch vụ và container, kết quả kiểm tra trạng thái hoạt động, cổng công bố và cấu hình môi trường đang sử dụng.
+Hiển thị bộ điều khiển, trạng thái dịch vụ/tiến trình/container, phép kiểm tra sẵn sàng, cổng và tệp settings đang sử dụng.
 
 **Cú pháp**
 
@@ -328,9 +330,9 @@ Hiển thị trạng thái dịch vụ và container, kết quả kiểm tra tr�
 ./inuz status --app --verbose
 ```
 
-### `ps` — Liệt kê container
+### `ps` — Liệt kê tiến trình hoặc container
 
-Hiển thị container thuộc bộ dịch vụ Inuz, bao gồm tên, image, trạng thái, cổng và thời gian hoạt động. Không liệt kê container không thuộc dự án Compose đang quản lý.
+Hiển thị tiến trình native hoặc container Docker thuộc môi trường, gồm định danh, artifact, trạng thái, cổng và thời gian bắt đầu. Xác minh PID cùng thời điểm bắt đầu hoặc nhãn container; không liệt kê tài nguyên ngoài quyền quản lý.
 
 **Cú pháp**
 
@@ -342,11 +344,11 @@ Hiển thị container thuộc bộ dịch vụ Inuz, bao gồm tên, image, tr�
 
 | Tùy chọn | Mô tả |
 |---|---|
-| `--all` | Hiển thị cả container đã dừng. |
-| `--running` | Chỉ hiển thị container đang chạy. |
-| `--stopped` | Chỉ hiển thị container đã dừng hoặc thoát. |
+| `--all` | Hiển thị cả bản ghi tiến trình/container đã dừng. |
+| `--running` | Chỉ hiển thị tiến trình/container đang chạy. |
+| `--stopped` | Chỉ hiển thị tiến trình/container đã dừng hoặc thoát. |
 
-Khi không chỉ định cách lọc hoặc khi dùng `--all`, hiển thị các container hiện có, kể cả container đã dừng. Các tùy chọn lọc loại trừ nhau.
+Khi không chỉ định cách lọc hoặc khi dùng `--all`, hiển thị các bản ghi tài nguyên chạy thuộc phạm vi, kể cả đã dừng. Các tùy chọn lọc loại trừ nhau.
 
 **Ví dụ**
 
@@ -359,7 +361,7 @@ Khi không chỉ định cách lọc hoặc khi dùng `--all`, hiển thị các
 
 ### `logs` — Xem nhật ký dịch vụ
 
-Đọc nhật ký từ container thuộc bộ dịch vụ Inuz. CLI không được in thông tin bí mật, token, biến chứa thông tin xác thực hoặc dữ liệu nhạy cảm trong nhật ký. Che dữ liệu trước khi in, kể cả khi theo dõi liên tục bằng `--follow`. Nếu không thể bảo đảm đầu ra an toàn, từ chối hiển thị phần đó. Ứng dụng vẫn phải tránh ghi dữ liệu nhạy cảm vào nhật ký ngay từ đầu.
+Đọc file nhật ký thuộc môi trường theo [hợp đồng logging](LOGGING.md), với cùng cách lọc trong native và Docker; không lấy stdout container làm nguồn lưu duy nhất. CLI không được in thông tin bí mật, token, biến chứa thông tin xác thực hoặc dữ liệu nhạy cảm trong nhật ký. Che dữ liệu trước khi in, kể cả khi theo dõi liên tục bằng `--follow`. Nếu không thể bảo đảm đầu ra an toàn, từ chối hiển thị phần đó. Ứng dụng vẫn phải tránh ghi dữ liệu nhạy cảm vào nhật ký ngay từ đầu.
 
 **Cú pháp**
 
@@ -377,6 +379,8 @@ Khi không chỉ định cách lọc hoặc khi dùng `--all`, hiển thị các
 | `--follow` | Tiếp tục theo dõi nhật ký mới phát sinh cho đến khi người dùng ngắt. |
 | `--tail <count>` | Số dòng cuối cần hiển thị. Giá trị phải là số nguyên dương. |
 | `--since <duration>` | Chỉ hiển thị nhật ký mới hơn khoảng thời gian chỉ định, ví dụ `30m`, `2h`. |
+| `--package <id>` | Lọc đúng một mã gói đã đăng ký, kể cả khi file được gom trong chế độ single. |
+| `--label <tag>` | Lọc đúng một nhãn phẳng đã đăng ký, không bao gồm các nhãn có tiền tố giống nhau. |
 
 **Ví dụ**
 
@@ -387,6 +391,10 @@ Khi không chỉ định cách lọc hoặc khi dùng `--all`, hiển thị các
 ./inuz logs --app --follow
 ./inuz logs --db --since 30m
 ```
+
+Các bộ lọc gói/nhãn có thể kết hợp với một phạm vi dịch vụ và thời gian; giá trị không đăng ký là lỗi cú pháp. Đầu ra được đọc không được ghi ngược vào chính luồng log, kể cả `--follow`. Chỉ ghi metadata bắt đầu/kết thúc lệnh, không ghi lại từng dòng đã đọc.
+
+Với dịch vụ bên ngoài, chỉ đọc log nếu có nguồn đã đăng ký và quyền truy cập được cấp. Không có nguồn log thì báo thao tác không được hỗ trợ trong phạm vi đó; không suy đoán đường dẫn hệ thống hoặc coi thiếu dữ liệu là danh sách log rỗng thành công.
 
 ### `health` — Kiểm tra khả năng phục vụ của dịch vụ
 
@@ -443,6 +451,10 @@ Mở tài liệu Markdown tương ứng bằng ứng dụng mặc định của 
 | `--security` | [Bảo mật](../design/IDENTITY_AND_SECURITY.md) | Quy tắc thông tin bí mật, quyền truy cập và dữ liệu nhạy cảm. |
 | `--commands` | [CLI](CLI_CONTRACT.md) | Cú pháp và hành vi của từng lệnh. |
 | `--troubleshooting` | [Xử lý sự cố](OPERATIONS_AND_TESTING.md#xử-lý-sự-cố) | Các lỗi thường gặp, nguyên nhân và cách khắc phục. |
+| `--settings` | [Settings tập trung](SETTINGS.md) | Định dạng, nguồn hiệu lực và khởi tạo `inuz.settings`; tùy chọn không nhận đường dẫn ở vị trí sau `docs`. |
+| `--logging` | [Logging dạng file](LOGGING.md) | Hạn mức, lịch xoay, timezone, nhãn và ghi đè theo gói. |
+| `--diagnostics` | [Danh mục lỗi/cảnh báo](../reference/diagnostics/INDEX.md) | Mã của backend, CLI, build, dependency và Docker. |
+| `--runtime` | [Hai chế độ thực thi](RUNTIME_MODES.md) | Native, Docker và điểm tích hợp dịch vụ chung. |
 
 Mỗi lần chỉ chọn một tùy chọn tài liệu. Các liên kết trong bảng xác định tệp hoặc phần tài liệu cần mở; nếu chương trình đọc Markdown không hỗ trợ mở đến một mục cụ thể, hiển thị tên mục cùng đường dẫn tệp. Nếu tệp chưa tồn tại, CLI báo chính xác tài liệu bị thiếu thay vì mở một tệp khác.
 
@@ -460,7 +472,7 @@ Mỗi lần chỉ chọn một tùy chọn tài liệu. Các liên kết trong b
 
 ### `env` — Quản lý biến môi trường
 
-Quản lý các tệp biến môi trường được CLI hỗ trợ. Lệnh phân biệt tên biến, giá trị mặc định, trạng thái bắt buộc và giá trị bí mật. Không in giá trị thông tin bí mật ra màn hình.
+Tra cứu và kiểm tra các khóa cấu hình của một tệp `inuz.settings` theo [hợp đồng settings](SETTINGS.md). Lệnh phân biệt tên biến, giá trị mặc định, trạng thái bắt buộc và giá trị bí mật. Không in giá trị thông tin bí mật ra màn hình.
 
 **Cú pháp**
 
@@ -474,7 +486,7 @@ Quản lý các tệp biến môi trường được CLI hỗ trợ. Lệnh phâ
 |---|---|
 | `list` | Liệt kê tên biến, nhóm cấu hình, trạng thái bắt buộc và trạng thái đã khai báo. |
 | `check` | Kiểm tra biến bắt buộc còn thiếu hoặc có định dạng không hợp lệ. |
-| `generate` | Tạo tệp biến môi trường từ mẫu; không ghi đè tệp đã tồn tại. |
+| `generate` | Tạo `inuz.settings` từ `inuz.settings.template` nếu chưa có, giữ nguyên tệp đã tồn tại. |
 | `show` | Hiển thị tên biến và trạng thái. Giá trị thông tin bí mật được che hoặc ẩn. |
 
 **Tùy chọn áp dụng**
@@ -484,7 +496,7 @@ Quản lý các tệp biến môi trường được CLI hỗ trợ. Lệnh phâ
 | `--db` | Giới hạn thao tác ở nhóm biến cơ sở dữ liệu. |
 | `--app` | Giới hạn thao tác ở nhóm biến ứng dụng máy chủ API. |
 
-Không hỗ trợ `--reveal`; nếu truyền tùy chọn này, báo lỗi cú pháp. Với từng lệnh con, chỉ cho phép giới hạn nhóm biến khi thao tác vẫn có thể thực hiện đầy đủ trong nhóm đã chọn; không sinh tệp cấu hình từng phần khiến môi trường không thể dùng. `generate` chỉ tạo tệp còn thiếu từ mẫu, không thay giá trị trong tệp đã có. Dùng `bootstrap --env` để bổ sung những giá trị còn thiếu theo quy tắc khởi tạo.
+Không hỗ trợ `--reveal`. `list`, `show` và `check` có thể lọc nhóm khóa; `generate` luôn tạo một tệp hoàn chỉnh và từ chối tùy chọn lọc nhóm. `generate` và `bootstrap --env` không thay giá trị của tệp đã có; chỉ báo khóa thiếu. Không sinh nhiều tệp biến môi trường theo gói.
 
 **Ví dụ**
 
@@ -497,7 +509,7 @@ Không hỗ trợ `--reveal`; nếu truyền tùy chọn này, báo lỗi cú ph
 
 ### `config` — Xem và kiểm tra cấu hình
 
-Kiểm tra cấu hình ứng dụng và Docker Compose sau khi nội suy biến môi trường. Lệnh có thể hiển thị cấu hình đã chuẩn hóa nhưng phải che giá trị nhạy cảm trước khi in.
+Kiểm tra cấu hình hiệu lực sau khi đọc settings và áp dụng chính sách biến môi trường. Chỉ phân tích Compose khi Docker được chọn. Kết quả chỉ rõ nguồn của khóa và che bí mật trước khi in; không thực thi biểu thức trong giá trị.
 
 **Cú pháp**
 
@@ -535,9 +547,11 @@ Chạy các bước kiểm tra trước khi bootstrap hoặc start. Lệnh chỉ
 
 | Tùy chọn | Mô tả |
 |---|---|
-| `--env` | Kiểm tra tệp biến môi trường và biến bắt buộc. |
+| `--env` | Kiểm tra cú pháp/schema của settings và giá trị bắt buộc trong phạm vi được chọn. |
 | `--docker` | Kiểm tra Docker Engine, Compose và quyền truy cập. |
 | `--all` | Chạy toàn bộ các kiểm tra được hỗ trợ. Khi không truyền tùy chọn, áp dụng cùng phạm vi. |
+
+`--all` chọn các kiểm tra cần cho bộ điều khiển và dịch vụ được bật, không yêu cầu Docker khi `INUZ_DOCKER_ENABLED=false`. `--docker` là kiểm tra Docker rõ ràng dù cờ đang tắt; kết quả đó không đổi chế độ chạy. `--env` kiểm tra settings, không sinh tệp `.env`.
 
 **Ví dụ**
 
@@ -635,9 +649,9 @@ Phục hồi phải xác minh đích, khả năng tương thích và bản sao l
 
 ## Lệnh bảo trì
 
-### `update` — Cập nhật image và thành phần
+### `update` — Cập nhật artifact và thành phần
 
-Tải Docker image theo nhãn phiên bản (`tag`) đã cấu hình và cập nhật thành phần được chọn. Nếu dự án khóa phiên bản, lệnh không chuyển sang nhãn phiên bản mới nhất. Trước khi áp dụng thành phần mới, kiểm tra thay đổi cấu hình và công việc chuyển đổi cơ sở dữ liệu. Việc tải một image không đồng nghĩa dịch vụ đang chạy đã được thay thế hay sẵn sàng; phải báo rõ phiên bản đang chạy và bước còn cần thực hiện.
+Native lấy JAR từ `INUZ_APP_UPDATE_SOURCE` và xác minh `INUZ_APP_UPDATE_SHA256`; Docker lấy image/digest đã được cấu hình. Thiếu nguồn hoặc giá trị kiểm tra làm thao tác thất bại trước khi tải/thay artifact. Không chọn latest, bỏ kiểm tra toàn vẹn hoặc tự chạy migration. `--images` chỉ áp dụng khi Docker được bật; native từ chối tùy chọn này. Tải artifact không đồng nghĩa dịch vụ đã đổi phiên bản hoặc sẵn sàng; phải báo trạng thái đang chạy và bước còn thiếu.
 
 **Cú pháp**
 
@@ -650,7 +664,7 @@ Tải Docker image theo nhãn phiên bản (`tag`) đã cấu hình và cập nh
 | Tùy chọn | Mô tả |
 |---|---|
 | `--images` | Tải các image Docker theo phiên bản được khai báo. |
-| `--app` | Cập nhật image ứng dụng máy chủ API. |
+| `--app` | Cập nhật JAR hoặc image ứng dụng theo bộ điều khiển và nguồn/phiên bản đã khai báo. |
 | `--dry-run` | Hiển thị phiên bản hiện tại và phiên bản dự kiến mà không tải hoặc thay đổi image. |
 
 **Ví dụ**
@@ -661,9 +675,9 @@ Tải Docker image theo nhãn phiên bản (`tag`) đã cấu hình và cập nh
 ./inuz update --images --dry-run
 ```
 
-### `rebuild` — Tạo lại image
+### `rebuild` — Tạo lại artifact ứng dụng
 
-Tạo lại Docker image từ mã nguồn và cấu hình biên dịch, đóng gói của dự án. Với ứng dụng dùng Gradle và Cloud Native Buildpacks, thực hiện theo cấu hình đóng gói đã khai báo.
+Tạo lại executable JAR bằng Gradle Wrapper trong native hoặc tạo image bằng adapter Docker/Buildpacks. Kiểm tra artifact tại đường dẫn đã khai báo; không báo thành công nếu tác vụ kết thúc mà thiếu đầu ra.
 
 **Cú pháp**
 
@@ -675,7 +689,7 @@ Tạo lại Docker image từ mã nguồn và cấu hình biên dịch, đóng g
 
 | Tùy chọn | Mô tả |
 |---|---|
-| `--app` | Chỉ tạo image ứng dụng máy chủ API. |
+| `--app` | Chỉ tạo artifact ứng dụng máy chủ API của bộ điều khiển đã chọn. |
 | `--no-cache` | Không sử dụng bộ nhớ đệm biên dịch và đóng gói nếu công cụ đóng gói hỗ trợ. |
 | `--dry-run` | Hiển thị kế hoạch biên dịch và đóng gói mà không thực hiện. |
 
@@ -735,11 +749,11 @@ Sau khi nhận tùy chọn, CLI hiển thị phạm vi, vị trí lưu trữ, s�
 
 | Tùy chọn | Phạm vi xóa | Những gì không được xóa |
 |---|---|---|
-| `--db` | Cơ sở dữ liệu và dữ liệu cơ sở dữ liệu thuộc môi trường đang chọn. | Tệp biến môi trường, mã nguồn, tài liệu và kho lưu trữ đối tượng. |
+| `--db` | Cơ sở dữ liệu và dữ liệu cơ sở dữ liệu thuộc môi trường đang chọn. | `inuz.settings`, mã nguồn, tài liệu và kho lưu trữ đối tượng. |
 | `--storage` | Dữ liệu tệp hoặc kho lưu trữ đối tượng do Inuz quản lý. | Cơ sở dữ liệu và tệp cấu hình. |
 | `--cache` | Dữ liệu bộ nhớ đệm có thể tái tạo. | Cơ sở dữ liệu và dữ liệu lưu trữ bền vững. |
-| `--env` | Tệp biến môi trường và thông tin bí mật cục bộ do Inuz quản lý. | Mã nguồn, tài liệu, cơ sở dữ liệu, vùng lưu dữ liệu và bản sao lưu. |
-| `--all` | Toàn bộ dữ liệu và tài nguyên phục vụ vận hành do Inuz quản lý, bao gồm tệp môi trường. | Mã nguồn, lịch sử Git, tài liệu dự án, bản sao lưu và tài nguyên dùng chung hoặc do bên ngoài quản lý. |
+| `--env` | `inuz.settings` và bí mật cục bộ được xác định rõ thuộc quyền quản lý; không xóa tệp bí mật bên ngoài chỉ vì có đường dẫn tham chiếu. | Mã nguồn, tài liệu, cơ sở dữ liệu, vùng lưu dữ liệu và bản sao lưu. |
+| `--all` | Toàn bộ dữ liệu và tài nguyên phục vụ vận hành do Inuz quản lý, bao gồm tệp settings cục bộ. | Mã nguồn, lịch sử Git, tài liệu dự án, bản sao lưu và tài nguyên dùng chung hoặc do bên ngoài quản lý. |
 | `--dry-run` | Chỉ liệt kê phạm vi tiêu hủy, không xóa dữ liệu. | Không áp dụng thay đổi nào. |
 
 **Quy trình xác nhận bắt buộc**
@@ -767,23 +781,17 @@ Chỉ xóa cơ sở dữ liệu hoặc dữ liệu lưu trữ cần giữ khi đ
 
 ## Profile môi trường
 
-Khi cấu hình có nhiều môi trường, chọn cấu hình môi trường bằng tùy chọn toàn cục `--profile <name>` trước tên lệnh:
+Một lần chạy đọc một [tệp settings](SETTINGS.md). `INUZ_ENVIRONMENT` ghi môi trường đang chọn; `--profile <name>` kiểm tra tên này trước thao tác. Tùy chọn không đổi sang một tệp `.env`, không bật Docker và không tự chọn prod. Dùng `--settings <path>` khi cần tệp của một môi trường độc lập.
 
 ```sh
 ./inuz --profile dev start
-./inuz --profile staging status
-./inuz --profile prod health
+./inuz --settings /srv/inuz/staging/inuz.settings --profile staging status
+./inuz --settings /srv/inuz/prod/inuz.settings --profile prod health
 ```
 
-| Môi trường | Mục đích |
-|---|---|
-| `dev` | Phát triển cục bộ. |
-| `staging` | Kiểm thử gần với cấu hình môi trường vận hành chính thức. |
-| `prod` | Môi trường vận hành chính thức. |
+Các tên `dev`, `staging`, `prod` lần lượt chỉ phát triển, kiểm thử gần cấu hình vận hành và vận hành chính thức. Tên dự án, đường dẫn dữ liệu và thông tin xác thực phải tách biệt giữa các môi trường. Khi tên profile không khớp tệp, từ chối trước khi thay đổi trạng thái. Profile của Inuz không đồng nghĩa với Compose profiles hoặc Spring profiles.
 
-Mỗi cấu hình môi trường (profile của Inuz) xác định tệp Docker Compose, biến môi trường, tên dự án Compose, vùng lưu dữ liệu và chính sách quản lý dữ liệu theo [quy tắc cấu hình](OPERATIONS_AND_TESTING.md#cấu-hình-môi-trường). Profile của Inuz không đồng nghĩa với Compose profiles hoặc Spring profiles; cấu hình có thể lựa chọn các profile của công nghệ đó một cách rõ ràng.
-
-Nếu không có `--profile`, chỉ dùng môi trường đã được xác định trong cấu hình dự án. Không tự chọn môi trường vận hành chính thức. Khi lệnh thay đổi trạng thái hoặc dữ liệu, phải hiển thị môi trường đích; nếu không xác định được duy nhất đích thì từ chối. Không cho phép thao tác xóa dữ liệu trên môi trường vận hành chính thức nếu chưa có biện pháp bảo vệ bổ sung được chủ dự án chấp thuận.
+Lệnh thay đổi trạng thái luôn hiển thị môi trường và tệp settings được chọn. Môi trường không xác định duy nhất hoặc cấu hình thay đổi trong lúc xác nhận làm thao tác bị hủy. Thao tác xóa trên prod vẫn cần biện pháp bảo vệ bổ sung được chấp thuận theo hợp đồng dữ liệu.
 
 ## Quy trình vận hành tham khảo
 
@@ -831,7 +839,7 @@ Nếu không có `--profile`, chỉ dùng môi trường đã được xác đ�
 ./inuz destroy --db
 ```
 
-Trước khi thực hiện các lệnh, kiểm tra môi trường, phạm vi tài nguyên và điều kiện thực thi. Dừng quy trình nếu một bước trả mã khác 0; kiểm tra bản sao lưu trước khi xác nhận thao tác xóa. Với môi trường có nhiều bộ dịch vụ, truyền `--profile <name>` rõ ràng.
+Trước khi thực hiện các lệnh, kiểm tra môi trường, phạm vi tài nguyên và điều kiện thực thi. Dừng quy trình nếu một bước trả mã khác 0; kiểm tra bản sao lưu trước khi xác nhận thao tác xóa. Với môi trường độc lập, chọn đúng `--settings <path>` và dùng `--profile <name>` để kiểm tra đích.
 
 ## Yêu cầu triển khai và tiêu chí nghiệm thu
 
