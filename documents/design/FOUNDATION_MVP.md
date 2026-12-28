@@ -108,7 +108,7 @@ Các quyết định hoãn không làm giảm yêu cầu bảo vệ dữ liệu.
 
 Phiên bản Boot và Modulith phải xuất phát từ cùng lựa chọn đã kiểm tra; các thư viện ngoài BOM được khóa phiên bản trong version catalog. Khi có cấu hình Gradle thực tế, bật dependency locking và lưu metadata kiểm tra SHA-256 hoặc chữ ký của artifact sau khi đối chiếu nguồn tin cậy. Không dùng `latest`, khoảng phiên bản hoặc tắt TLS để hoàn tất tải dependency. Wrapper kiểm tra checksum bản Gradle; image dịch vụ khóa digest và có quy trình cập nhật bản vá.
 
-Rà giấy phép, thông báo bắt buộc và lỗ hổng của dependency trước khi phân phối. BOM hoặc tải thành công không chứng minh dependency không có lỗ hổng. Giấy phép của Inuz và quyền xuất bản namespace vẫn cần được quyết định trước khi phát hành; không suy ra chúng từ giấy phép của Spring hoặc thư viện khác. Việc chọn bộ công nghệ cũng không quyết định sản phẩm đầu tiên.
+Rà giấy phép, thông báo bắt buộc và lỗ hổng của dependency trước khi phân phối. BOM hoặc tải thành công không chứng minh dependency không có lỗ hổng. Inuz sử dụng [GNU AGPL v3.0 duy nhất](../../LICENSE); giấy phép này không thay giấy phép của dependency hoặc tự chứng minh chúng có thể được phân phối cùng nhau. Quyền xuất bản namespace vẫn phải được xác minh trước bước xuất bản tương ứng. Việc chọn bộ công nghệ cũng không quyết định sản phẩm đầu tiên.
 
 Giữ kết quả kiểm chứng, môi trường, phiên bản thực tế, nguồn và giới hạn trong [bản ghi cập nhật](../records/updates/INDEX.md). Chỉ ghi một năng lực là đã triển khai sau khi mã và kiểm thử trong repository đáp ứng điều kiện của năng lực đó.
 
