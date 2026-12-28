@@ -6,6 +6,17 @@ Inuz là nền tảng xây dựng phần mềm sử dụng Spring Boot, PostgreS
 
 Kiến trúc tổ chức mã nguồn theo module và triển khai mỗi ứng dụng dưới dạng một chương trình duy nhất. Cách tổ chức này được gọi là Modular Monolith và được mô tả tại [kiến trúc Inuz](documents/design/ARCHITECTURE.md).
 
+## Khởi chạy khung dự án
+
+Cần Bash và JDK 21 đầy đủ. Khởi tạo cấu hình cục bộ rồi kiểm thử và đóng gói:
+
+```sh
+./inuz bootstrap --env
+./gradlew test :app:sample:bootJar
+```
+
+Đọc [hướng dẫn khởi tạo và chạy native](documents/development/PROJECT_SETUP.md) để cấp PostgreSQL, thông tin kết nối và dùng `start --app --wait`. Khung đã có CLI, settings và file logging dùng chung; xác thực, cô lập tenant và adapter Docker vẫn thuộc phần cần xây tiếp. API GraphQL hiện giữ đóng.
+
 ## Tài liệu
 
 - [Thiết kế hệ thống, API và dữ liệu](documents/design/INDEX.md).

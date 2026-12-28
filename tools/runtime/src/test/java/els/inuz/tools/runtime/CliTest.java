@@ -1,0 +1,139 @@
+package els.inuz.tools.runtime;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.*;
+import java.time.Instant;
+import java.util.*;
+
+class CliTest {
+    @TempDir Path directory;
+
+    private Path prepare() throws Exception {
+        Files.copy(
+                Path.of(System.getProperty("inuz.test.root"), "inuz.settings.template"),
+                directory.resolve("inuz.settings.template"));
+        Files.writeString(directory.resolve("version.properties"), "inuzVersion=0.1.0.0\n");
+        return directory;
+    }
+
+    private String[] command(String... args) {
+        var all = new ArrayList<String>();
+        all.add(directory.toString());
+        all.addAll(Arrays.asList(args));
+        return all.toArray(String[]::new);
+    }
+
+    @Test
+    void initializationDryRunHasNoFilesystemChanges() throws Exception {
+        prepare();
+        List<Path> before;
+        try (var files = Files.walk(directory)) {
+            before = files.sorted().toList();
+        }
+        assertEquals(0, InuzCli.execute(command("bootstrap", "--env", "--dry-run"), Map.of()));
+        try (var files = Files.walk(directory)) {
+            assertEquals(before, files.sorted().toList());
+        }
+        assertFalse(Files.exists(directory.resolve("inuz.settings")));
+        assertFalse(Files.exists(directory.resolve(".inuz")));
+    }
+
+    @Test
+    void initializationIsIdempotentAndSettingsPathsAreRelativeToTheSelectedFile() throws Exception {
+        prepare();
+        assertEquals(0, InuzCli.execute(command("bootstrap", "--env"), Map.of()));
+        byte[] first = Files.readAllBytes(directory.resolve("inuz.settings"));
+        assertEquals(0, InuzCli.execute(command("env", "generate"), Map.of()));
+        assertArrayEquals(first, Files.readAllBytes(directory.resolve("inuz.settings")));
+        Settings settings =
+                Settings.load(
+                        directory.resolve("inuz.settings"),
+                        directory.resolve("inuz.settings.template"),
+                        Map.of());
+        assertEquals(directory.resolve(".inuz/runtime"), settings.path("INUZ_RUNTIME_DIR"));
+    }
+
+    @Test
+    void unsupportedDockerAndDatabaseOperationsDoNotSucceed() throws Exception {
+        prepare();
+        InuzCli.execute(command("env", "generate"), Map.of());
+        assertEquals(
+                "INUZ-DOCKER-E0001",
+                assertThrows(
+                                RuntimeFailure.class,
+                                () -> InuzCli.execute(command("validate", "--docker"), Map.of()))
+                        .code());
+        assertEquals(
+                "INUZ-CLI-E0003",
+                assertThrows(
+                                RuntimeFailure.class,
+                                () -> InuzCli.execute(command("destroy", "--all"), Map.of()))
+                        .code());
+    }
+
+    @Test
+    void unknownFlagsMissingValuesAndScopeConflictsFailBeforeMutation() throws Exception {
+        prepare();
+        for (String[] args :
+                List.of(
+                        command("bootstrap", "--unknown"),
+                        command("start", "--app", "--all"),
+                        command("stop", "--timeout"),
+                        command("env", "generate", "--db"),
+                        command("help", "--unknown"))) {
+            assertEquals(
+                    "INUZ-CLI-E0002",
+                    assertThrows(RuntimeFailure.class, () -> InuzCli.execute(args, Map.of()))
+                            .code());
+        }
+        assertFalse(Files.exists(directory.resolve("inuz.settings")));
+    }
+
+    @Test
+    void profileMismatchAndMissingCredentialsBlockStartup() throws Exception {
+        prepare();
+        InuzCli.execute(command("env", "generate"), Map.of());
+        assertEquals(
+                "INUZ-SETTINGS-E0003",
+                assertThrows(
+                                RuntimeFailure.class,
+                                () ->
+                                        InuzCli.execute(
+                                                command("--profile", "prod", "config", "validate"),
+                                                Map.of()))
+                        .code());
+        assertEquals(
+                "INUZ-SETTINGS-E0004",
+                assertThrows(
+                                RuntimeFailure.class,
+                                () -> InuzCli.execute(command("start", "--app"), Map.of()))
+                        .code());
+    }
+
+    @Test
+    void staleProcessIdentityCannotBeUsedToSignalAnotherProcess() throws Exception {
+        Process process = new ProcessBuilder("/bin/sleep", "30").start();
+        try {
+            var current = process.toHandle();
+            var genuine =
+                    new ProcessState(
+                            current.pid(),
+                            current.info().startInstant().orElseThrow(),
+                            "test",
+                            "30");
+            assertTrue(genuine.verified().isPresent());
+            var recycled = new ProcessState(current.pid(), Instant.EPOCH, "test", "30");
+            assertEquals(
+                    "INUZ-CLI-E0004",
+                    assertThrows(RuntimeFailure.class, recycled::verified).code());
+            assertTrue(process.isAlive());
+        } finally {
+            process.destroy();
+            process.waitFor();
+        }
+    }
+}

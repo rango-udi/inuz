@@ -8,7 +8,7 @@
 
 Inuz hiện chưa hỗ trợ bảo mật và chưa tiếp nhận báo cáo lỗ hổng. Chưa có phiên bản nào được hỗ trợ bảo mật; nhánh `main` cũng chưa có cam kết bảo trì bảo mật.
 
-Repository đang ở giai đoạn tài liệu thiết kế và hợp đồng cho nền tảng MVP, chưa có bản phát hành phần mềm. Các số `0.1.x.x` trong bản ghi là phiên bản tài liệu cập nhật, không phải danh sách phiên bản phần mềm được hỗ trợ.
+Khung dự án và nền tảng MVP đang được phát triển, chưa có bản phát hành phần mềm. Các số `0.1.x.x` trong bản ghi là phiên bản tài liệu cập nhật, không phải danh sách phiên bản phần mềm được hỗ trợ.
 
 ### Báo cáo và xử lý lỗ hổng
 
@@ -22,7 +22,7 @@ Không gửi chi tiết lỗ hổng, bí mật hoặc dữ liệu nhạy cảm q
 
 Inuz does not currently provide security support or accept vulnerability reports. No version receives security support, and the `main` branch has no security maintenance commitment.
 
-The repository is at the design documentation and contract stage for the foundation MVP, with no software release. The `0.1.x.x` numbers in update records identify documentation updates, not supported software versions.
+The project scaffold and foundation MVP are under development, with no software release. The `0.1.x.x` numbers in update records identify documentation updates, not supported software versions.
 
 ### Vulnerability reporting and handling
 

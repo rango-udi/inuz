@@ -4,6 +4,8 @@
 
 Inuz CLI quản lý việc chuẩn bị, khởi động, kiểm tra, bảo trì và dừng ứng dụng ở chế độ native hoặc Docker, theo [hợp đồng thực thi](RUNTIME_MODES.md). Hợp đồng quy định cú pháp, tùy chọn, tác động, mã thoát và điều kiện an toàn của từng lệnh. Các ví dụ mô tả cách lệnh phải hoạt động; khi vận hành cần đối chiếu phiên bản phần mềm thực sự hỗ trợ lệnh.
 
+Phạm vi đã triển khai và cách chạy khung hiện tại được ghi tại [hướng dẫn khởi tạo](../development/PROJECT_SETUP.md). Các phần chưa có mã trong hướng dẫn đó vẫn là yêu cầu của hợp đồng, chưa phải chức năng đã hoàn tất.
+
 ## Phạm vi và trách nhiệm
 
 Người dùng thực hiện thao tác qua `./inuz`. CLI đọc [inuz.settings](SETTINGS.md), kiểm tra điều kiện và gọi bộ điều khiển được chọn bởi `INUZ_DOCKER_ENABLED`. Lớp điều phối và danh mục dịch vụ quản lý phụ thuộc, phạm vi, thời gian chờ và kết quả chung; adapter Docker dùng Compose khi chế độ này được bật.

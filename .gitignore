@@ -1,2 +1,12 @@
 /inuz.settings
 /.inuz/
+.gradle/
+/build/
+/build-logic/build/
+/platform/*/build/
+/feature/*/build/
+/app/*/build/
+/tools/*/build/
+*.class
+__pycache__/
+*.pyc

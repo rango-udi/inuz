@@ -1,3 +1,12 @@
 inuz.settings
 .inuz
 .git
+.gradle
+build
+build-logic/build
+platform/*/build
+feature/*/build
+app/*/build
+tools/*/build
+__pycache__
+*.pyc

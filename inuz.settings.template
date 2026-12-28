@@ -32,7 +32,7 @@ INUZ_BACKUP_DIR=.inuz/backups
 # Gradle application project to build. Must name a project actually declared by the build; never synthesize a missing project.
 INUZ_APP_GRADLE_PROJECT=:app:sample
 
-# Executable JAR path relative to the settings file. The future build must produce this configured path; startup refuses a missing file.
+# Executable JAR path relative to the settings file. The build must produce this configured path; startup refuses a missing file.
 INUZ_APP_JAR=app/sample/build/libs/inuz-app-sample.jar
 
 # Native update source: reviewed HTTPS artifact URL. Empty disables update --app until an explicit source is supplied; never embed credentials in this URL.

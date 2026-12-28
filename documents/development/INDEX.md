@@ -4,6 +4,7 @@
 
 | Nhu cầu | Tài liệu |
 |---|---|
+| Khởi tạo, kiểm thử và chạy khung native | [Khởi tạo và chạy khung dự án](PROJECT_SETUP.md) |
 | Xác định mục tiêu sửa đổi, giới hạn độ phức tạp và cách kiểm chứng | [Nguyên tắc phát triển và bảo trì mã nguồn](DEVELOPMENT_GUIDE.md) |
 | Đặt tên và tổ chức lớp Java | [Quy ước mã nguồn Java](CODE_CONVENTIONS.md) |
 | Theo dõi công việc, viết commit và chuẩn bị PR | [Quản lý công việc trên GitHub](GITHUB_WORKFLOW.md) |

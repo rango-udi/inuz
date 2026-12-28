@@ -4,6 +4,8 @@
 
 Tài liệu xác định bộ công nghệ cần dùng để xây khung ứng dụng và lõi nền tảng trong [kế hoạch xây dựng](../records/plans/INDEX.md). Phạm vi gồm một ứng dụng, một chức năng mẫu, GraphQL, xác thực, phân quyền và dữ liệu được cô lập theo tenant. Đây là cơ sở lựa chọn dependency khi triển khai; danh mục mở rộng trong [công nghệ và thư viện](TECHNOLOGY_STACK.md) không phải danh sách phải cài đặt cho MVP.
 
+Khung mã ban đầu và phạm vi kiểm chứng hiện có được nêu tại [hướng dẫn khởi tạo](../development/PROJECT_SETUP.md); việc dựng được khung không đồng nghĩa đã đạt các điều kiện MVP dưới đây.
+
 ## Mục tiêu và điều kiện hoàn thành
 
 MVP nền tảng phải chứng minh một yêu cầu đi từ xác thực người dùng, xác định tenant và kiểm tra quyền đến truy vấn hoặc thay đổi dữ liệu, rồi trả kết quả GraphQL theo ngôn ngữ đã chọn. Cùng luồng đó phải từ chối dữ liệu sai, thiếu tenant, sai quyền và truy cập chéo tenant. Khởi chạy thành công hoặc biên dịch được chưa đáp ứng điều kiện này.

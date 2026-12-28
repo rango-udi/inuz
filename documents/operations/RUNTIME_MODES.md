@@ -4,6 +4,8 @@
 
 CLI cung cấp cùng các thao tác vòng đời, kiểm tra trạng thái và quản lý cấu hình cho hai chế độ. `INUZ_DOCKER_ENABLED` trong [inuz.settings](SETTINGS.md) là điểm lựa chọn: `false` chạy trực tiếp trên máy, `true` giao việc cho bộ điều khiển Docker. Gói nghiệp vụ không gọi Docker hoặc tự khởi tạo container.
 
+Phạm vi đã triển khai và cách chạy khung hiện tại được ghi tại [hướng dẫn khởi tạo](../development/PROJECT_SETUP.md). Các phần chưa có mã trong hướng dẫn đó vẫn là yêu cầu của hợp đồng, chưa phải chức năng đã hoàn tất.
+
 ## Hợp đồng thực thi dùng chung
 
 Một danh mục dịch vụ mô tả định danh, phụ thuộc, thành phần được bật, artifact, cổng lắng nghe/công bố, thư mục dữ liệu, biến cấu hình cần truyền, quyền quản lý và cách kiểm tra sẵn sàng. Bộ điều khiển được chọn thực hiện các thao tác chuẩn bị, xây dựng, khởi động, dừng, trạng thái, nhật ký và kiểm tra sức khỏe trên mô tả đó. Lớp điều phối dùng chung kiểm tra cấu hình, thứ tự phụ thuộc, thời gian chờ, lỗi và phạm vi dữ liệu trước khi gọi bộ điều khiển.
