@@ -6,3 +6,6 @@ contact_links:
   - name: "Quy tắc ứng xử / Code of Conduct"
     url: https://github.com/rango-udi/inuz/blob/main/CODE_OF_CONDUCT.md
     about: "Đọc phạm vi, cách báo cáo và xử lý / Read scope, reporting, and enforcement."
+  - name: "Báo cáo bảo mật / Security reporting"
+    url: https://github.com/rango-udi/inuz/blob/main/SECURITY.md
+    about: "Xem kênh tiếp nhận; không đăng chi tiết lỗ hổng công khai / Check reporting channels; keep vulnerability details private."

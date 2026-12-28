@@ -4,6 +4,8 @@
 
 Các ứng dụng cần xác định danh tính người sử dụng, kiểm tra những thao tác họ được phép thực hiện và bảo vệ dữ liệu. Lựa chọn cách xác thực dựa trên yêu cầu của từng sản phẩm.
 
+Báo cáo lỗ hổng và phạm vi hỗ trợ bảo mật được quy định tại [Security policy](../../SECURITY.md); tài liệu này mô tả thiết kế xác thực, phân quyền và các biện pháp cần kiểm chứng.
+
 ## Xác thực, phân quyền và quản lý người dùng
 
 Module `platform/iam` cung cấp danh tính và tập quyền người gọi API; lớp điều phối của module cung cấp chức năng kiểm tra quyền cụ thể đối với tài nguyên. Về xác thực có hai hướng triển khai, chọn theo quy mô và yêu cầu của sản phẩm [11](https://docs.spring.io/spring-security/reference/).

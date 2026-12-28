@@ -18,6 +18,8 @@ Với nội dung đã công khai, có thể mở [issue](https://github.com/rang
 
 Với quấy rối, đe dọa hoặc vi phạm trên GitHub cần báo riêng, dùng chức năng Report content hoặc [kênh báo cáo vi phạm của GitHub](https://support.github.com/contact/report-abuse). Đây là kênh do GitHub xử lý, không phải hộp thư riêng của dự án. Dự án hiện chưa công bố một kênh nhận báo cáo riêng và không cam kết bảo mật tuyệt đối cho nội dung đăng công khai. Nếu báo cáo liên quan đến người duy trì, có thể dùng kênh GitHub độc lập này.
 
+Báo cáo lỗ hổng của Inuz theo [Security policy](SECURITY.md#tiếng-việt); hướng dẫn báo cáo vi phạm ứng xử ở trên không thay thế kênh báo cáo bảo mật.
+
 ### Xử lý và xem xét lại
 
 `rango-udi` chịu trách nhiệm điều hành các không gian của dự án. Tùy mức độ và bối cảnh, biện pháp có thể là yêu cầu sửa nội dung, nhắc nhở, ẩn/xóa nội dung, đóng trao đổi hoặc hạn chế quyền tương tác trong phạm vi GitHub cho phép. Hành vi nghiêm trọng có thể bị hạn chế ngay; không bắt buộc phải qua đủ một chuỗi cảnh cáo. Giải thích lý do khi việc đó không làm lộ thông tin nhạy cảm và tiếp nhận dữ kiện mới để xem xét lại quyết định. Không cam kết thời hạn phản hồi hoặc lập thêm hội đồng/phân vai cho dự án một người duy trì.
@@ -37,6 +39,8 @@ Harassment, threats, insults, and discrimination are unacceptable, as are inappr
 For material already public, you may open an [issue](https://github.com/rango-udi/inuz/issues/new/choose) requesting moderation, providing only a link and the minimum nonsensitive description. Do not publish personal information, private evidence, or sensitive material to report the behavior.
 
 For harassment, threats, or GitHub policy violations requiring a private report, use Report content or [GitHub's abuse reporting channel](https://support.github.com/contact/report-abuse). GitHub handles that channel; it is not a private project inbox. The project has not published a private reporting channel and cannot promise confidentiality for publicly posted material. If the report concerns the maintainer, this independent GitHub channel is available.
+
+Report Inuz vulnerabilities according to the [Security policy](SECURITY.md#english); the conduct reporting guidance above does not replace security reporting channels.
 
 ### Enforcement and reconsideration
 
