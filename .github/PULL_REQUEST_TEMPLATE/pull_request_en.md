@@ -1,7 +1,7 @@
 <!-- Choose one language. Vietnamese: https://github.com/rango-udi/inuz/compare?expand=1&template=pull_request_vi.md -->
 <!-- External contributions are not currently planned. Read CONTRIBUTING.md; this template does not promise acceptance. -->
 <!-- Do not include secrets or personal data, or replace a change description with conversations involving AI tools. -->
-<!-- Follow SECURITY.md for vulnerability reports: https://github.com/rango-udi/inuz/blob/main/SECURITY.md; do not submit details through public pull requests. -->
+<!-- Security support and vulnerability reporting are not currently available; read SECURITY.md: https://github.com/rango-udi/inuz/blob/main/SECURITY.md; do not submit details through public pull requests. -->
 
 ## Goal
 

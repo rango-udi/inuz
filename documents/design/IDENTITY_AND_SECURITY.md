@@ -4,7 +4,7 @@
 
 Các ứng dụng cần xác định danh tính người sử dụng, kiểm tra những thao tác họ được phép thực hiện và bảo vệ dữ liệu. Lựa chọn cách xác thực dựa trên yêu cầu của từng sản phẩm.
 
-Báo cáo lỗ hổng và phạm vi hỗ trợ bảo mật được quy định tại [Security policy](../../SECURITY.md); tài liệu này mô tả thiết kế xác thực, phân quyền và các biện pháp cần kiểm chứng.
+Trạng thái chưa hỗ trợ bảo mật và chưa tiếp nhận báo cáo lỗ hổng được nêu tại [Security policy](../../SECURITY.md); tài liệu này mô tả thiết kế xác thực, phân quyền và các biện pháp cần kiểm chứng.
 
 ## Xác thực, phân quyền và quản lý người dùng
 

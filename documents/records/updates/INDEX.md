@@ -6,6 +6,7 @@ Tra cứu các bản cập nhật và bản ghi liên quan theo cùng phiên b�
 
 | Phiên bản | Bản cập nhật | Bản ghi liên quan |
 |---|---|---|
+| `0.1.12.1` | [Làm rõ trạng thái chưa hỗ trợ bảo mật](0.1.12.1_28122026_security-support-status.md) | — |
 | `0.1.12.0` | [Security policy song ngữ và tổ chức mẫu PR](0.1.12.0_28122026_security-policy-and-pr-templates.md) | — |
 | `0.1.11.0` | [AGPL và chính sách dự án song ngữ](0.1.11.0_28122026_license-and-bilingual-project-policies.md) | — |
 | `0.1.10.0` | [Cấu hình tập trung, file logging và hợp đồng thực thi](0.1.10.0_28122026_settings-file-logging-runtime.md) | — |

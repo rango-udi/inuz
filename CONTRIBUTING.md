@@ -8,7 +8,7 @@
 
 Dự án hiện chưa có kế hoạch tiếp nhận đóng góp bên ngoài. Người đóng góp và người duy trì hiện tại là `rango-udi`. Các mẫu issue và PR giúp trình bày vấn đề, đề xuất hoặc thay đổi của người duy trì; chúng không phải lời mời nhận thêm contributor và không cam kết xem xét hay hợp nhất PR tự gửi.
 
-Bạn có thể báo lỗi hoặc đề xuất tài liệu/thiết kế qua [issue](https://github.com/rango-udi/inuz/issues/new/choose). Trước khi gửi, tìm issue đã có và đọc tài liệu của đúng revision. Nêu kết quả cần đạt, căn cứ và phạm vi; không gửi bí mật, dữ liệu cá nhân hoặc dữ liệu môi trường thực. Báo cáo lỗ hổng theo [Security policy](SECURITY.md#tiếng-việt), gồm trạng thái kênh tiếp nhận và cách yêu cầu kênh riêng mà không công khai chi tiết. Không gửi báo cáo nhạy cảm qua issue hoặc PR công khai.
+Bạn có thể báo lỗi hoặc đề xuất tài liệu/thiết kế qua [issue](https://github.com/rango-udi/inuz/issues/new/choose). Trước khi gửi, tìm issue đã có và đọc tài liệu của đúng revision. Nêu kết quả cần đạt, căn cứ và phạm vi; không gửi bí mật, dữ liệu cá nhân hoặc dữ liệu môi trường thực. Dự án hiện chưa hỗ trợ bảo mật và chưa tiếp nhận báo cáo lỗ hổng, theo [Security policy](SECURITY.md#tiếng-việt). Không gửi báo cáo nhạy cảm qua issue hoặc PR công khai.
 
 ### PR và công việc của người duy trì
 
@@ -30,7 +30,7 @@ Inuz được cấp phép theo GNU AGPL phiên bản 3, chỉ phiên bản này 
 
 The project currently has no plan to accept external contributions. Its current contributor and maintainer is `rango-udi`. Issue and pull request templates help describe problems, proposals, or maintainer changes; they do not invite additional contributors or promise review or acceptance of unsolicited pull requests.
 
-You may report a problem or propose documentation/design changes through [issues](https://github.com/rango-udi/inuz/issues/new/choose). Search existing issues and read the documentation for the relevant revision first. State the intended outcome, evidence, and scope. Do not include secrets, personal information, or real environment data. Follow the [Security policy](SECURITY.md#english) for vulnerability reports, including the reporting channel status and how to request a private channel without publishing details. Do not submit sensitive reports through public issues or pull requests.
+You may report a problem or propose documentation/design changes through [issues](https://github.com/rango-udi/inuz/issues/new/choose). Search existing issues and read the documentation for the relevant revision first. State the intended outcome, evidence, and scope. Do not include secrets, personal information, or real environment data. The project does not currently provide security support or accept vulnerability reports, as stated in the [Security policy](SECURITY.md#english). Do not submit sensitive reports through public issues or pull requests.
 
 ### Pull requests and maintainer work
 

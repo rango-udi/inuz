@@ -8,7 +8,7 @@
 | Đặt tên và tổ chức lớp Java | [Quy ước mã nguồn Java](CODE_CONVENTIONS.md) |
 | Theo dõi công việc, viết commit và chuẩn bị PR | [Quản lý công việc trên GitHub](GITHUB_WORKFLOW.md) |
 | Đọc chính sách tiếp nhận và ứng xử bằng tiếng Việt/Anh | [Contributing](../../CONTRIBUTING.md), [Code of Conduct](../../CODE_OF_CONDUCT.md) |
-| Báo cáo lỗ hổng và tra phạm vi hỗ trợ bảo mật | [Security policy song ngữ](../../SECURITY.md) |
+| Tra trạng thái hỗ trợ bảo mật | [Security policy song ngữ](../../SECURITY.md) |
 | Tra quyền sử dụng và điều kiện chia sẻ mã nguồn | [GNU AGPL v3.0 duy nhất](../../LICENSE) |
 | Chọn và tăng phiên bản | [Quy tắc phiên bản](VERSIONING.md) |
 | Lập hoặc cập nhật bản ghi của đợt thay đổi | [Quản lý bản ghi cập nhật phiên bản](../writing/RECORDS_GUIDE.md) |

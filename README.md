@@ -18,7 +18,7 @@ Kiến trúc tổ chức mã nguồn theo module và triển khai mỗi ứng d�
 
 ## Đóng góp
 
-Dự án hiện chưa có kế hoạch tiếp nhận đóng góp bên ngoài. Tra cứu [Contributing bằng tiếng Việt và tiếng Anh](CONTRIBUTING.md), [quy tắc ứng xử](CODE_OF_CONDUCT.md) và các mẫu issue/PR trước khi gửi nội dung. Báo cáo lỗ hổng theo [Security policy bằng tiếng Việt và tiếng Anh](SECURITY.md). Việc cung cấp mẫu không cam kết nhận contributor hoặc hợp nhất PR bên ngoài.
+Dự án hiện chưa có kế hoạch tiếp nhận đóng góp bên ngoài. Tra cứu [Contributing bằng tiếng Việt và tiếng Anh](CONTRIBUTING.md), [quy tắc ứng xử](CODE_OF_CONDUCT.md) và các mẫu issue/PR trước khi gửi nội dung. Dự án hiện chưa hỗ trợ bảo mật và chưa tiếp nhận báo cáo lỗ hổng; đọc [Security policy bằng tiếng Việt và tiếng Anh](SECURITY.md). Việc cung cấp mẫu không cam kết nhận contributor hoặc hợp nhất PR bên ngoài.
 
 Chọn [tạo PR tiếng Việt](https://github.com/rango-udi/inuz/compare?expand=1&template=pull_request_vi.md) hoặc [tạo PR tiếng Anh](https://github.com/rango-udi/inuz/compare?expand=1&template=pull_request_en.md), rồi chọn nhánh cần hợp nhất. Cách sử dụng mẫu được nêu trong [quy trình GitHub](documents/development/GITHUB_WORKFLOW.md#chọn-mẫu-và-ngôn-ngữ).
 

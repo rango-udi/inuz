@@ -20,7 +20,7 @@ Hai mẫu PR được đặt trong `.github/PULL_REQUEST_TEMPLATE/`: [tiếng Vi
 
 GitHub chọn nhiều mẫu PR qua tham số `template` theo [hướng dẫn chính thức](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository). PR không có bảng chọn hoặc `config.yml` như issue; không dùng front matter `name`/`about` của issue cho mẫu PR. Repository không còn tệp mẫu PR mặc định bên ngoài thư mục, nên đường dẫn tạo PR không có tham số chọn mẫu sẽ không tự nạp bản tiếng Việt. Các liên kết trên chỉ hoạt động khi mẫu đã có trên nhánh mặc định.
 
-Trang [tạo issue](https://github.com/rango-udi/inuz/issues/new/choose) có báo lỗi và đề xuất tài liệu/thiết kế, mỗi loại gồm tiếng Việt và tiếng Anh. Không gắn nhãn hoặc người nhận chưa được cấu hình. Issue trống vẫn được phép cho vấn đề không thuộc mẫu; nội dung phải có mục tiêu, căn cứ và phạm vi. Không đăng bí mật hoặc chứng cứ riêng tư; báo cáo lỗ hổng theo [Security policy](../../SECURITY.md), còn vi phạm ứng xử theo Code of Conduct.
+Trang [tạo issue](https://github.com/rango-udi/inuz/issues/new/choose) có báo lỗi và đề xuất tài liệu/thiết kế, mỗi loại gồm tiếng Việt và tiếng Anh. Không gắn nhãn hoặc người nhận chưa được cấu hình. Issue trống vẫn được phép cho vấn đề không thuộc mẫu; nội dung phải có mục tiêu, căn cứ và phạm vi. Không đăng bí mật hoặc chứng cứ riêng tư; dự án hiện chưa hỗ trợ bảo mật và chưa tiếp nhận báo cáo lỗ hổng theo [Security policy](../../SECURITY.md). Báo cáo vi phạm ứng xử theo Code of Conduct.
 
 ## Chọn cách theo dõi công việc
 
