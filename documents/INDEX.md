@@ -3,12 +3,12 @@
 | Nhu cầu | Bắt đầu từ | Nội dung tra cứu |
 |---|---|---|
 | Tìm hiểu Inuz và cách chia module | [Tổng quan dự án](../README.md), [thiết kế hệ thống](design/INDEX.md) | Mục tiêu, nguyên tắc kiến trúc, trách nhiệm module và lựa chọn công nghệ. |
-| Chọn công nghệ để xây nền tảng MVP | [Bộ công nghệ nền tảng](design/FOUNDATION_MVP.md) | Phạm vi khung/lõi, bộ phiên bản, dependency, toàn vẹn dữ liệu và điều kiện nghiệm thu. |
+| Chọn công nghệ để xây nền tảng MVP | [Bộ công nghệ nền tảng](design/FOUNDATION_MVP.md) | Phạm vi khung và lõi, bộ phiên bản, thư viện phụ thuộc, toàn vẹn dữ liệu và điều kiện nghiệm thu. |
 | Thiết kế API, dữ liệu hoặc quyền truy cập | [Hợp đồng và dữ liệu](design/INDEX.md#api-dữ-liệu-và-quyền-truy-cập) | GraphQL, cô lập tenant, danh tính, phân quyền và bản dịch. |
 | Chuẩn bị hoặc vận hành dịch vụ | [Vận hành](operations/INDEX.md) | Hợp đồng CLI, cấu hình môi trường, cổng, sao lưu, phục hồi và xử lý sự cố. |
-| Cấu hình chế độ chạy và logging | [Settings](operations/SETTINGS.md), [native/Docker](operations/RUNTIME_MODES.md), [file log](operations/LOGGING.md) | Một tệp cấu hình, chính sách dung lượng/lịch và điểm tích hợp dịch vụ. |
+| Cấu hình chế độ chạy và nhật ký | [Cấu hình](operations/SETTINGS.md), [chạy trực tiếp hoặc Docker](operations/RUNTIME_MODES.md), [nhật ký dạng tệp](operations/LOGGING.md) | Một tệp cấu hình, chính sách dung lượng, lịch tách tệp và điểm tích hợp dịch vụ. |
 | Tìm cách sửa lỗi/cảnh báo | [Danh mục chẩn đoán](reference/diagnostics/INDEX.md) | Mã theo gói, mức, điều kiện, thông báo và hành động khắc phục. |
-| Khởi tạo checkout và chạy khung native | [Hướng dẫn khởi tạo](development/PROJECT_SETUP.md) | Công cụ, cấu trúc, settings, build, PostgreSQL, CLI và giới hạn đang có. |
+| Chuẩn bị bản mã nguồn và chạy khung trực tiếp | [Hướng dẫn khởi tạo](development/PROJECT_SETUP.md) | Công cụ, cấu trúc, cấu hình, xây dựng, PostgreSQL, CLI và giới hạn hiện có. |
 | Phát triển, kiểm thử hoặc đưa thay đổi lên GitHub | [Phát triển và quản lý thay đổi](development/INDEX.md) | Quy trình sửa đổi, Java, kiểm chứng, issue, PR, commit và phiên bản. |
 | Tra giấy phép và chính sách tham gia | [LICENSE](../LICENSE), [Contributing](../CONTRIBUTING.md), [Code of Conduct](../CODE_OF_CONDUCT.md) | AGPL-3.0-only và chính sách song ngữ; hiện chưa có kế hoạch nhận đóng góp bên ngoài. |
 | Tra trạng thái hỗ trợ bảo mật | [Security policy](../SECURITY.md) | Chính sách tiếng Việt/Anh: hiện chưa hỗ trợ bảo mật và chưa tiếp nhận báo cáo lỗ hổng. |

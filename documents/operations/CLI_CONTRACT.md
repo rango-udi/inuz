@@ -2,7 +2,7 @@
 
 # Hợp đồng giao diện dòng lệnh Inuz
 
-Inuz CLI quản lý việc chuẩn bị, khởi động, kiểm tra, bảo trì và dừng ứng dụng ở chế độ native hoặc Docker, theo [hợp đồng thực thi](RUNTIME_MODES.md). Hợp đồng quy định cú pháp, tùy chọn, tác động, mã thoát và điều kiện an toàn của từng lệnh. Các ví dụ mô tả cách lệnh phải hoạt động; khi vận hành cần đối chiếu phiên bản phần mềm thực sự hỗ trợ lệnh.
+Inuz CLI quản lý việc chuẩn bị, khởi động, kiểm tra, bảo trì và dừng ứng dụng chạy trực tiếp bằng Java hoặc qua Docker, theo [hợp đồng thực thi](RUNTIME_MODES.md). Hợp đồng quy định cú pháp, tùy chọn, tác động, mã thoát và điều kiện an toàn của từng lệnh. Các ví dụ mô tả cách lệnh phải hoạt động; khi vận hành cần đối chiếu phiên bản phần mềm thực sự hỗ trợ lệnh.
 
 Phạm vi đã triển khai và cách chạy khung hiện tại được ghi tại [hướng dẫn khởi tạo](../development/PROJECT_SETUP.md). Các phần chưa có mã trong hướng dẫn đó vẫn là yêu cầu của hợp đồng, chưa phải chức năng đã hoàn tất.
 
@@ -122,7 +122,7 @@ Nếu tên lệnh không tồn tại, CLI thông báo lỗi, gợi ý `help` và
 
 ### `version` — Xem phiên bản
 
-Hiển thị phiên bản Inuz CLI, schema settings, bộ điều khiển và phiên bản công cụ phát hiện được. Trong native, Docker/Compose được ghi là không bắt buộc; không yêu cầu Docker chỉ để xem phiên bản CLI. Thông tin thành phần không xác định được phải hiển thị là chưa có dữ liệu, không tự suy đoán.
+Hiển thị phiên bản Inuz CLI, định dạng cấu hình, bộ điều khiển và phiên bản công cụ phát hiện được. Với chế độ chạy trực tiếp, Docker và Compose được ghi là không bắt buộc; không yêu cầu Docker chỉ để xem phiên bản CLI. Thành phần không xác định được phải hiển thị là chưa có dữ liệu, không tự suy đoán.
 
 **Cú pháp**
 
@@ -135,7 +135,7 @@ Hiển thị phiên bản Inuz CLI, schema settings, bộ điều khiển và ph
 
 ### `bootstrap` — Khởi tạo môi trường
 
-Lệnh `bootstrap` kiểm tra công cụ của bộ điều khiển đã chọn, tạo thư mục vận hành và tạo `inuz.settings` từ template khi chưa có. Giữ nguyên tệp đã tồn tại, báo các giá trị/bí mật cần bổ sung. Bước build tạo JAR trong native hoặc image trong Docker; chỉ chuẩn bị tài nguyên Docker khi chế độ hoặc bước được chọn yêu cầu.
+Lệnh `bootstrap` kiểm tra công cụ của bộ điều khiển đã chọn, tạo thư mục vận hành và tạo `inuz.settings` từ tệp mẫu khi chưa có. Giữ nguyên tệp đã tồn tại, báo những giá trị hoặc bí mật cần bổ sung. Bước xây dựng tạo JAR cho chế độ chạy trực tiếp hoặc image cho Docker; chỉ chuẩn bị tài nguyên Docker khi chế độ hay bước đã chọn yêu cầu.
 
 Đối chiếu [quy tắc phân bổ cổng](OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ) của cấu hình môi trường trước khi chuẩn bị tài nguyên; chỉ khởi tạo từ giá trị phân bổ hợp lệ, giữ cấu hình đã có và báo lỗi nếu cổng thiếu, dùng giá trị mặc định của công nghệ hoặc xung đột.
 
@@ -151,7 +151,7 @@ Bootstrap không được tự xóa dữ liệu, ghi đè thông tin bí mật �
 
 | Tùy chọn | Mô tả |
 |---|---|
-| `--env` | Tạo `inuz.settings` từ template nếu chưa có; với tệp đã có, chỉ báo khóa còn thiếu và giữ nguyên nội dung. |
+| `--env` | Tạo `inuz.settings` từ tệp mẫu nếu chưa có; với tệp đã có, chỉ báo khóa còn thiếu và giữ nguyên nội dung. |
 | `--docker` | Kiểm tra Docker Engine, Docker Compose và chuẩn bị mạng Docker hoặc vùng lưu dữ liệu cần thiết theo cấu hình. |
 | `--build` | Tạo JAR hoặc image theo bộ điều khiển đã chọn, sau khi kiểm tra điều kiện xây dựng. |
 | `--all` | Thực hiện toàn bộ các bước bootstrap được hỗ trợ. Khi không chỉ định bước, thực hiện toàn bộ bước khởi tạo được hỗ trợ. |
@@ -160,7 +160,7 @@ Bootstrap không được tự xóa dữ liệu, ghi đè thông tin bí mật �
 
 **Điều kiện và kết quả**
 
-Thứ tự là kiểm tra điều kiện tạo/đọc tệp, tạo settings nếu chưa có, đọc và kiểm tra cấu hình, xác định bộ điều khiển rồi kiểm tra công cụ và chuẩn bị/build tài nguyên của bước được chọn. Native không đòi Docker cho `--build`; `--docker` yêu cầu kiểm tra/chuẩn bị Docker rõ ràng và không đổi cờ trong settings. `--all` chỉ bao gồm các bước của bộ điều khiển đã chọn, không tự thêm Docker vào native. Không ghi đè cấu hình hay sinh bí mật vào template; giá trị bí mật còn thiếu chặn thao tác cần chúng. Mọi bước báo kết quả và mã lỗi theo [danh mục chẩn đoán](../reference/diagnostics/INDEX.md).
+Thứ tự thực hiện là kiểm tra điều kiện tạo hoặc đọc tệp, tạo tệp cấu hình nếu còn thiếu, đọc và kiểm tra giá trị, xác định bộ điều khiển rồi kiểm tra công cụ và chuẩn bị hoặc xây dựng tài nguyên của bước đã chọn. Chế độ chạy trực tiếp không yêu cầu Docker cho `--build`; `--docker` yêu cầu kiểm tra, chuẩn bị Docker rõ ràng và không đổi cờ trong tệp cấu hình. `--all` chỉ gồm các bước của bộ điều khiển đã chọn, không tự thêm Docker khi đang chọn chạy trực tiếp. Không ghi đè cấu hình hoặc sinh bí mật vào tệp mẫu; giá trị bí mật còn thiếu phải chặn thao tác cần nó. Mọi bước báo kết quả và mã lỗi theo [danh mục chẩn đoán](../reference/diagnostics/INDEX.md).
 
 **Ví dụ**
 
@@ -175,7 +175,7 @@ Thứ tự là kiểm tra điều kiện tạo/đọc tệp, tạo settings nế
 
 ### `start` — Khởi động dịch vụ
 
-Lệnh `start` khởi động các dịch vụ được bật trong danh mục theo phụ thuộc, bằng native hoặc Docker đã chọn trong settings. Dịch vụ bên ngoài chỉ được kiểm tra, không bị khởi động thay. `--build` tạo lại artifact theo chế độ trước khi chạy; `--wait` chờ các phép kiểm tra sẵn sàng đạt trong deadline hữu hạn.
+Lệnh `start` khởi động các dịch vụ được bật trong danh mục theo quan hệ phụ thuộc, bằng bộ điều khiển chạy trực tiếp hoặc Docker đã chọn trong tệp cấu hình. Dịch vụ bên ngoài chỉ được kiểm tra, không bị khởi động thay. `--build` tạo lại tệp phân phối theo chế độ trước khi chạy; `--wait` chờ các phép kiểm tra sẵn sàng đạt trong thời hạn hữu hạn.
 
 **Cú pháp**
 
@@ -258,7 +258,7 @@ Kiểm tra điều kiện khởi động, sau đó dừng và khởi động l�
 | `--app` | Chỉ khởi động lại ứng dụng máy chủ API. |
 | `--db` | Khởi động lại cơ sở dữ liệu. Nếu dịch vụ đang chạy phụ thuộc cơ sở dữ liệu, báo nguy cơ gián đoạn và từ chối khi không thể khởi động lại an toàn trong phạm vi đã chọn. |
 | `--infra` | Khởi động lại các dịch vụ hạ tầng. |
-| `--build` | Tạo artifact của bộ điều khiển đã chọn trước khi khởi động lại. |
+| `--build` | Tạo tệp phân phối của bộ điều khiển đã chọn trước khi khởi động lại. |
 | `--wait` | Chờ dịch vụ trở lại trạng thái sẵn sàng (`healthy`). |
 | `--timeout <seconds>` | Thời gian chờ dừng dịch vụ. |
 | `--dry-run` | Hiển thị kế hoạch khởi động lại mà không thực thi. |
@@ -273,7 +273,7 @@ Kiểm tra điều kiện khởi động, sau đó dừng và khởi động l�
 
 ### `down` — Gỡ trạng thái chạy và tài nguyên tạm
 
-Native dừng dịch vụ thuộc quyền quản lý và gỡ trạng thái chạy có thể tái tạo. Docker gỡ container và mạng thuộc phạm vi được chọn. Cả hai chế độ giữ mọi vùng dữ liệu, settings, log theo chính sách lưu và bản sao lưu. `stop` chỉ dừng dịch vụ; `down` gỡ thêm tài nguyên chạy để lần `start` sau tạo lại.
+Chế độ chạy trực tiếp dừng dịch vụ thuộc quyền quản lý và gỡ thông tin trạng thái có thể tạo lại. Docker gỡ container và mạng trong phạm vi đã chọn. Cả hai chế độ giữ vùng dữ liệu, tệp cấu hình, nhật ký theo chính sách lưu và bản sao lưu. `stop` chỉ dừng dịch vụ; `down` gỡ thêm tài nguyên chạy để lần `start` sau tạo lại.
 
 **Cú pháp**
 
@@ -334,7 +334,7 @@ Hiển thị bộ điều khiển, trạng thái dịch vụ/tiến trình/conta
 
 ### `ps` — Liệt kê tiến trình hoặc container
 
-Hiển thị tiến trình native hoặc container Docker thuộc môi trường, gồm định danh, artifact, trạng thái, cổng và thời gian bắt đầu. Xác minh PID cùng thời điểm bắt đầu hoặc nhãn container; không liệt kê tài nguyên ngoài quyền quản lý.
+Hiển thị tiến trình Java chạy trực tiếp hoặc container Docker thuộc môi trường, gồm định danh, tệp phân phối, trạng thái, cổng và thời gian bắt đầu. Xác minh PID cùng thời điểm bắt đầu hoặc nhãn container; không liệt kê tài nguyên ngoài quyền quản lý.
 
 **Cú pháp**
 
@@ -363,7 +363,7 @@ Khi không chỉ định cách lọc hoặc khi dùng `--all`, hiển thị các
 
 ### `logs` — Xem nhật ký dịch vụ
 
-Đọc file nhật ký thuộc môi trường theo [hợp đồng logging](LOGGING.md), với cùng cách lọc trong native và Docker; không lấy stdout container làm nguồn lưu duy nhất. CLI không được in thông tin bí mật, token, biến chứa thông tin xác thực hoặc dữ liệu nhạy cảm trong nhật ký. Che dữ liệu trước khi in, kể cả khi theo dõi liên tục bằng `--follow`. Nếu không thể bảo đảm đầu ra an toàn, từ chối hiển thị phần đó. Ứng dụng vẫn phải tránh ghi dữ liệu nhạy cảm vào nhật ký ngay từ đầu.
+Đọc tệp nhật ký thuộc môi trường theo [hợp đồng ghi nhật ký](LOGGING.md), với cùng cách lọc cho chế độ chạy trực tiếp và Docker. Không dùng stdout của container làm nguồn lưu duy nhất. CLI không được in bí mật, token, biến chứa thông tin xác thực hoặc dữ liệu nhạy cảm trong nhật ký. Che dữ liệu trước khi in, kể cả khi theo dõi liên tục bằng `--follow`; nếu không bảo đảm đầu ra an toàn, từ chối hiển thị phần đó. Ứng dụng vẫn phải tránh ghi dữ liệu nhạy cảm ngay từ đầu.
 
 **Cú pháp**
 
@@ -394,9 +394,9 @@ Khi không chỉ định cách lọc hoặc khi dùng `--all`, hiển thị các
 ./inuz logs --db --since 30m
 ```
 
-Các bộ lọc gói/nhãn có thể kết hợp với một phạm vi dịch vụ và thời gian; giá trị không đăng ký là lỗi cú pháp. Đầu ra được đọc không được ghi ngược vào chính luồng log, kể cả `--follow`. Chỉ ghi metadata bắt đầu/kết thúc lệnh, không ghi lại từng dòng đã đọc.
+Các bộ lọc gói và nhãn có thể kết hợp với một phạm vi dịch vụ và thời gian; giá trị chưa đăng ký là lỗi cú pháp. Nội dung đọc được không được ghi ngược vào chính luồng nhật ký, kể cả `--follow`. Chỉ ghi thông tin bắt đầu, kết thúc lệnh; không ghi lại từng dòng đã đọc.
 
-Với dịch vụ bên ngoài, chỉ đọc log nếu có nguồn đã đăng ký và quyền truy cập được cấp. Không có nguồn log thì báo thao tác không được hỗ trợ trong phạm vi đó; không suy đoán đường dẫn hệ thống hoặc coi thiếu dữ liệu là danh sách log rỗng thành công.
+Với dịch vụ bên ngoài, chỉ đọc nhật ký nếu có nguồn đã đăng ký và quyền truy cập được cấp. Khi không có nguồn nhật ký, báo thao tác không được hỗ trợ trong phạm vi đó; không suy đoán đường dẫn hệ thống hoặc trả kết quả thành công với danh sách rỗng khi chưa có dữ liệu để đọc.
 
 ### `health` — Kiểm tra khả năng phục vụ của dịch vụ
 
@@ -453,10 +453,10 @@ Mở tài liệu Markdown tương ứng bằng ứng dụng mặc định của 
 | `--security` | [Bảo mật](../design/IDENTITY_AND_SECURITY.md) | Quy tắc thông tin bí mật, quyền truy cập và dữ liệu nhạy cảm. |
 | `--commands` | [CLI](CLI_CONTRACT.md) | Cú pháp và hành vi của từng lệnh. |
 | `--troubleshooting` | [Xử lý sự cố](OPERATIONS_AND_TESTING.md#xử-lý-sự-cố) | Các lỗi thường gặp, nguyên nhân và cách khắc phục. |
-| `--settings` | [Settings tập trung](SETTINGS.md) | Định dạng, nguồn hiệu lực và khởi tạo `inuz.settings`; tùy chọn không nhận đường dẫn ở vị trí sau `docs`. |
-| `--logging` | [Logging dạng file](LOGGING.md) | Hạn mức, lịch xoay, timezone, nhãn và ghi đè theo gói. |
-| `--diagnostics` | [Danh mục lỗi/cảnh báo](../reference/diagnostics/INDEX.md) | Mã của backend, CLI, build, dependency và Docker. |
-| `--runtime` | [Hai chế độ thực thi](RUNTIME_MODES.md) | Native, Docker và điểm tích hợp dịch vụ chung. |
+| `--settings` | [Cấu hình tập trung](SETTINGS.md) | Định dạng, nguồn hiệu lực và khởi tạo `inuz.settings`; tùy chọn không nhận đường dẫn ở vị trí sau `docs`. |
+| `--logging` | [Nhật ký dạng tệp](LOGGING.md) | Hạn mức, lịch tách tệp, múi giờ, nhãn và giá trị ghi đè theo gói. |
+| `--diagnostics` | [Danh mục lỗi và cảnh báo](../reference/diagnostics/INDEX.md) | Mã của backend, CLI, quá trình xây dựng, thư viện phụ thuộc và Docker. |
+| `--runtime` | [Hai chế độ thực thi](RUNTIME_MODES.md) | Chạy trực tiếp, Docker và điểm tích hợp dịch vụ chung. |
 
 Mỗi lần chỉ chọn một tùy chọn tài liệu. Các liên kết trong bảng xác định tệp hoặc phần tài liệu cần mở; nếu chương trình đọc Markdown không hỗ trợ mở đến một mục cụ thể, hiển thị tên mục cùng đường dẫn tệp. Nếu tệp chưa tồn tại, CLI báo chính xác tài liệu bị thiếu thay vì mở một tệp khác.
 
@@ -651,9 +651,9 @@ Phục hồi phải xác minh đích, khả năng tương thích và bản sao l
 
 ## Lệnh bảo trì
 
-### `update` — Cập nhật artifact và thành phần
+### `update` — Cập nhật tệp phân phối và thành phần
 
-Native lấy JAR từ `INUZ_APP_UPDATE_SOURCE` và xác minh `INUZ_APP_UPDATE_SHA256`; Docker lấy image/digest đã được cấu hình. Thiếu nguồn hoặc giá trị kiểm tra làm thao tác thất bại trước khi tải/thay artifact. Không chọn latest, bỏ kiểm tra toàn vẹn hoặc tự chạy migration. `--images` chỉ áp dụng khi Docker được bật; native từ chối tùy chọn này. Tải artifact không đồng nghĩa dịch vụ đã đổi phiên bản hoặc sẵn sàng; phải báo trạng thái đang chạy và bước còn thiếu.
+Chế độ chạy trực tiếp lấy JAR từ `INUZ_APP_UPDATE_SOURCE` và xác minh bằng `INUZ_APP_UPDATE_SHA256`; Docker lấy image theo mã digest đã cấu hình. Thiếu nguồn hoặc mã kiểm tra khiến thao tác thất bại trước khi tải hay thay tệp. Không chọn `latest`, bỏ kiểm tra toàn vẹn hoặc tự áp dụng thay đổi cấu trúc cơ sở dữ liệu. `--images` chỉ dùng khi bật Docker; chế độ chạy trực tiếp từ chối tùy chọn này. Tải được tệp chưa chứng minh dịch vụ đã đổi phiên bản hoặc sẵn sàng; phải báo trạng thái đang chạy và bước còn thiếu.
 
 **Cú pháp**
 
@@ -677,9 +677,9 @@ Native lấy JAR từ `INUZ_APP_UPDATE_SOURCE` và xác minh `INUZ_APP_UPDATE_SH
 ./inuz update --images --dry-run
 ```
 
-### `rebuild` — Tạo lại artifact ứng dụng
+### `rebuild` — Tạo lại tệp phân phối ứng dụng
 
-Tạo lại executable JAR bằng Gradle Wrapper trong native hoặc tạo image bằng adapter Docker/Buildpacks. Kiểm tra artifact tại đường dẫn đã khai báo; không báo thành công nếu tác vụ kết thúc mà thiếu đầu ra.
+Tạo lại JAR có thể khởi chạy bằng Gradle Wrapper khi chạy trực tiếp, hoặc tạo image bằng thành phần tích hợp Docker và Buildpacks. Kiểm tra tệp đầu ra tại đường dẫn đã khai báo; không báo thành công nếu tác vụ kết thúc mà thiếu tệp đó.
 
 **Cú pháp**
 
@@ -691,7 +691,7 @@ Tạo lại executable JAR bằng Gradle Wrapper trong native hoặc tạo image
 
 | Tùy chọn | Mô tả |
 |---|---|
-| `--app` | Chỉ tạo artifact ứng dụng máy chủ API của bộ điều khiển đã chọn. |
+| `--app` | Chỉ tạo tệp phân phối ứng dụng máy chủ API của bộ điều khiển đã chọn. |
 | `--no-cache` | Không sử dụng bộ nhớ đệm biên dịch và đóng gói nếu công cụ đóng gói hỗ trợ. |
 | `--dry-run` | Hiển thị kế hoạch biên dịch và đóng gói mà không thực hiện. |
 

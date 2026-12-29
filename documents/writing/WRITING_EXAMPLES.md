@@ -128,4 +128,114 @@ Nguồn: [documents/MODULE_DESIGN.md — dòng 13](https://github.com/rango-udi/
 
 Số thứ tự không cung cấp thêm thông tin nếu không có tài liệu nào dùng nó để tham chiếu; tên bảng phải giúp người đọc nhận biết nội dung. Khi loại bỏ số, cập nhật các tham chiếu theo tên chủ đề. Việc đổi tiêu đề không được làm mất nội dung trong bảng, trong đó có các cột trách nhiệm và điểm mở rộng.
 
+## Các ví dụ bổ sung từ đợt chuẩn hóa khung dự án
+
+Ví dụ 8–13 ghi nhận kết quả biên tập trong đợt rà soát [0.2.1.0](../records/updates/0.2.1.0_29122026_language-standardization.md). Các nhận xét đánh giá khả năng đọc hiểu và việc giữ đủ điều kiện kỹ thuật; không phải kết luận rằng mọi câu chứa thuật ngữ tiếng Anh đều sai. Nguồn được cố định tại commit trước khi biên tập, còn trích đoạn được giữ nguyên để đối chiếu.
+
+## Ví dụ 8 — Giải thích công việc thay vì liệt kê thuật ngữ
+
+Nguồn: [documents/records/updates/0.2.0.0_28122026_project-foundation-native-runtime.md — dòng 13](https://github.com/rango-udi/inuz/blob/75881adb6263027af122149c09c3453327786d1b/documents/records/updates/0.2.0.0_28122026_project-foundation-native-runtime.md#L13).
+
+**Nội dung trước khi biên tập**
+
+> Tạo build Gradle đa project bằng Kotlin DSL, Wrapper 9.9.4, toolchain Java 21, version catalog và convention plugin.
+
+**Nội dung sau khi biên tập**
+
+> Hệ thống xây dựng được tổ chức thành nhiều dự án Gradle và cấu hình bằng Kotlin DSL. Gradle Wrapper sử dụng phiên bản 9.9.4; cấu hình biên dịch yêu cầu JDK 21.
+>
+> Phiên bản các thư viện được khai báo trong `gradle/libs.versions.toml`. Những thiết lập xây dựng dùng chung được đặt trong plugin tại `build-logic/` để các dự án áp dụng thống nhất.
+
+**Đánh giá**
+
+Câu nguồn yêu cầu người đọc hiểu nhiều khái niệm trước khi biết chúng được dùng để làm gì. Bản biên tập giải thích vai trò và vị trí của từng thành phần, giữ nguyên phiên bản và công nghệ. Đây là ví dụ sửa một câu; các thông tin về BOM, project, kiểm thử và khóa phiên bản ở phần còn lại của đoạn nguồn phải được giữ khi biên tập toàn đoạn.
+
+## Ví dụ 9 — Xác định đúng chủ thể của trạng thái
+
+Nguồn: [documents/records/updates/0.2.0.0_28122026_project-foundation-native-runtime.md — dòng 15](https://github.com/rango-udi/inuz/blob/75881adb6263027af122149c09c3453327786d1b/documents/records/updates/0.2.0.0_28122026_project-foundation-native-runtime.md#L15).
+
+**Nội dung trước khi biên tập**
+
+> Tài khoản ứng dụng bị từ chối trạng thái sẵn sàng nếu là superuser, có BYPASSRLS, sở hữu bảng người dùng hoặc là thành viên role migration.
+
+**Nội dung sau khi biên tập**
+
+> Ứng dụng không được xác nhận đã sẵn sàng phục vụ nếu tài khoản kết nối PostgreSQL có quyền `SUPERUSER` hoặc `BYPASSRLS`, sở hữu bảng dữ liệu ứng dụng, hoặc là thành viên của tài khoản dùng để thực hiện thay đổi cấu trúc cơ sở dữ liệu.
+
+**Đánh giá**
+
+Trạng thái sẵn sàng thuộc về ứng dụng, không phải tài khoản. Cụm “bảng người dùng” có thể bị hiểu thành bảng lưu tài khoản người dùng; cần xác định đây là bảng dữ liệu ứng dụng. Giữ đủ bốn điều kiện từ chối, đồng thời không suy từ phép kiểm tra quyền tài khoản thành kết luận đã hoàn thành cơ chế cô lập dữ liệu.
+
+## Ví dụ 10 — Mô tả thao tác tạo tệp và điều kiện đồng thời
+
+Nguồn: [documents/records/updates/0.2.0.0_28122026_project-foundation-native-runtime.md — dòng 17](https://github.com/rango-udi/inuz/blob/75881adb6263027af122149c09c3453327786d1b/documents/records/updates/0.2.0.0_28122026_project-foundation-native-runtime.md#L17).
+
+**Nội dung trước khi biên tập**
+
+> Khởi tạo công bố tệp hoàn chỉnh bằng thao tác độc quyền và quyền `0600`, giữ nguyên tệp đã có.
+
+**Nội dung sau khi biên tập**
+
+> Bộ khởi tạo ghi đầy đủ nội dung vào tệp tạm trước khi tạo `inuz.settings`. Tệp đích chỉ được tạo nếu chưa tồn tại và có quyền `0600`, nghĩa là chỉ chủ sở hữu được đọc và ghi.
+>
+> Nếu nhiều tiến trình cùng khởi tạo, chỉ một tiến trình tạo được tệp; các tiến trình còn lại giữ nguyên tệp đó.
+
+**Đánh giá**
+
+“Công bố tệp” và “thao tác độc quyền” không cho biết người sử dụng sẽ quan sát được điều gì. Bản biên tập chỉ rõ trình tự ghi, điều kiện tạo, quyền truy cập và kết quả khi nhiều tiến trình cùng thực hiện. Tên tệp và quyền `0600` vẫn được giữ; không giản lược thành lời hứa chung rằng việc tạo tệp là “an toàn”.
+
+## Ví dụ 11 — Phân biệt hai giới hạn áp dụng đồng thời
+
+Nguồn: [documents/records/updates/0.2.0.0_28122026_project-foundation-native-runtime.md — dòng 21](https://github.com/rango-udi/inuz/blob/75881adb6263027af122149c09c3453327786d1b/documents/records/updates/0.2.0.0_28122026_project-foundation-native-runtime.md#L21).
+
+**Nội dung trước khi biên tập**
+
+> Bộ thu xác nhận sau ghi, kiểm tra chủ sở hữu kết nối và chống ghi lặp trong cửa sổ tối đa 5 phút/4.096 event ID.
+
+**Nội dung sau khi biên tập**
+
+> Bộ thu kiểm tra chủ sở hữu kết nối và chỉ gửi xác nhận sau khi bộ ghi hoàn tất việc ghi sự kiện.
+>
+> Để phát hiện sự kiện được gửi lại, bộ thu lưu tối đa 4.096 mã `eventId` gần nhất và loại những mã đã được lưu quá 5 phút. Một mã không còn trong bộ nhớ này sẽ không được dùng để phát hiện sự kiện trùng.
+
+**Đánh giá**
+
+Dấu `/` không xác định hai giá trị là lựa chọn, tỷ lệ hay giới hạn đồng thời. Bản biên tập giải thích điều kiện xác nhận, số lượng mã được giữ, thời gian lưu và giới hạn của việc phát hiện trùng. Không đổi hai giới hạn thành bảo đảm rằng mọi sự kiện trong 5 phút đều được nhận diện bất kể số lượng.
+
+## Ví dụ 12 — Tách các việc kiểm tra có mục đích khác nhau
+
+Nguồn: [documents/records/updates/0.1.12.1_28122026_security-support-status.md — dòng 29](https://github.com/rango-udi/inuz/blob/75881adb6263027af122149c09c3453327786d1b/documents/records/updates/0.1.12.1_28122026_security-support-status.md#L29).
+
+**Nội dung trước khi biên tập**
+
+> Rà tương đương hai ngôn ngữ và các lời dẫn đang có hiệu lực để xác nhận không còn hướng dẫn yêu cầu kênh riêng hoặc mô tả quy trình tiếp nhận đang hoạt động.
+
+**Nội dung sau khi biên tập**
+
+> Đối chiếu bản tiếng Việt với bản tiếng Anh để kiểm tra hai bản thể hiện cùng trạng thái chưa hỗ trợ bảo mật và chưa tiếp nhận báo cáo lỗ hổng.
+>
+> Rà các tài liệu dẫn tới chính sách bảo mật để xác nhận không còn hướng dẫn yêu cầu kênh báo cáo riêng hoặc mô tả một quy trình tiếp nhận đang hoạt động.
+
+**Đánh giá**
+
+“Rà tương đương” rút ngắn tên công việc nhưng bỏ mất đối tượng và tiêu chí kiểm tra. Bản biên tập phân biệt việc đối chiếu bản dịch với việc rà những trang dẫn tới chính sách. Trạng thái chưa hỗ trợ và chưa tiếp nhận phải được giữ ở cả hai ngôn ngữ; biên tập không được tự mở một kênh báo cáo.
+
+## Ví dụ 13 — Hướng dẫn theo công cụ và thao tác cần thực hiện
+
+Nguồn: [documents/development/PROJECT_SETUP.md — dòng 9](https://github.com/rango-udi/inuz/blob/75881adb6263027af122149c09c3453327786d1b/documents/development/PROJECT_SETUP.md#L9).
+
+**Nội dung trước khi biên tập**
+
+> Cần Bash trên Linux, một JDK 21 đầy đủ và kết nối tới nguồn dependency khi tải lần đầu. Chọn JDK bằng `JAVA_HOME`; `java` và `javac` phải thuộc cùng bộ JDK. Chạy build qua [Gradle Wrapper](../../gradlew), không dựa vào Gradle cài toàn máy.
+
+**Nội dung sau khi biên tập**
+
+> Máy phát triển cần có Bash trên Linux và bộ JDK 21, bao gồm cả chương trình chạy Java và trình biên dịch. Đặt `JAVA_HOME` tới thư mục của bộ JDK này để `java` và `javac` sử dụng cùng một bản cài đặt.
+>
+> Sử dụng Gradle Wrapper của dự án để biên dịch, kiểm thử và đóng gói. Lần chạy đầu cần kết nối mạng để tải Gradle và các thư viện chưa có trên máy.
+
+**Đánh giá**
+
+Bản biên tập giải thích “JDK đầy đủ” bằng những công cụ cần có và nêu việc thiết lập `JAVA_HOME`. Thay “nguồn dependency” và “chạy build” bằng mục đích tải thư viện, biên dịch, kiểm thử và đóng gói. Yêu cầu về Linux, Bash, phiên bản JDK và sử dụng Wrapper không thay đổi. Đoạn trích chỉ gồm ba câu đầu của phần nguồn; quy định Kotlin dùng cho cấu hình Gradle và Java dùng cho mã chương trình vẫn phải được giữ khi sửa toàn đoạn.
+
 [Điều hướng tài liệu](../INDEX.md)

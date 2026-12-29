@@ -9,7 +9,7 @@
 | Hiểu mục tiêu, chiều phụ thuộc và cấu trúc gói | [Kiến trúc Inuz](ARCHITECTURE.md) |
 | Chọn module và kết hợp thành sản phẩm | [Module nền tảng, chức năng và ứng dụng](MODULE_DESIGN.md) |
 | Chọn thư viện theo nhu cầu và điều kiện tương thích | [Công nghệ và thư viện](TECHNOLOGY_STACK.md) |
-| Xác định bộ phiên bản và dependency cho khung, lõi nền tảng | [Bộ công nghệ cho nền tảng MVP](FOUNDATION_MVP.md) |
+| Xác định bộ phiên bản và thư viện phụ thuộc cho khung, lõi nền tảng | [Bộ công nghệ cho nền tảng MVP](FOUNDATION_MVP.md) |
 
 ## API, dữ liệu và quyền truy cập
 

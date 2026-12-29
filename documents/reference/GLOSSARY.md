@@ -37,5 +37,11 @@
 | Migration | Tệp hoặc thao tác có phiên bản để chuyển cấu trúc và dữ liệu cơ sở dữ liệu từ trạng thái trước sang trạng thái sau. |
 | Readiness | Trạng thái dịch vụ đã đáp ứng điều kiện tiếp nhận yêu cầu; container đang chạy chưa đủ chứng minh dịch vụ sẵn sàng. |
 | ADR (Architecture Decision Record) | Ghi chú ngắn lưu một quyết định kiến trúc, bối cảnh và lý do. |
+| Chạy trực tiếp (native) | Trong CLI Inuz, chạy tệp JAR bằng JVM trên máy. Cách gọi này không có nghĩa là đã biên dịch thành chương trình máy độc lập như GraalVM Native Image. |
+| Artifact | Tệp được phân phối theo một tọa độ thư viện hoặc sản phẩm, chẳng hạn JAR. Khi hướng dẫn thao tác, gọi rõ loại tệp thực tế để phân biệt với tệp mô tả hoặc kết quả khác. |
+| Metadata | Thông tin mô tả dùng để quản lý một đối tượng. Phải nêu ngữ cảnh, chẳng hạn thông tin quyền sở hữu tiến trình hoặc thông tin kiểm tra thư viện, vì các loại này có dữ liệu và mục đích khác nhau. |
+| SHA-256 và Git blob SHA | SHA-256 được dùng để kiểm tra nội dung tệp phân phối hoặc cấu hình. Git blob SHA là mã đối tượng tệp trong Git, dùng đối chiếu bản ghi trước và sau; không gọi hai loại mã này thay cho nhau. |
+| Segment nhật ký | Một tệp thuộc luồng nhật ký, được tạo khi đổi kỳ hoặc chạm ngưỡng dung lượng. Một luồng có thể có nhiều tệp; xóa tệp cũ không có nghĩa là sửa hoặc xóa một phần dòng đang ghi. |
+| Scalar GraphQL | Kiểu dữ liệu biểu diễn một giá trị trong GraphQL. Ngoài các kiểu có sẵn, thư viện có thể bổ sung kiểu như DateTime hoặc BigDecimal; tên và quy tắc chuyển đổi phải khớp hợp đồng. |
 
 [Điều hướng tài liệu](../INDEX.md)

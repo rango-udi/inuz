@@ -15,13 +15,13 @@ Cần Bash và JDK 21 đầy đủ. Khởi tạo cấu hình cục bộ rồi ki
 ./gradlew test :app:sample:bootJar
 ```
 
-Đọc [hướng dẫn khởi tạo và chạy native](documents/development/PROJECT_SETUP.md) để cấp PostgreSQL, thông tin kết nối và dùng `start --app --wait`. Khung đã có CLI, settings và file logging dùng chung; xác thực, cô lập tenant và adapter Docker vẫn thuộc phần cần xây tiếp. API GraphQL hiện giữ đóng.
+Đọc [hướng dẫn khởi tạo và chạy trực tiếp](documents/development/PROJECT_SETUP.md) để chuẩn bị PostgreSQL, thông tin kết nối và sử dụng `start --app --wait`. Khung đã có CLI, cấu hình tập trung và bộ ghi nhật ký dạng tệp dùng chung; xác thực, cô lập tenant và bộ điều khiển Docker vẫn thuộc phần cần xây tiếp. API GraphQL hiện giữ đóng.
 
 ## Tài liệu
 
 - [Thiết kế hệ thống, API và dữ liệu](documents/design/INDEX.md).
 - [Vận hành dịch vụ](documents/operations/INDEX.md).
-- [Cấu hình tập trung](documents/operations/SETTINGS.md), [logging dạng file](documents/operations/LOGGING.md) và [mã lỗi/cảnh báo](documents/reference/diagnostics/INDEX.md).
+- [Cấu hình tập trung](documents/operations/SETTINGS.md), [nhật ký dạng tệp](documents/operations/LOGGING.md) và [mã lỗi, cảnh báo](documents/reference/diagnostics/INDEX.md).
 - [Phát triển và quản lý thay đổi](documents/development/INDEX.md).
 - [Biên soạn tài liệu và hành văn](documents/writing/INDEX.md).
 - [Kế hoạch xây dựng](documents/records/plans/INDEX.md) và [lịch sử cập nhật](documents/records/updates/INDEX.md).

@@ -22,6 +22,14 @@ Không sử dụng tiếng Anh xen giữa câu chỉ để rút ngắn phần di
 
 Không tạo thuật ngữ hoặc lớp khái niệm mới nếu có thể mô tả trực tiếp đối tượng và công việc thực tế. Các từ chỉ mang nghĩa bao quát, chẳng hạn “riêng”, “tự động”, “mặc định”, “tương ứng”, “liên quan” và “hỗ trợ”, chỉ giữ khi bổ sung thông tin có ích. Khi mô tả cơ chế, xác định nguồn dữ liệu, điều kiện xử lý, hành động và kết quả thay cho những từ có nghĩa chung.
 
+## Xác định hành vi và giới hạn khi biên tập
+
+Trạng thái phải gắn với đúng đối tượng. Ví dụ, ứng dụng được xác nhận sẵn sàng phục vụ sau khi kiểm tra tài khoản kết nối; tài khoản không phải đối tượng “đạt trạng thái sẵn sàng”. Khi một cụm từ có nhiều cách hiểu, nêu loại đối tượng trong ngữ cảnh: tệp JAR, thông tin quyền sở hữu tiến trình hoặc tệp mã kiểm tra thư viện, thay vì dùng chung từ “artifact” hay “metadata”.
+
+Dấu `/` không thay quan hệ giữa các yêu cầu trong văn xuôi. Nếu các giới hạn áp dụng đồng thời, nêu từng giới hạn và hành vi khi chạm giới hạn. Nếu là lựa chọn, nói rõ điều kiện chọn. Giữ nguyên dấu trong đường dẫn, cú pháp, công thức và những định danh cần đối chiếu. Các [ví dụ 8–13](WRITING_EXAMPLES.md#các-ví-dụ-bổ-sung-từ-đợt-chuẩn-hóa-khung-dự-án) minh họa cách xử lý.
+
+Kiểm tra ngôn ngữ và kiểm tra bằng chứng là hai việc khác nhau. Một câu dễ đọc vẫn có thể mô tả sai mã nguồn hoặc mở rộng kết quả kiểm thử. Khi biên tập, giữ rõ các phần: yêu cầu phải đáp ứng, chức năng đã triển khai, kết quả đã kiểm chứng và giới hạn chưa đạt. Không đổi số liệu, thời điểm hoặc mức độ hoàn thành chỉ để câu văn thuận hơn. Mã SHA-256 dùng kiểm tra tệp và mã Git blob SHA dùng đối chiếu bản ghi phải được gọi theo đúng mục đích.
+
 ## Loại bỏ nội dung dư thừa
 
 Chỉ giữ câu, đoạn, bảng, tiêu đề, ví dụ và liên kết khi chúng cung cấp thông tin mới, giúp người đọc tra cứu hoặc hướng dẫn hành động. Một câu chỉ nhắc lại mục đích đã rõ từ tiêu đề hoặc nội dung ngay sau nó có thể bỏ. Trang điều hướng không cần liên kết dẫn về chính nó.

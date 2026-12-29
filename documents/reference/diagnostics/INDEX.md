@@ -24,9 +24,9 @@ Danh mục đăng ký các lỗi/cảnh báo có thể xác định từ hợp �
 
 Mã có dạng `INUZ-<OWNER>-<E|W><NNNN>`, ví dụ `INUZ-SETTINGS-E0003`. `E` là lỗi, mức log `ERROR`; `W` là cảnh báo, mức log `WARN`. Mã không thay đổi theo ngôn ngữ và không được tái sử dụng cho điều kiện khác. Chủ sở hữu là phạm vi của lỗi gốc, không phải mọi lớp đi qua khi truyền lỗi. Gói gọi lại giữ mã gốc và bổ sung bối cảnh an toàn, không đổi tất cả lỗi thành mã chung của CLI hoặc GraphQL.
 
-Mỗi chủ sở hữu có `E9999` cho lỗi chưa ánh xạ. Trường hợp này phải giữ nguyên nhân ở phía được phép truy cập và cung cấp traceId/runId cho việc chẩn đoán; thông báo công khai không có stack trace hoặc thông tin xác thực. Ghi nhận tần suất dùng mã dự phòng để bổ sung mã cụ thể khi xác định được nguyên nhân. Không đặt catch tổng quát rồi báo thành công hoặc nuốt lỗi.
+Mỗi chủ sở hữu có `E9999` cho lỗi chưa ánh xạ. Trường hợp này phải giữ nguyên nhân ở phía được phép truy cập và cung cấp traceId hoặc runId cho việc chẩn đoán; thông báo công khai không có chuỗi lời gọi hàm hoặc thông tin xác thực. Ghi nhận tần suất dùng mã dự phòng để bổ sung mã cụ thể khi xác định được nguyên nhân. Không bắt lỗi tổng quát rồi báo thành công hoặc bỏ qua lỗi.
 
-Nhãn log là danh mục phẳng theo [hợp đồng logging](../../operations/LOGGING.md#dòng-log-và-nhãn-phẳng), độc lập với mã gói. Lỗi backend dùng `[ERR]`, nhưng mã có thể thuộc IAM hoặc TENANCY. Lỗi resolver dependency dùng `[GRADLE-DEPENDENCIES-ERR]`, không ghi lặp cùng sự kiện dưới `[GRADLE-ERR]`. Việc tên nhãn có tiền tố giống nhau không tạo quan hệ cha-con.
+Nhãn nhật ký là danh mục độc lập theo [hợp đồng ghi nhật ký](../../operations/LOGGING.md#dòng-nhật-ký-và-nhãn-phẳng), độc lập với mã gói. Lỗi backend dùng `[ERR]`, nhưng mã có thể thuộc IAM hoặc TENANCY. Lỗi xác định thư viện phụ thuộc dùng `[GRADLE-DEPENDENCIES-ERR]`, không ghi lặp cùng sự kiện dưới `[GRADLE-ERR]`. Việc tên nhãn có tiền tố giống nhau không tạo quan hệ cha-con.
 
 ## Truyền thông báo và trạng thái
 
@@ -34,12 +34,12 @@ Kết quả chẩn đoán gồm `code`, `message`, `action`, `package` và `trac
 
 Lỗi nghiệp vụ hợp lệ theo schema nằm trong `userErrors`; lỗi cú pháp, schema, biến sai kiểu và lỗi thực thi ngoài dự kiến nằm trong `errors` theo [hợp đồng GraphQL](../../design/GRAPHQL_CONTRACT.md#quy-ước-api). Lỗi xác thực HTTP, quyền và giới hạn tốc độ phải được xử lý ở lớp phù hợp; không công bố dữ liệu nhạy cảm qua khác biệt giữa thông báo tài nguyên không có và không có quyền.
 
-CLI ánh xạ theo [mã thoát của lệnh](../../operations/CLI_CONTRACT.md#mã-thoát-và-kết-quả), giữ thêm exit status hoặc tín hiệu của tiến trình con trong dữ kiện đã làm sạch. Cảnh báo trả 0 chỉ khi toàn bộ kết quả được yêu cầu vẫn hoàn thành. Cảnh báo hủy, thiếu kết quả hoặc mất điều kiện bắt buộc vẫn trả mã khác 0 theo bảng. Lỗi logging khi một lệnh đã thất bại không được ghi đè mã lỗi gốc; báo thêm mã logging qua stderr. Lỗi cấu hình/bộ ghi chuyên biệt lấy mã từ chủ sở hữu đó trước khi adapter thực hiện thao tác.
+CLI ánh xạ theo [mã thoát của lệnh](../../operations/CLI_CONTRACT.md#mã-thoát-và-kết-quả), giữ thêm trạng thái thoát hoặc tín hiệu của tiến trình con trong dữ kiện đã làm sạch. Cảnh báo trả 0 chỉ khi toàn bộ kết quả được yêu cầu vẫn hoàn thành. Cảnh báo hủy, thiếu kết quả hoặc mất điều kiện bắt buộc vẫn trả mã khác 0 theo bảng. Lỗi ghi nhật ký khi một lệnh đã thất bại không được ghi đè mã lỗi gốc; báo thêm mã lỗi nhật ký qua stderr. Lỗi cấu hình hoặc bộ ghi lấy mã từ thành phần sở hữu tương ứng trước khi thành phần tích hợp thực hiện thao tác.
 
 ## Quản lý và mức bao phủ
 
-Khi thêm gói hoặc một nhánh thất bại có thể dự kiến, đăng ký chủ sở hữu và mã cùng thay đổi chức năng. Mỗi mã cần kiểm thử tái hiện điều kiện và kiểm tra thông báo/mức/trạng thái. Rà các ranh giới đầu vào, cấu hình, mạng, quyền, dữ liệu, giao dịch, filesystem, tiến trình và công cụ. Trước khi nghiệm thu một gói, đối chiếu các nhánh lỗi đã biết với danh mục; ghi rõ nhánh chưa kiểm chứng và tỷ lệ dùng mã dự phòng, không gọi danh mục hiện tại là bao phủ mọi lỗi tương lai.
+Khi thêm gói hoặc một nhánh thất bại có thể dự kiến, đăng ký chủ sở hữu và mã cùng thay đổi chức năng. Mỗi mã cần kiểm thử tái hiện điều kiện và kiểm tra thông báo, mức và trạng thái. Rà các ranh giới đầu vào, cấu hình, mạng, quyền, dữ liệu, giao dịch, hệ thống tệp, tiến trình và công cụ. Trước khi nghiệm thu một gói, đối chiếu các nhánh lỗi đã biết với danh mục; ghi rõ nhánh chưa kiểm chứng và tỷ lệ dùng mã dự phòng, không gọi danh mục hiện tại là bao phủ mọi lỗi tương lai.
 
-Không tạo một loại exception cho mỗi mã nếu một kiểu lỗi có dữ liệu xác định đã đủ. Dùng bảng mã/enum và adapter ánh xạ của phạm vi tương ứng; nguyên nhân gốc và thông tin thử lại có kiểm soát không được mất khi chuyển lớp. Quy tắc tăng phiên bản và bảo toàn lịch sử áp dụng như [hướng dẫn phát triển](../../development/DEVELOPMENT_GUIDE.md).
+Không tạo một lớp ngoại lệ cho mỗi mã nếu một kiểu lỗi kèm dữ liệu xác định đã đủ. Dùng bảng mã hoặc enum cùng thành phần ánh xạ lỗi thuộc phạm vi tương ứng; nguyên nhân gốc và thông tin thử lại có kiểm soát không được mất khi chuyển lớp. Quy tắc tăng phiên bản và bảo toàn lịch sử áp dụng như [hướng dẫn phát triển](../../development/DEVELOPMENT_GUIDE.md).
 
 [Điều hướng tài liệu](../../INDEX.md)
