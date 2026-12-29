@@ -5,23 +5,23 @@
 
 ## Quan sát hệ thống
 
-Nhật ký vận hành ghi ra file theo [hợp đồng logging](LOGGING.md): JSONL hoặc text có cấu trúc, nhãn phẳng, mã chẩn đoán, phân luồng theo gói, giới hạn byte và lịch xoay. Cấu hình nằm trong `inuz.settings`. Không ghi bí mật, toàn bộ truy vấn hoặc dữ liệu đầu vào nhạy cảm; chỉ thêm `traceId`, tenant đã xác thực và tên thao tác khi có phạm vi được phép. Nhật ký kiểm toán nghiệp vụ trong DB có quy tắc bảo toàn riêng.
+Nhật ký vận hành được ghi vào tệp theo [hợp đồng ghi nhật ký](LOGGING.md): JSONL hoặc text có cấu trúc, nhãn phân loại độc lập, mã chẩn đoán, phân luồng theo gói, giới hạn byte và lịch tách tệp. Cấu hình nằm trong `inuz.settings`. Không ghi bí mật, toàn bộ truy vấn hoặc dữ liệu đầu vào nhạy cảm; chỉ thêm `traceId`, tenant đã xác thực và tên thao tác khi có phạm vi được phép. Nhật ký kiểm toán nghiệp vụ trong cơ sở dữ liệu có quy tắc bảo toàn riêng.
 
-Actuator và Micrometer cung cấp trạng thái và chỉ số khi được cấu hình. Khi có bộ thu, xuất chỉ số theo Prometheus và tracing qua OpenTelemetry theo [bộ công nghệ quan sát](../design/TECHNOLOGY_STACK.md#quan-sát-hệ-thống-và-vận-hành). Không dùng tenant, người dùng hoặc traceId làm nhãn metric có số lượng giá trị không giới hạn. Sentry và các nơi lưu log/trace bên ngoài chỉ được thêm khi sản phẩm có nhu cầu.
+Actuator và Micrometer cung cấp trạng thái và chỉ số khi được cấu hình. Khi có bộ thu, xuất chỉ số theo Prometheus và thông tin theo dõi yêu cầu qua OpenTelemetry theo [bộ công nghệ quan sát](../design/TECHNOLOGY_STACK.md#quan-sát-hệ-thống-và-vận-hành). Không dùng tenant, người dùng hoặc `traceId` làm nhãn chỉ số có số lượng giá trị không giới hạn. Sentry và các nơi lưu nhật ký, thông tin theo dõi yêu cầu bên ngoài chỉ được thêm khi sản phẩm có nhu cầu.
 
 ## Đóng gói và triển khai
 
-[Hai chế độ thực thi](RUNTIME_MODES.md) dùng cùng danh mục dịch vụ và CLI: native tạo/chạy executable JAR, Docker dùng adapter Compose/Buildpacks chung khi `INUZ_DOCKER_ENABLED=true`. Giai đoạn đầu không yêu cầu Docker để phát triển hoặc chạy native. Khi adapter Docker được xây, mọi dịch vụ đăng ký vào cùng điểm tích hợp thay vì tự quản lý container.
+[Hai chế độ thực thi](RUNTIME_MODES.md) dùng cùng danh mục dịch vụ và CLI. Chế độ trực tiếp tạo và chạy JAR bằng Java; Docker sử dụng thành phần tích hợp Compose và Buildpacks dùng chung khi `INUZ_DOCKER_ENABLED=true`. Giai đoạn đầu không yêu cầu Docker để phát triển hoặc chạy trực tiếp. Khi có bộ điều khiển Docker, mọi dịch vụ đăng ký vào cùng điểm tích hợp thay vì tự quản lý container.
 
-Tác vụ `bootBuildImage` chỉ dùng cho project ứng dụng thực sự có cấu hình build khi chọn Docker. Dịch vụ bên ngoài chỉ được kiểm tra kết nối, không bị CLI khởi động hoặc dừng. Mỗi môi trường có đúng một bộ điều khiển đang giữ quyền quản lý. Không để tích hợp Compose của Spring Boot đồng thời điều khiển dịch vụ của CLI; không coi PID/container đang chạy là bằng chứng ứng dụng sẵn sàng.
+Tác vụ `bootBuildImage` chỉ dùng cho dự án ứng dụng đã có cấu hình xây dựng khi chọn Docker. Dịch vụ bên ngoài chỉ được kiểm tra kết nối, không bị CLI khởi động hoặc dừng. Mỗi môi trường có đúng một bộ điều khiển đang giữ quyền quản lý. Không để tích hợp Compose của Spring Boot đồng thời điều khiển dịch vụ của CLI; PID tồn tại hoặc container đang chạy chưa chứng minh ứng dụng sẵn sàng.
 
 ## Cấu hình môi trường
 
-[inuz.settings](SETTINGS.md) là nguồn chính cho biến, cổng, đường dẫn, logging, chế độ thực thi và tham chiếu bí mật. [Template](../../inuz.settings.template) chứa mặc định cùng chú thích từng tùy chọn bằng tiếng Anh. Khởi tạo chỉ tạo tệp còn thiếu, giữ nguyên tệp hiện có; các lần chạy sau đọc một ảnh chụp cấu hình đã kiểm tra. Không duy trì nhiều `.env` theo gói.
+[inuz.settings](SETTINGS.md) là nguồn chính cho biến, cổng, đường dẫn, ghi nhật ký, chế độ thực thi và tham chiếu bí mật. [Tệp mẫu](../../inuz.settings.template) chứa giá trị mặc định cùng chú thích tiếng Anh cho từng tùy chọn. Khởi tạo chỉ tạo tệp còn thiếu và giữ nguyên tệp hiện có; mỗi lần chạy sau sử dụng cùng một bản cấu hình đã đọc và kiểm tra. Không duy trì nhiều tệp `.env` theo gói.
 
-Các môi trường độc lập chọn tệp settings khác nhau khi cần, nhưng mỗi bộ dịch vụ chỉ có một tệp hiệu lực. `INUZ_ENVIRONMENT` nhận diện môi trường; `--profile` kiểm tra tên đó, không tự chuyển tệp. Giữ dữ liệu, tên project và xác thực tách biệt; không tự chọn prod hoặc ghi đè bí mật. Bí mật có thể được cấp từ nguồn được bảo vệ, còn đường dẫn/thông tin cấu hình vẫn được quản lý tập trung.
+Các môi trường độc lập chọn tệp cấu hình khác nhau khi cần, nhưng mỗi bộ dịch vụ chỉ có một tệp hiệu lực. `INUZ_ENVIRONMENT` nhận diện môi trường; `--profile` kiểm tra tên đó, không tự chuyển tệp. Giữ dữ liệu, tên dự án và thông tin xác thực tách biệt giữa các môi trường; không tự chọn `prod` hoặc ghi đè bí mật. Bí mật có thể được cấp từ nguồn được bảo vệ, còn đường dẫn và thông tin cấu hình vẫn được quản lý tập trung.
 
-Đặt quyền hạn chế cho settings, file khóa, log và đầu ra cấu hình trung gian. Không đưa chúng vào Git, Docker image, nhật ký hoặc đối số dòng lệnh. `config show` chỉ rõ nguồn của khóa và che bí mật; cùng giá trị hiệu lực được truyền cho backend, công cụ build và adapter dịch vụ. Lỗi/cảnh báo dùng [danh mục chẩn đoán](../reference/diagnostics/INDEX.md), gồm cả CLI, Gradle, dependencies và Docker.
+Đặt quyền truy cập hạn chế cho tệp cấu hình, tệp khóa, nhật ký và đầu ra cấu hình trung gian. Không đưa chúng vào Git, Docker image, nhật ký hoặc đối số dòng lệnh. `config show` chỉ rõ nguồn của khóa và che bí mật; cùng giá trị hiệu lực được truyền cho backend, công cụ xây dựng và thành phần tích hợp dịch vụ. Lỗi và cảnh báo dùng [danh mục chẩn đoán](../reference/diagnostics/INDEX.md), gồm cả CLI, Gradle, thư viện phụ thuộc và Docker.
 
 ## Phân bổ cổng dịch vụ
 
@@ -73,12 +73,12 @@ Các bước trên mô tả cách xác minh vấn đề. Dùng những lệnh CL
 
 ## Chiến lược kiểm thử
 
-Kiểm thử được tổ chức theo bốn phần của kiến trúc Hexagonal. Kiểm thử quy tắc nghiệp vụ (`domain`) chạy bằng Java thuần, không cần Spring. Kiểm thử phần điều phối chức năng (`application`) sử dụng các lớp giả lập giao diện kết nối ra bên ngoài trong bộ nhớ, vì vậy không cần cơ sở dữ liệu. Kiểm thử các lớp kết nối công nghệ (`adapter`) sử dụng công nghệ thực tế: kiểm tra lưu trữ và RLS trên PostgreSQL native được cấp riêng hoặc Testcontainers [21](https://testcontainers.com/) khi có Docker, với cùng assertion bắt buộc. Lớp GraphQL dùng `GraphQlTester` để gửi truy vấn và đối chiếu kết quả. Kiểm thử module bằng `@ApplicationModuleTest` để kiểm tra việc phối hợp thành phần và sự kiện trong module. Khi kiểm tra tương tác nhiều module, chọn phạm vi nạp phù hợp hoặc dùng kiểm thử ứng dụng; không coi việc nạp một module là nghiệm thu toàn hệ thống.
+Kiểm thử được tổ chức theo bốn phần của kiến trúc Hexagonal. Phần quy tắc nghiệp vụ (`domain`) chạy bằng Java thuần, không cần Spring. Phần điều phối chức năng (`application`) dùng các lớp mô phỏng giao diện kết nối ra bên ngoài trong bộ nhớ, vì vậy không cần cơ sở dữ liệu. Phần kết nối công nghệ (`adapter`) được kiểm thử với công nghệ thực tế: xác nhận lưu trữ và RLS trên PostgreSQL chạy trực tiếp được cấp riêng hoặc Testcontainers [21](https://testcontainers.com/) khi có Docker; cả hai phải kiểm tra cùng các điều kiện bắt buộc. Lớp GraphQL dùng `GraphQlTester` để gửi truy vấn và đối chiếu kết quả. Dùng `@ApplicationModuleTest` để kiểm tra phối hợp thành phần và sự kiện trong một module. Với tương tác nhiều module, chọn phạm vi nạp phù hợp hoặc kiểm thử ứng dụng; nạp được một module chưa chứng minh toàn hệ thống hoạt động đúng.
 
 Các trường hợp phải kiểm tra khi chức năng tương ứng được triển khai:
 
-- Settings được tạo lặp lại mà không ghi đè, không thực thi biểu thức, không lộ bí mật; cấu hình native không đòi Docker.
-- Logging vượt qua toàn bộ điều kiện về quota, threshold, lịch, timezone/DST và ghi đồng thời trong [hợp đồng logging](LOGGING.md#điều-kiện-kiểm-chứng).
+- Tệp cấu hình được tạo lặp lại mà không ghi đè, không thực thi biểu thức và không lộ bí mật; chế độ chạy trực tiếp không yêu cầu Docker.
+- Bộ ghi nhật ký đáp ứng các điều kiện về hạn mức dung lượng, ngưỡng, lịch, múi giờ, DST và ghi đồng thời trong [hợp đồng ghi nhật ký](LOGGING.md#điều-kiện-kiểm-chứng).
 - Mỗi nhánh lỗi đã biết có mã, thông báo, mức và trạng thái đúng trong [danh mục chẩn đoán](../reference/diagnostics/INDEX.md); mã dự phòng không che việc thiếu ánh xạ.
 
 - Tenant A không đọc, ghi hoặc liên kết dữ liệu của tenant B, kể cả truy vấn SQL trực tiếp; thiếu tenant hoặc ngữ cảnh sai phải bị từ chối. Kiểm tra kết nối được tái sử dụng, giao dịch mới, tác vụ nền và sự kiện.

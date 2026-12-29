@@ -60,7 +60,7 @@ Khi một bản cập nhật tạo ra quyết định hoặc hợp đồng mới
 
 ## Căn cứ và nội dung kỹ thuật
 
-Đối chiếu mã nguồn, cấu hình xây dựng, tệp môi trường mẫu, schema, tệp thay đổi cơ sở dữ liệu, kiểm thử và quy trình tự động tại commit hiện hành trước khi mô tả hành vi đang hoạt động. Quyết định thiết kế thể hiện yêu cầu và ràng buộc; khai báo dependency không chứng minh chức năng đã hoạt động. Các lựa chọn chưa quyết định, điều kiện còn thiếu và trạng thái tại một thời điểm được ghi tại bản ghi phù hợp. Dùng cách gọi thống nhất:
+Đối chiếu mã nguồn, cấu hình xây dựng, tệp cấu hình mẫu, định nghĩa cấu trúc dữ liệu, tệp thay đổi cơ sở dữ liệu, kiểm thử và quy trình tự động tại commit hiện hành trước khi mô tả hành vi đang hoạt động. Quyết định thiết kế thể hiện yêu cầu và ràng buộc; khai báo thư viện phụ thuộc không chứng minh chức năng đã hoạt động. Các lựa chọn chưa quyết định, điều kiện còn thiếu và trạng thái tại một thời điểm được ghi tại bản ghi phù hợp. Dùng cách gọi thống nhất:
 
 | Trạng thái | Điều kiện sử dụng |
 |---|---|
