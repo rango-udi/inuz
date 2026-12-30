@@ -11,6 +11,6 @@ Các nguyên tắc và ví dụ áp dụng cho mọi văn bản của dự án, 
 - [Ví dụ biên tập](WRITING_EXAMPLES.md): đối chiếu nội dung trước và sau khi biên tập, kèm đánh giá và liên kết tới commit chứa nguyên văn. [Ví dụ 8–13](WRITING_EXAMPLES.md#các-ví-dụ-bổ-sung-từ-đợt-chuẩn-hóa-khung-dự-án) phân tích thuật ngữ, chủ thể, thao tác tạo tệp, giới hạn đồng thời, bản dịch và hướng dẫn khởi tạo.
 - [Kết quả chuẩn hóa 19_0.2.1.0](../records/updates/19_0.2.1.0_29122026_language-standardization.md): phạm vi rà soát mở rộng, đánh giá, kiểm chứng và đối chiếu hai bản ghi đã biên tập.
 - [Quản lý bản ghi cập nhật phiên bản](RECORDS_GUIDE.md): phân loại, đặt tên với số thứ tự và phiên bản theo updates, ghi thời điểm, liên kết và bảo toàn lịch sử.
-- [Ghi chú rà soát Inuz](../records/notes/7_0.1.3.0_26122026_language-and-writing-review.md): nguồn nội dung, các nhận xét và phương án tổ chức tài liệu đã được xác nhận tại thời điểm rà soát.
+- [Ghi chú rà soát Inuz](../records/notes/07_0.1.3.0_26122026_language-and-writing-review.md): nguồn nội dung, các nhận xét và phương án tổ chức tài liệu đã được xác nhận tại thời điểm rà soát.
 
 [Điều hướng tài liệu](../INDEX.md)
