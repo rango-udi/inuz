@@ -1,7 +1,7 @@
 package els.inuz.platform.iam.adapter.http;
 
 import els.inuz.platform.iam.application.IdentityService;
-import els.inuz.platform.iam.contract.CurrentUserProvider;
+import els.inuz.platform.iam.contract.identity.CurrentUserProvider;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -36,12 +36,12 @@ class IdentityController {
     @PostMapping("/auth/login")
     IdentityService.Tokens login(@RequestBody Login request) {
         if (request.username() != null && request.username().length() > 128)
-            throw new els.inuz.platform.core.contract.BusinessException(
-                    els.inuz.platform.core.contract.CoreError.INVALID_DATA);
+            throw new els.inuz.platform.core.contract.error.BusinessException(
+                    els.inuz.platform.core.contract.error.CoreError.INVALID_DATA);
         if (request.username() != null
                 && !limits.allow("account:" + request.username().toLowerCase(Locale.ROOT), true))
-            throw new els.inuz.platform.core.contract.BusinessException(
-                    els.inuz.platform.iam.contract.IamError.RATE_LIMIT);
+            throw new els.inuz.platform.core.contract.error.BusinessException(
+                    els.inuz.platform.iam.contract.error.IamError.RATE_LIMIT);
         return identity.login(request.username(), request.password(), request.tenantId());
     }
 

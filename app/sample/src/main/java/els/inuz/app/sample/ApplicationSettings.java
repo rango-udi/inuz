@@ -1,6 +1,6 @@
 package els.inuz.app.sample;
 
-import els.inuz.tools.runtime.Settings;
+import els.inuz.tools.runtime.configuration.Settings;
 
 import java.util.*;
 

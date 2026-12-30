@@ -2,7 +2,7 @@ package els.inuz.feature.sample.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import els.inuz.platform.core.contract.BusinessException;
+import els.inuz.platform.core.contract.error.BusinessException;
 
 import org.junit.jupiter.api.Test;
 

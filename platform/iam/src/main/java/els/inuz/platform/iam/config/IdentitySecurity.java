@@ -1,9 +1,10 @@
 package els.inuz.platform.iam.config;
 
-import els.inuz.platform.core.contract.BusinessException;
+import els.inuz.platform.core.contract.error.BusinessException;
 import els.inuz.platform.iam.adapter.http.*;
 import els.inuz.platform.iam.application.*;
-import els.inuz.platform.iam.contract.*;
+import els.inuz.platform.iam.contract.error.IamError;
+import els.inuz.platform.iam.contract.identity.CurrentUser;
 
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
@@ -36,7 +37,7 @@ class IdentitySecurity {
             IdentityOptions options,
             RequestLimits limits,
             HttpErrors errors,
-            els.inuz.platform.core.contract.OperationalGuard operational,
+            els.inuz.platform.core.contract.operation.OperationalGuard operational,
             @Value("${inuz.graphql.max-query-bytes}") int maximum)
             throws Exception {
         http.csrf(c -> c.disable())

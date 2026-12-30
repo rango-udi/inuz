@@ -2,6 +2,10 @@ package els.inuz.tools.runtime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import els.inuz.tools.runtime.configuration.Settings;
+import els.inuz.tools.runtime.error.RuntimeFailure;
+import els.inuz.tools.runtime.process.ProcessState;
+
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 

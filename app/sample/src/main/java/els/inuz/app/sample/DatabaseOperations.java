@@ -1,13 +1,16 @@
 package els.inuz.app.sample;
 
-import els.inuz.tools.runtime.*;
+import els.inuz.tools.runtime.configuration.Settings;
+import els.inuz.tools.runtime.error.RuntimeFailure;
 
 import org.flywaydb.core.Flyway;
 
 import java.sql.*;
 import java.util.*;
 
-/** Explicit offline migration; only this operation uses the migration account for schema changes. */
+/**
+ * Explicit offline migration; only this operation uses the migration account for schema changes.
+ */
 final class DatabaseOperations {
     private DatabaseOperations() {}
 

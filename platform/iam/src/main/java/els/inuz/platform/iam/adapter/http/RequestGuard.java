@@ -1,7 +1,9 @@
 package els.inuz.platform.iam.adapter.http;
 
-import els.inuz.platform.core.contract.*;
-import els.inuz.platform.iam.contract.IamError;
+import els.inuz.platform.core.contract.error.BusinessException;
+import els.inuz.platform.core.contract.error.CoreError;
+import els.inuz.platform.core.contract.operation.OperationalGuard;
+import els.inuz.platform.iam.contract.error.IamError;
 
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;

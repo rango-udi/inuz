@@ -1,7 +1,9 @@
 package els.inuz.feature.sample.adapter.graphql;
 
 import els.inuz.feature.sample.application.SampleService;
-import els.inuz.platform.core.contract.*;
+import els.inuz.platform.core.contract.error.BusinessException;
+import els.inuz.platform.core.contract.error.CoreError;
+import els.inuz.platform.core.contract.error.ErrorMessages;
 
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.graphql.data.method.annotation.*;

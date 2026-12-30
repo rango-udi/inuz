@@ -3,9 +3,9 @@ package els.inuz.platform.iam.config;
 import com.nimbusds.jose.jwk.*;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 
-import els.inuz.platform.core.contract.BusinessException;
+import els.inuz.platform.core.contract.error.BusinessException;
 import els.inuz.platform.iam.application.IdentityOptions;
-import els.inuz.platform.iam.contract.IamError;
+import els.inuz.platform.iam.contract.error.IamError;
 
 import org.springframework.context.annotation.*;
 import org.springframework.security.oauth2.core.*;

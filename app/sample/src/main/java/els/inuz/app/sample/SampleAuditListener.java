@@ -1,8 +1,8 @@
 package els.inuz.app.sample;
 
 import els.inuz.feature.sample.contract.SampleEntryCreated;
-import els.inuz.platform.core.contract.AuditTrail;
-import els.inuz.platform.tenancy.contract.TenantTransactions;
+import els.inuz.platform.core.contract.audit.AuditTrail;
+import els.inuz.platform.tenancy.contract.transaction.TenantTransactions;
 
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;

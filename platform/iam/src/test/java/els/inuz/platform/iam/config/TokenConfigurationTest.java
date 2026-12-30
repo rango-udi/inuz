@@ -2,7 +2,7 @@ package els.inuz.platform.iam.config;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import els.inuz.platform.core.contract.BusinessException;
+import els.inuz.platform.core.contract.error.BusinessException;
 import els.inuz.platform.iam.application.IdentityOptions;
 
 import org.junit.jupiter.api.*;

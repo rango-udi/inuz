@@ -1,7 +1,9 @@
 package els.inuz.platform.iam.adapter.http;
 
-import els.inuz.platform.core.contract.BusinessException;
-import els.inuz.platform.iam.contract.*;
+import els.inuz.platform.core.contract.error.BusinessException;
+import els.inuz.platform.iam.contract.error.IamError;
+import els.inuz.platform.iam.contract.identity.CurrentUser;
+import els.inuz.platform.iam.contract.identity.CurrentUserProvider;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
