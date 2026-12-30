@@ -26,10 +26,23 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.UUID;
 
+/**
+ * Builds the stateless servlet security chain for JSON identity endpoints and authenticated
+ * GraphQL.
+ *
+ * <p>Validated JWT claims are checked against active token families and memberships on every
+ * request. Health GET endpoints remain available; other unlisted requests are denied. The
+ * connection address, not a client-supplied forwarding header, supplies IP request keys.
+ */
 @Configuration(proxyBeanMethods = false)
 @EnableMethodSecurity
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 class IdentitySecurity {
+    /**
+     * Registers operational/body guards before bearer authentication, then checks all X-Tenant-Id
+     * header values and user-scoped limits after authentication. Form login, basic auth, sessions,
+     * request caching and cookie-style logout are disabled.
+     */
     @Bean
     SecurityFilterChain platformChain(
             HttpSecurity http,
@@ -126,6 +139,10 @@ class IdentitySecurity {
                 BearerTokenAuthenticationFilter.class);
         http.addFilterAfter(
                 new OncePerRequestFilter() {
+                    /**
+                     * For an authenticated CurrentUser, rejects conflicting tenant headers and
+                     * exhausted user/tenant/IP buckets before allowing the request to continue.
+                     */
                     protected void doFilterInternal(
                             HttpServletRequest q, HttpServletResponse s, FilterChain chain)
                             throws IOException, ServletException {

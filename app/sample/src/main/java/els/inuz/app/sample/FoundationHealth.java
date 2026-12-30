@@ -10,8 +10,19 @@ import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Readiness contributors shared by the API listener and a separate management listener.
+ *
+ * <p>A live process alone is insufficient: readiness includes restricted database access, required
+ * log persistence and an instance nonce used by the CLI. Health responses do not expose connection
+ * details.
+ */
 @Configuration(proxyBeanMethods = false)
 public class FoundationHealth {
+    /**
+     * Creates a contributor that adds X-Inuz-Instance to the current servlet response and reports
+     * identity availability, including on the management listener.
+     */
     @Bean
     HealthIndicator instanceIdentityHealthIndicator() {
         return () -> {
@@ -33,11 +44,19 @@ public class FoundationHealth {
         };
     }
 
+    /**
+     * Creates the readiness contributor that delegates restricted-role/RLS checks to
+     * DatabaseAccessPolicy.
+     */
     @Bean
     HealthIndicator dbAccessHealthIndicator(DatabaseAccessPolicy policy) {
         return () -> policy.ready() ? Health.up().build() : Health.down().build();
     }
 
+    /**
+     * Creates a contributor that sends an acknowledged log probe. Explicit stderr fallback may
+     * report up without claiming a file write; other failures report down.
+     */
     @Bean
     HealthIndicator fileLoggingHealthIndicator(Settings settings) {
         return () -> {

@@ -4,9 +4,24 @@ import els.inuz.tools.runtime.configuration.Settings;
 
 import java.util.*;
 
+/**
+ * Maps one validated settings snapshot into the Spring properties consumed by the sample
+ * application.
+ *
+ * <p>Values containing passwords are returned for framework configuration only, never for display.
+ * The mapping disables implicit schema writes and loads module message/scalar settings explicitly.
+ */
 final class ApplicationSettings {
+    /** Prevents construction of this static settings-to-framework mapper. */
     private ApplicationSettings() {}
 
+    /**
+     * Builds an immutable property map without connecting to the database. Reading configured
+     * password files may still perform filesystem I/O.
+     *
+     * @param s the validated selected settings snapshot
+     * @return framework properties, including secret values; do not log this map
+     */
     static Map<String, Object> properties(Settings s) {
         Map<String, Object> p = new HashMap<>();
         p.put("spring.application.name", s.get("INUZ_PROJECT_NAME"));

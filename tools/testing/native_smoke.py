@@ -3,6 +3,14 @@
 
 Requires a built sample JAR, JDK 21, Python 3 and the managed local Docker socket.
 Creates only synthetic credentials/data. Native CLI invocations cannot find Docker.
+
+From the repository root, after ``./gradlew :app:sample:bootJar``, run
+``python3 tools/testing/native_smoke.py``. Add ``--single-tenant`` to check a
+fixed tenant or ``--separate-management`` to use a second management port.
+The fixture uses /var/run/docker.sock and creates a disposable database container
+and private state under ../scratch/platform-fixtures. It never uses root settings.
+Cleanup retains private state when application shutdown cannot be verified;
+``--keep-failed`` also retains it after a failed check with verified shutdown.
 """
 
 import argparse
@@ -19,7 +27,9 @@ import time
 import urllib.error
 import urllib.request
 
+# Repository root containing the launcher, settings template and built sample JAR.
 ROOT = Path(__file__).resolve().parents[2]
+# Pinned PostgreSQL fixture image; no production database is contacted.
 IMAGE = (
     "postgres:18.7-bookworm@sha256:"
     "d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0"
@@ -27,6 +37,14 @@ IMAGE = (
 
 
 def main():
+    """Parse fixture options, exercise native lifecycle and report checked behavior.
+
+    Requires JAVA_HOME for a complete JDK 21 and access to the local Docker
+    socket. Generates disposable passwords and keys, migrates a fresh database,
+    and tests application recovery and rejection of work after dependency loss.
+    Failures raise rather than reporting success; cleanup attempts to stop the
+    owned application and remove the disposable container before removing state.
+    """
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--separate-management",action="store_true")
     parser.add_argument("--single-tenant",action="store_true")
@@ -69,6 +87,13 @@ def main():
     safe_to_remove = False
 
     def cli(*arguments, expected=0):
+        """Run the repository CLI against private fixture settings without Docker.
+
+        For example, cli("health", "--app", expected=4) expects an unhealthy
+        application. Return the captured CompletedProcess only for the expected
+        exit code; otherwise raise with diagnostic codes, excluding raw output
+        that may contain synthetic credentials. Each invocation has a 200s limit.
+        """
         result = subprocess.run(
             [str(ROOT / "inuz"), "--settings", str(settings), *arguments],
             env=environment, text=True, capture_output=True, timeout=200,

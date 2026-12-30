@@ -13,13 +13,30 @@ import org.springframework.stereotype.Component;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * Checks required logging and restricted database protections before protected HTTP work.
+ *
+ * <p>Under stop policy, logging failure transitions readiness once and closes the context on a
+ * virtual thread. Database-policy failure rejects new work but can recover after
+ * privileges/policies are fixed.
+ */
 @Component
 final class PlatformOperationalGuard implements OperationalGuard {
+    /** The selected logging failure policy and collector settings. */
     private final Settings settings;
+
+    /** The same restricted-role/RLS policy used by readiness. */
     private final DatabaseAccessPolicy database;
+
+    /** The application context closed on required-logging failure. */
     private final ConfigurableApplicationContext context;
+
+    /**
+     * Atomic one-way guard preventing duplicate shutdown tasks and accepting work while stopping.
+     */
     private final AtomicBoolean stopping = new AtomicBoolean();
 
+    /** Wires dependency checks and registers its required-logging failure callback with Logback. */
     PlatformOperationalGuard(
             Settings settings,
             ConfigurableApplicationContext context,
@@ -30,6 +47,10 @@ final class PlatformOperationalGuard implements OperationalGuard {
         LoggingBridge.onFailure(this::unavailable);
     }
 
+    /**
+     * Under stop policy, publishes refusing-traffic once and closes the context asynchronously;
+     * stderr policy does not request shutdown.
+     */
     private void unavailable() {
         if (!settings.get("INUZ_LOG_FAILURE_ACTION").equals("stop")) return;
         if (stopping.compareAndSet(false, true)) {
@@ -38,6 +59,7 @@ final class PlatformOperationalGuard implements OperationalGuard {
         }
     }
 
+    /** {@inheritDoc} */
     public void check() {
         if (stopping.get()) throw new BusinessException(() -> "INUZ-LOGGING-E0006");
         try {

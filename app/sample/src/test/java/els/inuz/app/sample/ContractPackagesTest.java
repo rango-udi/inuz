@@ -11,7 +11,12 @@ import els.inuz.platform.core.contract.error.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
+/** Guards responsibility-package publication without opening internal module classes. */
 class ContractPackagesTest {
+    /**
+     * Checks every public contract type against the actual Modulith named interface and excludes
+     * public implementation types from it.
+     */
     @Test
     void responsibilityPackagesRemainPublicWithoutExposingModuleInternals() throws Exception {
         var classes =
@@ -39,6 +44,10 @@ class ContractPackagesTest {
         }
     }
 
+    /**
+     * Requires concrete ErrorCode implementations to reside in contract.error and checks that at
+     * least one catalog was inspected.
+     */
     @Test
     void moduleErrorCatalogsHaveOneDiscoverablePackage() {
         var classes =

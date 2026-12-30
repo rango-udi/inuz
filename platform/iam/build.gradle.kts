@@ -1,4 +1,5 @@
 plugins { id("inuz.java-conventions") }
+// Export the core contract; keep HTTP security, persistence and policy libraries internal.
 dependencies {
     api(project(":platform:core"))
     implementation(libs.jpa)

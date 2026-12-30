@@ -17,10 +17,10 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - name: Verify source, tests and executable JAR
+      - name: Verify source, tests, Javadoc and executable JAR
         run: |
           mkdir -p build
-          if ./gradlew --no-daemon test :app:sample:bootJar > build/ci-build.log 2>&1; then
+          if ./gradlew --no-daemon test javadoc :build-logic:javadoc :app:sample:bootJar > build/ci-build.log 2>&1; then
             cat build/ci-build.log
           else
             cat build/ci-build.log
@@ -31,6 +31,7 @@ jobs:
             printf '::error::%s\n' "$message"
             exit 1
           fi
+          "$JAVA_HOME/bin/javadoc" -quiet -private -Xdoclint:all,-missing -Werror -d build/docs/jdk-tools tools/launcher/Launch.java tools/testing/TestKeys.java
 
       - name: Verify native platform with PostgreSQL
         run: |

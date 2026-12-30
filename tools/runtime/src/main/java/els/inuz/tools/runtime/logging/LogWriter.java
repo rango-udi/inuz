@@ -11,37 +11,109 @@ import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 
-/** Single owner for all registered streams, with byte quotas and closed-segment eviction. */
+/**
+ * Single collector-owned file writer with stream/root byte budgets and closed-segment eviction.
+ *
+ * <p>Normal producers use LogTransport, not a writer per package. Construction creates/prepares the
+ * private root, checks project/settings ownership and takes an exclusive writer lock. Keep the
+ * writer in try-with-resources. Acknowledged writes reach the filesystem API, not a power-loss
+ * durability guarantee. Retention removes only recognized closed segments belonging to this root
+ * owner.
+ */
 public final class LogWriter implements AutoCloseable {
+    /**
+     * Validated owned segment metadata used to account bytes and select retention victims.
+     *
+     * @param file the existing data-file path paired with a .meta sidecar
+     * @param stream the stable stream category of the segment
+     * @param ended the recorded closure/last metadata instant used in retention ordering
+     * @param run the owning writer run suffix
+     * @param sequence the run's segment sequence used as a deterministic tie-breaker
+     */
     private record Segment(Path file, String stream, Instant ended, String run, long sequence) {}
 
+    /** Mutable writer-owned state for one output stream, accessed under the writer monitor. */
     private static final class Stream {
+        /** The period scheduler selected for this stream's effective logging policy. */
         final LogSchedule schedule;
+
+        /** The current append path, or null when a new segment must be created. */
         Path active;
 
+        /**
+         * Associates a schedule with an initially inactive output stream; files are created only on
+         * a write.
+         */
         Stream(LogSchedule schedule) {
             this.schedule = schedule;
         }
     }
 
+    /** The immutable logging policy and permitted secret sources for this writer run. */
     private final Settings settings;
+
+    /** The private absolute log root prepared during construction. */
     private final Path root;
+
+    /** The eight-hex-character run suffix distinguishing segment names. */
     private final String run = UUID.randomUUID().toString().substring(0, 8);
+
+    /** The open channel that keeps the writer ownership lock alive. */
     private final FileChannel lockChannel;
+
+    /** The acquired exclusive lock released by close(). */
     private final FileLock lock;
+
+    /**
+     * Per-output-stream active segment and rotation schedule, guarded by synchronized write/close.
+     */
     private final Map<String, Stream> streams = new HashMap<>();
+
+    /** Paths currently being appended; retention cannot select them as victims. */
     private final Set<Path> active = new HashSet<>();
+
+    /** The wall clock used for observation metadata and calendar policies. */
     private final java.time.Clock clock;
+
+    /** The independent monotonic clock used by elapsed rotation policies. */
     private final java.util.function.LongSupplier monotonic;
+
+    /**
+     * Configured database secret values captured for exact-value redaction; never display this
+     * collection.
+     */
     private final List<String> secrets = new ArrayList<>();
+
+    /** The maximum recognized segment sequence, incremented for every new segment. */
     private long sequence;
+
+    /** The latest forward wall instant used to notice a backward clock movement. */
     private Instant lastObserved;
+
+    /** Whether the current backward-clock episode has already emitted its warning. */
     private boolean clockWarning;
 
+    /**
+     * Acquires writer ownership using the system UTC clock and System.nanoTime.
+     *
+     * @param settings the validated selected configuration
+     * @throws IOException if private root preparation or ownership files cannot be used
+     * @throws RuntimeFailure if another writer/owner already controls the root
+     */
     public LogWriter(Settings settings) throws IOException {
         this(settings, Clock.systemUTC(), System::nanoTime);
     }
 
+    /**
+     * Acquires writer ownership, reads configured redaction secrets and recovers the highest known
+     * segment sequence. Explicit clocks support deterministic fixtures.
+     *
+     * @param settings the validated selected configuration
+     * @param clock the wall clock for metadata/calendar boundaries
+     * @param monotonic the independent elapsed-time nanosecond supplier
+     * @throws IOException if file/lock operations fail
+     * @throws RuntimeFailure if ownership or secret-source checks fail
+     */
     public LogWriter(Settings settings, Clock clock, java.util.function.LongSupplier monotonic)
             throws IOException {
         this.settings = settings;
@@ -89,6 +161,15 @@ public final class LogWriter implements AutoCloseable {
         }
     }
 
+    /**
+     * Filters severity, routes the owner, rotates as required, redacts/truncates content and
+     * appends one complete encoded event under the writer monitor.
+     *
+     * @param event the validated producer event; owners absent from the registry route to
+     *     unclassified
+     * @throws IOException if segment/metadata I/O fails
+     * @throws RuntimeFailure if quota, ownership or event-header headroom prevents a safe write
+     */
     public synchronized void write(LogEvent event) throws IOException {
         if (rank(event.severity()) < rank(settings.get("INUZ_LOG_MIN_LEVEL"))) return;
         Set<String> registered = Set.of(settings.get("INUZ_LOG_PACKAGES").split(","));
@@ -160,6 +241,11 @@ public final class LogWriter implements AutoCloseable {
             System.err.print(new String(bytes, StandardCharsets.UTF_8));
     }
 
+    /**
+     * Redacts configured secret values and credential-like assignments, then bounds UTF-8 event
+     * bytes while preserving header fields and avoiding a trailing high surrogate at the truncation
+     * cut.
+     */
     private byte[] encode(LogEvent event, Instant now) {
         String message = event.message();
         for (String secret : secrets) message = message.replace(secret, "<redacted>");
@@ -189,6 +275,11 @@ public final class LogWriter implements AutoCloseable {
         return encoded.getBytes(StandardCharsets.UTF_8);
     }
 
+    /**
+     * Counts owned data plus metadata bytes and file count, then evicts only eligible closed
+     * segments until both stream and global budgets can admit the pending append. Stop policy or no
+     * eligible victim is a failure.
+     */
     private void reserve(String name, String policy, long extra, int extraFiles)
             throws IOException {
         long localThreshold =
@@ -235,6 +326,10 @@ public final class LogWriter implements AutoCloseable {
         }
     }
 
+    /**
+     * Scans recognized .log.meta pairs without following symlinks, ignores other owners and rejects
+     * malformed owned metadata before retention decisions.
+     */
     private List<Segment> segments() throws IOException {
         List<Segment> result = new ArrayList<>();
         try (var files = Files.walk(root)) {
@@ -274,6 +369,10 @@ public final class LogWriter implements AutoCloseable {
         return result;
     }
 
+    /**
+     * Formats ownership, stream, end instant, run and sequence for a newly published segment
+     * sidecar; no credential values are included.
+     */
     private String metadata(String stream, Instant ended) {
         return "owner="
                 + settings.get("INUZ_PROJECT_NAME")
@@ -288,6 +387,10 @@ public final class LogWriter implements AutoCloseable {
                 + "\n";
     }
 
+    /**
+     * Updates the active segment's end metadata and removes it from the active set; it becomes
+     * eligible for later retention.
+     */
     private void finish(Stream stream, Instant now) throws IOException {
         if (stream.active == null) return;
         Properties data = new Properties();
@@ -312,10 +415,14 @@ public final class LogWriter implements AutoCloseable {
         stream.active = null;
     }
 
+    /**
+     * Derives a segment's sibling metadata path by appending .meta; it does not create the sidecar.
+     */
     private static Path meta(Path path) {
         return path.resolveSibling(path.getFileName() + ".meta");
     }
 
+    /** Maps INFO, WARN and ERROR to their filter ordering; source/tag category is independent. */
     private static int rank(String level) {
         return switch (level) {
             case "WARN" -> 1;
@@ -324,10 +431,23 @@ public final class LogWriter implements AutoCloseable {
         };
     }
 
+    /**
+     * Computes floor(size * percentage / 100) without first multiplying the full size.
+     *
+     * @param size the nonnegative byte budget
+     * @param percentage the validated retention percentage, from 1 through 95
+     * @return the byte boundary at which rotation/retention begins
+     */
     public static long threshold(long size, long percentage) {
         return size / 100 * percentage + (size % 100) * percentage / 100;
     }
 
+    /**
+     * Finalizes active metadata and releases the ownership lock/channel even when finalization
+     * fails.
+     *
+     * @throws IOException if metadata finalization or resource release fails
+     */
     @Override
     public synchronized void close() throws IOException {
         try {

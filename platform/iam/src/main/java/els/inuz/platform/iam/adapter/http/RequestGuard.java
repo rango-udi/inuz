@@ -12,13 +12,37 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.*;
 
-/** Reads at most the configured byte limit before JSON parsing, including chunked requests. */
+/**
+ * Pre-authentication HTTP guard for the identity and GraphQL entry points.
+ *
+ * <p>It verifies operational dependencies, method, IP bucket, JSON media type and encoded byte
+ * limit before JSON parsing. The body is bounded to maximum + 1 bytes, including chunked requests.
+ * Other paths proceed to the security chain and are not implicitly authorized by this filter.
+ */
 public final class RequestGuard extends OncePerRequestFilter {
+    /**
+     * The validated positive encoded-body byte cap; it leaves integer space for one look-ahead
+     * byte.
+     */
     private final int maximum;
+
+    /** The shared process-local login/API bucket collection. */
     private final RequestLimits limits;
+
+    /** The safe error writer used before controller invocation. */
     private final HttpErrors errors;
+
+    /** The application gate for required logging and database protections. */
     private final OperationalGuard operational;
 
+    /**
+     * Binds the byte cap and shared request gates without reading a request.
+     *
+     * @param maximum the maximum JSON request bytes, at most Integer.MAX_VALUE - 1
+     * @param limits the process-local request limiter
+     * @param errors the localized HTTP failure formatter
+     * @param operational the application operational check
+     */
     public RequestGuard(
             int maximum, RequestLimits limits, HttpErrors errors, OperationalGuard operational) {
         this.maximum = maximum;
@@ -27,6 +51,11 @@ public final class RequestGuard extends OncePerRequestFilter {
         this.operational = operational;
     }
 
+    /**
+     * Checks only the listed protected paths, buffers an accepted body for synchronous parsing and
+     * passes it to the next filter. Dependency, method, rate, type and byte-limit failures are
+     * written before the chain runs.
+     */
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -66,21 +95,51 @@ public final class RequestGuard extends OncePerRequestFilter {
         }
         var wrapped =
                 new HttpServletRequestWrapper(request) {
+                    /**
+                     * Returns a fresh synchronous stream over the already bounded byte array, so
+                     * downstream parsing cannot read beyond the accepted body.
+                     *
+                     * @return a new stream positioned at the start of the accepted body
+                     */
                     public ServletInputStream getInputStream() {
                         var input = new ByteArrayInputStream(body);
                         return new ServletInputStream() {
+                            /**
+                             * Reads the next buffered byte or -1 at the end; no network read
+                             * occurs.
+                             *
+                             * @return the next unsigned byte, or -1 when exhausted
+                             */
                             public int read() {
                                 return input.read();
                             }
 
+                            /**
+                             * Reports whether the buffered input has no bytes left.
+                             *
+                             * @return true when all buffered bytes have been consumed
+                             */
                             public boolean isFinished() {
                                 return input.available() == 0;
                             }
 
+                            /**
+                             * Reports readiness for synchronous in-memory consumption.
+                             *
+                             * @return true because reading the buffer does not block
+                             */
                             public boolean isReady() {
                                 return true;
                             }
 
+                            /**
+                             * Rejects asynchronous read callbacks because this wrapper implements
+                             * synchronous body replay only.
+                             *
+                             * @param listener the unsupported asynchronous callback
+                             * @throws UnsupportedOperationException for every attempted
+                             *     registration
+                             */
                             public void setReadListener(ReadListener listener) {
                                 throw new UnsupportedOperationException(
                                         "Synchronous request body only");
@@ -88,6 +147,12 @@ public final class RequestGuard extends OncePerRequestFilter {
                         };
                     }
 
+                    /**
+                     * Decodes the bounded request bytes as UTF-8 rather than reopening the network
+                     * input.
+                     *
+                     * @return a new UTF-8 reader positioned at the start of the accepted body
+                     */
                     public BufferedReader getReader() {
                         return new BufferedReader(
                                 new InputStreamReader(
@@ -98,7 +163,12 @@ public final class RequestGuard extends OncePerRequestFilter {
         chain.doFilter(wrapped, response);
     }
 
+    /** The exact HTTP paths that require the pre-authentication body and operational checks. */
     private static final class SetPaths {
+        /**
+         * Identity POST endpoints and /graphql; authorization of all paths remains the security
+         * chain's responsibility.
+         */
         static final java.util.Set<String> PROTECTED =
                 java.util.Set.of(
                         "/graphql",

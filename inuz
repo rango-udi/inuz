@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
+# Launch the native CLI with a complete JDK 21 selected by JAVA_HOME or PATH.
+# From any directory: /path/to/inuz/inuz --settings /path/to/inuz.settings config validate
+# Requires Bash, dirname and readlink; forwards every argument without shell expansion.
+# Launch.java compiles runtime sources into memory on each invocation, then enters the CLI.
 set -euo pipefail
+# Resolve paths from this script, independently of the caller's working directory.
 root=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 java_command=java
 if [[ -n ${JAVA_HOME:-} ]]; then java_command="$JAVA_HOME/bin/java"; fi
@@ -8,6 +13,7 @@ if ! command -v "$java_command" >/dev/null 2>&1; then
     exit 3
 fi
 java_command=$(readlink -f -- "$(command -v "$java_command")")
+# Reject a JRE or another compiler version before using Java source-file launch.
 javac_command="${java_command%/*}/javac"
 if [[ ! -x "$javac_command" ]] || [[ ! $("$javac_command" -version 2>&1) =~ ^javac[[:space:]]21(\.|$) ]]; then
     printf '%s\n' '[GRADLE-ERR] INUZ-GRADLE-E0002 Required Java toolchain is unavailable. Select a complete JDK 21 using JAVA_HOME.' >&2

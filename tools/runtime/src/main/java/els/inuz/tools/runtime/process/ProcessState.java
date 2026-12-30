@@ -9,17 +9,54 @@ import java.nio.file.*;
 import java.time.Instant;
 import java.util.*;
 
-/** PID plus start instant and command identity; a recycled PID is never signalled. */
+/**
+ * Text-serialized process ownership record; PID alone never authorizes signalling another process.
+ *
+ * <p>Read with the selected project settings, then call verified before using a ProcessHandle.
+ * Verification checks live PID, start instant, user and command identity, and treats Linux zombies
+ * as stopped. The recorded artifact digest is metadata for the caller; verified does not rehash the
+ * JAR.
+ *
+ * @param pid the operating-system process ID
+ * @param started the exact process start instant used to detect PID reuse
+ * @param project the configured project name that owns this state file
+ * @param commandIdentity the expected invocation argument: an app/operation nonce or the collector
+ *     settings path
+ * @param artifactSha256 the associated JAR digest, or a hyphen when no artifact is recorded
+ */
 public record ProcessState(
         long pid, Instant started, String project, String commandIdentity, String artifactSha256) {
+    /**
+     * Creates a record without an associated artifact digest.
+     *
+     * @param pid the observed process ID
+     * @param started the observed process start instant
+     * @param project the owning project name
+     * @param commandIdentity the invocation identity argument
+     */
     public ProcessState(long pid, Instant started, String project, String commandIdentity) {
         this(pid, started, project, commandIdentity, "-");
     }
 
+    /**
+     * Copies the record with a digest of the selected artifact; it does not mutate the existing
+     * record.
+     *
+     * @param artifact the readable JAR snapshot
+     * @return a record carrying the file digest
+     * @throws IOException if the artifact cannot be read
+     */
     public ProcessState withArtifact(Path artifact) throws IOException {
         return new ProcessState(pid, started, project, commandIdentity, digest(artifact));
     }
 
+    /**
+     * Streams a file through JDK SHA-256 without loading the whole JAR into memory.
+     *
+     * @param artifact the readable artifact path
+     * @return its lower-case hexadecimal digest
+     * @throws IOException if the file cannot be read
+     */
     public static String digest(Path artifact) throws IOException {
         try {
             var digest = java.security.MessageDigest.getInstance("SHA-256");
@@ -34,6 +71,14 @@ public record ProcessState(
         }
     }
 
+    /**
+     * Captures identity metadata from a just-created child process.
+     *
+     * @param process the managed process just started by the caller
+     * @param settings the selected owning project
+     * @param identity the expected invocation argument used for later verification
+     * @return the new process record, without an artifact digest
+     */
     public static ProcessState of(Process process, Settings settings, String identity) {
         return new ProcessState(
                 process.pid(),
@@ -42,6 +87,13 @@ public record ProcessState(
                 identity);
     }
 
+    /**
+     * Writes the five-line runtime format using the protected-file utility; the caller coordinates
+     * lifecycle locking.
+     *
+     * @param file the owned state-file path
+     * @throws IOException if the state file cannot be written
+     */
     public void save(Path file) throws IOException {
         PrivateFiles.write(
                 file,
@@ -57,6 +109,15 @@ public record ProcessState(
                         + "\n");
     }
 
+    /**
+     * Loads and checks an owned five-line state file without signalling any process.
+     *
+     * @param file the expected non-symlink state path
+     * @param settings the selected project against which ownership is checked
+     * @return the parsed record, or empty when the file does not exist
+     * @throws IOException if the file cannot be read
+     * @throws RuntimeFailure if the stored shape or project identity is invalid
+     */
     public static Optional<ProcessState> read(Path file, Settings settings) throws IOException {
         PrivateFiles.noLinks(file);
         if (!Files.exists(file)) return Optional.empty();
@@ -77,6 +138,13 @@ public record ProcessState(
         }
     }
 
+    /**
+     * Obtains a handle only after verifying that a live process still matches the recorded
+     * invocation.
+     *
+     * @return the matching live handle, or empty for an absent/dead/zombie process
+     * @throws RuntimeFailure if a live PID belongs to a different or unverifiable invocation
+     */
     public Optional<ProcessHandle> verified() {
         var handle = ProcessHandle.of(pid).filter(ProcessHandle::isAlive);
         if (handle.isEmpty()) return Optional.empty();

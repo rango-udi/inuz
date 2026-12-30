@@ -14,9 +14,15 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
+/** Checks lifecycle ownership while a synthetic offline operation process is active. */
 class OperationStateTest {
+    /** JUnit-owned project/runtime directory for the synthetic child process and state records. */
     @TempDir Path directory;
 
+    /**
+     * Requires an active operation to block application lifecycle changes and rejects wrong
+     * invocation identity without terminating that process.
+     */
     @Test
     void activeDataOperationAndUnverifiedPidAreNeverStoppedByApplicationLifecycle()
             throws Exception {

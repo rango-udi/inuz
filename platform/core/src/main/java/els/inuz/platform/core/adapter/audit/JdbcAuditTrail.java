@@ -10,14 +10,34 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import java.util.UUID;
 
+/**
+ * JDBC audit adapter sharing the caller's transaction connection and transaction-local tenant
+ * setting.
+ *
+ * <p>After a successful append it restores the previous database scope. A storage failure must
+ * leave the transaction boundary so rollback clears transaction-local state; do not catch it and
+ * continue as if auditing succeeded.
+ */
 @Component
 final class JdbcAuditTrail implements AuditTrail {
+    /** The template that joins the same transaction-bound DataSource connection. */
     private final JdbcTemplate jdbc;
 
+    /**
+     * Receives the JDBC access used for tenant-scoped audit inserts.
+     *
+     * @param jdbc the template for the application transaction manager's DataSource
+     */
     JdbcAuditTrail(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Uses an untargeted conflict check because a targeted check would require read-policy
+     * access to a newly inserted global audit row.
+     */
     public void append(
             UUID eventId, String tenantId, UUID actorId, String operation, UUID resourceId) {
         if (!TransactionSynchronizationManager.isActualTransactionActive())

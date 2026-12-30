@@ -1,4 +1,5 @@
 plugins { id("inuz.java-conventions") }
+// Demonstrate a feature assembled from platform contracts, ORM, GraphQL and durable events.
 dependencies {
     implementation(project(":platform:core"))
     implementation(project(":platform:tenancy"))

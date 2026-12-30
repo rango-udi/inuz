@@ -9,7 +9,15 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
+/**
+ * Verifies real module boundaries and architectural rules, including fixtures that must fail
+ * verification.
+ */
 class ArchitectureTest {
+    /**
+     * Builds the selected application model, requires the expected platform modules and verifies
+     * that real bytecode dependencies obey the public boundaries.
+     */
     @Test
     void selectedModulesHaveValidPublicBoundaries() {
         var modules = ApplicationModules.of(SampleApplication.class);
@@ -30,6 +38,10 @@ class ArchitectureTest {
         modules.verify();
     }
 
+    /**
+     * Checks imported core bytecode to reject dependencies on other platform, feature or
+     * application modules.
+     */
     @Test
     void coreDoesNotDependOnOtherPlatformOrApplicationModules() {
         var classes = new ClassFileImporter().importPackages("els.inuz.platform.core");
@@ -48,6 +60,10 @@ class ArchitectureTest {
                 .check(classes);
     }
 
+    /**
+     * Rejects Spring/adapter coupling in domain and direct adapter/JPA/JDBC access in application
+     * code.
+     */
     @Test
     void domainAndApplicationLayersRespectTechnologyBoundaries() {
         var classes =
@@ -76,6 +92,10 @@ class ArchitectureTest {
                 .check(classes);
     }
 
+    /**
+     * Runs deliberate violations and requires verifier failures, preventing a vacuous passing
+     * architecture rule.
+     */
     @Test
     void invalidModuleAndDomainDependenciesAreActuallyRejected() {
         assertThrows(

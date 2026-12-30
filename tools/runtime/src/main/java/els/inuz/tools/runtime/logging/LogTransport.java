@@ -12,14 +12,38 @@ import java.nio.file.*;
 import java.time.Instant;
 import java.util.*;
 
-/** Bounded local frames, peer ownership checks and acknowledgement after the writer completes. */
+/**
+ * Bounded local socket protocol with peer checks and acknowledgements after collector writes.
+ *
+ * <p>Producers call sendRequired when persistence is mandatory, or send when explicit stderr
+ * fallback is allowed. The writer owns redaction; fallback prints only safe header metadata, never
+ * arbitrary producer text. Retrying must retain the same event ID. Field serialization uses
+ * DataOutputStream writeUTF bounds as well as a bounded frame; an oversized producer field may fail
+ * before the writer can truncate it. Acknowledgement does not promise survival of a power failure.
+ */
 public final class LogTransport {
+    /** Prevents construction of this static local-transport utility. */
     private LogTransport() {}
 
+    /**
+     * Selects the collector socket beside managed process state.
+     *
+     * @param settings the selected runtime directory configuration
+     * @return the logs.sock path without opening it
+     */
     public static Path socket(Settings settings) {
         return settings.path("INUZ_RUNTIME_DIR").resolve("logs.sock");
     }
 
+    /**
+     * Attempts acknowledged delivery and applies only the explicitly selected stderr fallback
+     * policy.
+     *
+     * @param settings the selected transport and failure policy
+     * @param event the producer event to send; retain its ID across retries
+     * @return true after acknowledged persistence, false after permitted stderr fallback
+     * @throws RuntimeFailure if mandatory delivery fails under stop policy
+     */
     public static boolean send(Settings settings, LogEvent event) {
         try {
             sendRequired(settings, event);
@@ -41,6 +65,14 @@ public final class LogTransport {
         }
     }
 
+    /**
+     * Connects to the local collector, writes one bounded frame and requires an OK acknowledgement
+     * before the deadline.
+     *
+     * @param settings the selected socket and acknowledgement-timeout settings
+     * @param event the non-null event whose serialized fields must fit writeUTF/frame limits
+     * @throws RuntimeFailure if connection, frame, collector or acknowledgement checks fail
+     */
     public static void sendRequired(Settings settings, LogEvent event) {
         long deadline =
                 System.nanoTime() + settings.number("INUZ_LOG_WRITE_TIMEOUT_MILLIS") * 1_000_000;
@@ -81,6 +113,10 @@ public final class LogTransport {
         }
     }
 
+    /**
+     * Writes a four-byte length followed by exactly the supplied bytes using the shared absolute
+     * monotonic deadline.
+     */
     static void frame(SocketChannel channel, byte[] bytes, long deadline) throws IOException {
         ByteBuffer length = ByteBuffer.allocate(4).putInt(bytes.length);
         length.flip();
@@ -88,6 +124,7 @@ public final class LogTransport {
         transfer(channel, ByteBuffer.wrap(bytes), true, deadline);
     }
 
+    /** Reads and validates a positive bounded frame length before allocating its payload buffer. */
     static byte[] readFrame(SocketChannel channel, int maximum, long deadline) throws IOException {
         ByteBuffer length = ByteBuffer.allocate(4);
         transfer(channel, length, false, deadline);
@@ -99,6 +136,10 @@ public final class LogTransport {
         return data.array();
     }
 
+    /**
+     * Completes one nonblocking read or write without extending the original deadline; peer closure
+     * and timeout are failures.
+     */
     private static void transfer(
             SocketChannel channel, ByteBuffer bytes, boolean write, long deadline)
             throws IOException {
@@ -110,6 +151,10 @@ public final class LogTransport {
         }
     }
 
+    /**
+     * Waits for the requested channel readiness operation only until the original monotonic
+     * deadline.
+     */
     private static void waitFor(SocketChannel channel, int operation, long deadline)
             throws IOException {
         long remaining = deadline - System.nanoTime();
@@ -121,6 +166,14 @@ public final class LogTransport {
         }
     }
 
+    /**
+     * Owns the private socket and one writer, verifies peers, handles bounded event frames and
+     * acknowledges only completed writes. It keeps at most 4,096 recent event IDs for five minutes.
+     *
+     * @param settings the validated collector configuration; only the managed collector process
+     *     should call this
+     * @throws IOException if socket, framing or writer resources cannot be used
+     */
     public static void collect(Settings settings) throws IOException {
         PrivateFiles.directory(settings.path("INUZ_RUNTIME_DIR"));
         Path socket = socket(settings);

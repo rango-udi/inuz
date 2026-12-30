@@ -12,8 +12,19 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
 
-/** Command parsing and orchestration; settings content is never interpreted as shell code. */
+/**
+ * JDK-only command entry point for settings, native lifecycle and observation operations.
+ *
+ * <p>From the repository root, {@code ./inuz help --database} explains supported administration
+ * commands without settings, and {@code ./inuz bootstrap --env --dry-run} previews configuration
+ * creation. The launcher passes the root as the first internal argument. User-facing diagnostics
+ * print registered codes and safe context, never raw exception stacks or secret setting values.
+ */
 public final class InuzCli {
+    /**
+     * The accepted top-level commands; recognized but unimplemented operations still fail
+     * explicitly.
+     */
     private static final Set<String> KNOWN =
             Set.of(
                     "help",
@@ -41,8 +52,15 @@ public final class InuzCli {
                     "clean",
                     "destroy");
 
+    /** Prevents construction of the static command dispatcher. */
     private InuzCli() {}
 
+    /**
+     * Dispatches one invocation and maps expected failures or cancellation into stable shell exit
+     * categories.
+     *
+     * @param args the source launcher's root argument followed by user CLI arguments
+     */
     public static void main(String[] args) {
         int result;
         try {
@@ -73,6 +91,16 @@ public final class InuzCli {
         if (result != 0) System.exit(result);
     }
 
+    /**
+     * Parses global settings/profile selection, handles read-only help/version paths, then
+     * validates and dispatches a supported operation.
+     *
+     * @param args the root and command arguments, without shell evaluation
+     * @param environment the environment snapshot considered under the selected file's override
+     *     policy
+     * @return the shell exit code; unsupported operations are not reported successful
+     * @throws Exception if the command cannot be completed; main maps it to a safe diagnostic
+     */
     static int execute(String[] args, Map<String, String> environment) throws Exception {
         if (args.length < 1) invalid();
         Path root = Path.of(args[0]).toAbsolutePath().normalize();
@@ -264,6 +292,10 @@ public final class InuzCli {
         return 0;
     }
 
+    /**
+     * Consumes the mutable argument list while validating command-specific options, required values
+     * and scope combinations before any lifecycle mutation.
+     */
     private static Map<String, String> parse(String command, List<String> input) {
         Map<String, Set<String>> allowed =
                 Map.ofEntries(
@@ -358,6 +390,10 @@ public final class InuzCli {
         return result;
     }
 
+    /**
+     * Lists owned app, collector and offline-operation records, applying the requested
+     * running/stopped filter without signalling processes.
+     */
     private static void processes(Settings settings, Map<String, String> options)
             throws IOException {
         for (String name : List.of("app", "collector", "operation")) {
@@ -379,6 +415,10 @@ public final class InuzCli {
         }
     }
 
+    /**
+     * Reads recognized log files and applies supported package/tag/tail filters; it does not
+     * implement follow or since behavior.
+     */
     private static void logs(Settings settings, Map<String, String> options) throws IOException {
         String owner = options.get("--package"), tag = options.get("--label");
         if (owner != null
@@ -458,6 +498,10 @@ public final class InuzCli {
         lines.forEach(System.out::println);
     }
 
+    /**
+     * Resolves controlled manual topics inside the document tree and prints the selected content
+     * without needing a running service.
+     */
     private static void docs(Path root, List<String> input) {
         Map<String, String> pages =
                 Map.ofEntries(
@@ -479,6 +523,10 @@ public final class InuzCli {
                         .resolve(input.isEmpty() ? "INDEX.md" : pages.get(input.getFirst())));
     }
 
+    /**
+     * Validates a positive bounded CLI numeric option, without echoing arbitrary argument content
+     * on failure.
+     */
     private static int positive(String value) {
         try {
             if (!value.matches("[0-9]+") || Integer.parseInt(value) < 1) invalid();
@@ -489,6 +537,10 @@ public final class InuzCli {
         }
     }
 
+    /**
+     * Prints the bundled supported command overview without requiring settings or runtime
+     * resources.
+     */
     private static void help() throws IOException {
         try (var stream = InuzCli.class.getResourceAsStream("help.txt")) {
             System.out.print(
@@ -498,6 +550,10 @@ public final class InuzCli {
         }
     }
 
+    /**
+     * Selects the requested command-group paragraphs from the same bundled help source, including
+     * database and identity commands.
+     */
     private static void filteredHelp(String group) throws IOException {
         Set<String> prefixes =
                 switch (group) {
@@ -519,10 +575,15 @@ public final class InuzCli {
         }
     }
 
+    /**
+     * Resolves a fixed key from the shared runtime bundle so help and diagnostics use the same
+     * source.
+     */
     private static String message(String key) {
         return ResourceBundle.getBundle("els.inuz.tools.runtime.messages").getString(key);
     }
 
+    /** Throws the stable invalid-command diagnostic before the command can mutate state. */
     private static void invalid() {
         throw new RuntimeFailure("INUZ-CLI-E0002", 2, "");
     }

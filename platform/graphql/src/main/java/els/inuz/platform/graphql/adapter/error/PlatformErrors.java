@@ -12,14 +12,27 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 
+/**
+ * GraphQL exception adapter returning safe localized codes/actions and trace IDs.
+ *
+ * <p>Direct business failures retain their registered code; recognized query-timeout causes receive
+ * the deadline code. Other failures receive the generic GraphQL code. The logger records code,
+ * trace and exception simple name, not the raw exception stack or SQL message.
+ */
 @Component
 final class PlatformErrors extends DataFetcherExceptionResolverAdapter {
+    /** The shared code-to-localized-text resolver. */
     private final ErrorMessages messages;
 
+    /** Receives the application's module message resolver. */
     PlatformErrors(ErrorMessages messages) {
         this.messages = messages;
     }
 
+    /**
+     * Maps the failure into one error with the field path/location from the fetching environment;
+     * BAD_REQUEST classification is GraphQL metadata, not a promise about HTTP status.
+     */
     @Override
     protected GraphQLError resolveToSingleError(Throwable ex, DataFetchingEnvironment env) {
         ErrorCode code =

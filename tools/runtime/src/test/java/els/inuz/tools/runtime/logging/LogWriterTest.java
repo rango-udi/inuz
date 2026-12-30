@@ -12,9 +12,18 @@ import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 
+/**
+ * Exercises owned file retention, encoding and redaction using isolated logs and synthetic secret
+ * values.
+ */
 class LogWriterTest {
+    /** JUnit-owned private root; no user log directory is used. */
     @TempDir Path directory;
 
+    /**
+     * Loads the current template with controlled fixture paths and selected logging-policy
+     * overrides.
+     */
     Settings settings(String changes) throws Exception {
         Path template = Path.of(System.getProperty("inuz.test.root"), "inuz.settings.template");
         String text =
@@ -32,12 +41,20 @@ class LogWriterTest {
         return Settings.load(file, template, Map.of());
     }
 
+    /**
+     * Returns recognized fixture log files for assertions without treating unrelated files as owned
+     * segments.
+     */
     List<Path> logs() throws Exception {
         try (var files = Files.walk(directory)) {
             return files.filter(p -> p.toString().endsWith(".log")).toList();
         }
     }
 
+    /**
+     * Writes a fixture event and verifies redaction, JSON escaping and the single selected
+     * source/severity tag.
+     */
     @Test
     void eventsAreRedactedEscapedAndHaveOneFlatTag() throws Exception {
         Settings settings = settings("INUZ_DB_PASSWORD=synthetic-secret");
@@ -58,6 +75,10 @@ class LogWriterTest {
         assertTrue(line.contains("\\nforged"));
     }
 
+    /**
+     * Forces rotation with one-file retention, checking owned budgets and leaving unrelated files
+     * intact.
+     */
     @Test
     void oneFileRetentionRotatesWithinTheHardCapAndPreservesUnownedFiles() throws Exception {
         Settings settings =
@@ -77,6 +98,10 @@ class LogWriterTest {
         for (Path path : logs()) assertTrue(Files.size(path) <= 1048576);
     }
 
+    /**
+     * Requires oversized multibyte text to be shortened while keeping required event headers and
+     * valid encoded content.
+     */
     @Test
     void eventTruncationPreservesHeaderAndUtf8() throws Exception {
         Settings settings = settings("INUZ_LOG_MAX_EVENT_BYTES=1024");
@@ -100,6 +125,10 @@ class LogWriterTest {
         assertTrue(line.contains("INUZ-CORE-E9999"));
     }
 
+    /**
+     * Holds one writer lock and requires a competing writer to fail instead of sharing output
+     * ownership.
+     */
     @Test
     void aSecondWriterCannotTakeOwnership() throws Exception {
         Settings settings = settings("");
@@ -110,6 +139,10 @@ class LogWriterTest {
         }
     }
 
+    /**
+     * Checks that each supported source/severity combination maps to an unambiguous flat display
+     * tag.
+     */
     @Test
     void allSourceSeverityPairsHaveDistinctTags() {
         Set<String> tags = new HashSet<>();
@@ -141,6 +174,10 @@ class LogWriterTest {
                 () -> LogEvent.create("cli", "tools.docker", "INFO", "", ""));
     }
 
+    /**
+     * Demonstrates the difference between zone-based calendar rotation and elapsed monotonic
+     * scheduling.
+     */
     @Test
     void calendarDstAndElapsedMonotonicBoundariesDiffer() throws Exception {
         Settings settings = settings("INUZ_LOG_TIME_ZONE=America/New_York");
@@ -154,6 +191,10 @@ class LogWriterTest {
         assertTrue(schedule.expired(start.minusSeconds(10), Duration.ofHours(4).toNanos() + 10));
     }
 
+    /**
+     * Exhausts a stop-policy budget and requires refusal rather than deleting previously stored
+     * segments.
+     */
     @Test
     void stopRetentionNeverDeletesExistingSegments() throws Exception {
         Settings settings =

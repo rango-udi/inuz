@@ -13,9 +13,18 @@ import java.nio.file.*;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Map;
 
+/**
+ * Uses local ephemeral sockets to verify restart-friendly listener checks without choosing a fixed
+ * deployment port.
+ */
 class PortPreflightTest {
+    /** JUnit-owned settings directory for the selected ephemeral API listener. */
     @TempDir Path directory;
 
+    /**
+     * Rejects an active listener, then closes an accepted connection and requires a server-style
+     * rebind to pass despite TCP TIME_WAIT.
+     */
     @Test
     void liveListenersAreRejectedButAClosedConnectionDoesNotPreventRestart() throws Exception {
         Settings settings;

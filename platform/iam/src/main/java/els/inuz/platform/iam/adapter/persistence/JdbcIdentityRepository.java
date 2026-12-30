@@ -7,14 +7,29 @@ import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
+/**
+ * Parameterized JDBC implementation of the identity persistence port.
+ *
+ * <p>Writes and row locks join the transaction created by IdentityService. The global control
+ * tables are used to establish identity before business data is accessed under tenant RLS.
+ */
 @Repository
 class JdbcIdentityRepository implements IdentityRepository {
+    /**
+     * The template for the same DataSource and transaction manager used by IAM and audit writes.
+     */
     private final JdbcTemplate jdbc;
 
+    /**
+     * Receives transaction-aware JDBC access to the identity tables.
+     *
+     * @param jdbc the template for the application DataSource
+     */
     JdbcIdentityRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
+    /** {@inheritDoc} */
     public Account activeAccount(String username) {
         var rows =
                 jdbc.query(
@@ -24,6 +39,7 @@ class JdbcIdentityRepository implements IdentityRepository {
         return rows.isEmpty() ? null : rows.getFirst();
     }
 
+    /** {@inheritDoc} */
     public boolean createAccount(UUID id, String username, String hash) {
         return jdbc.update(
                         "insert into iam_user(id,username,password_hash,active) values (?,?,?,true)"
@@ -34,26 +50,32 @@ class JdbcIdentityRepository implements IdentityRepository {
                 == 1;
     }
 
+    /** {@inheritDoc} */
     public boolean activeAccount(UUID id) {
         return !jdbc.queryForList("select id from iam_user where id=? and active", id).isEmpty();
     }
 
+    /** {@inheritDoc} */
     public void lockBootstrap() {
         jdbc.queryForObject("select pg_advisory_xact_lock(18720,1)", Object.class);
     }
 
+    /** {@inheritDoc} */
     public boolean tenantExists(String tenant) {
         return !jdbc.queryForList("select id from iam_tenant where id=?", tenant).isEmpty();
     }
 
+    /** {@inheritDoc} */
     public void createTenant(String tenant) {
         jdbc.update("insert into iam_tenant(id,active) values (?,true)", tenant);
     }
 
+    /** {@inheritDoc} */
     public void createRole(String tenant, String role) {
         jdbc.update("insert into iam_role(tenant_id,name) values (?,?)", tenant, role);
     }
 
+    /** {@inheritDoc} */
     public void addPermission(String tenant, String role, String permission) {
         jdbc.update(
                 "insert into iam_role_permission(tenant_id,role_name,permission) values (?,?,?)",
@@ -62,6 +84,7 @@ class JdbcIdentityRepository implements IdentityRepository {
                 permission);
     }
 
+    /** {@inheritDoc} */
     public void replaceMembership(String tenant, UUID user, String role) {
         jdbc.update(
                 "insert into iam_membership(tenant_id,user_id,active) values (?,?,true) on"
@@ -76,6 +99,7 @@ class JdbcIdentityRepository implements IdentityRepository {
                 role);
     }
 
+    /** {@inheritDoc} */
     public boolean activeMember(UUID user, String tenant) {
         return !jdbc.queryForList(
                         "select m.user_id from iam_membership m join iam_user u on u.id=m.user_id"
@@ -86,6 +110,7 @@ class JdbcIdentityRepository implements IdentityRepository {
                 .isEmpty();
     }
 
+    /** {@inheritDoc} */
     public Set<String> permissions(UUID user, String tenant) {
         return new HashSet<>(
                 jdbc.queryForList(
@@ -97,6 +122,7 @@ class JdbcIdentityRepository implements IdentityRepository {
                         tenant));
     }
 
+    /** {@inheritDoc} */
     public void createFamily(Family family) {
         jdbc.update(
                 "insert into iam_token_family(id,user_id,tenant_id,expires_at,revoked) values"
@@ -107,6 +133,7 @@ class JdbcIdentityRepository implements IdentityRepository {
                 java.sql.Timestamp.from(family.expiresAt()));
     }
 
+    /** {@inheritDoc} */
     public Optional<UUID> refreshFamily(String hash) {
         return jdbc
                 .queryForList(
@@ -117,6 +144,7 @@ class JdbcIdentityRepository implements IdentityRepository {
                 .findFirst();
     }
 
+    /** {@inheritDoc} */
     public Family lockFamily(UUID id) {
         return jdbc.queryForObject(
                 "select id,user_id,tenant_id,expires_at,revoked from iam_token_family where id=?"
@@ -131,6 +159,7 @@ class JdbcIdentityRepository implements IdentityRepository {
                 id);
     }
 
+    /** {@inheritDoc} */
     public boolean refreshUsed(String hash) {
         return Boolean.TRUE.equals(
                 jdbc.queryForObject(
@@ -139,6 +168,7 @@ class JdbcIdentityRepository implements IdentityRepository {
                         hash));
     }
 
+    /** {@inheritDoc} */
     public void addRefresh(String hash, UUID family) {
         jdbc.update(
                 "insert into iam_refresh_token(token_hash,family_id,used) values (?,?,false)",
@@ -146,14 +176,17 @@ class JdbcIdentityRepository implements IdentityRepository {
                 family);
     }
 
+    /** {@inheritDoc} */
     public void markRefreshUsed(String hash) {
         jdbc.update("update iam_refresh_token set used=true where token_hash=?", hash);
     }
 
+    /** {@inheritDoc} */
     public void revokeFamily(UUID family) {
         jdbc.update("update iam_token_family set revoked=true where id=?", family);
     }
 
+    /** {@inheritDoc} */
     public boolean activeFamily(UUID family, UUID user, String tenant) {
         return !jdbc.queryForList(
                         "select id from iam_token_family where id=? and user_id=? and tenant_id=?"

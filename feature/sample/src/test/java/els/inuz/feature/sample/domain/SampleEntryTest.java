@@ -8,7 +8,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
+/** Exercises sample-domain text/version rules without starting Spring or a database. */
 class SampleEntryTest {
+    /**
+     * Checks accepted content, invalid text and stale expected versions at the domain boundary
+     * before persistence.
+     */
     @Test
     void textBoundsAndExpectedVersionAreDomainRules() {
         assertThrows(
