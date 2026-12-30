@@ -1,3 +1,3 @@
 # Module chức năng
 
-Thư mục này dành cho chức năng được chọn để triển khai. Hiện chưa có module nghiệp vụ và không khai báo dự án Gradle trống. Xem [cách tổ chức module](../documents/design/MODULE_DESIGN.md) và [hướng dẫn khởi tạo](../documents/development/PROJECT_SETUP.md) trước khi bổ sung mã.
+`sample/` là chức năng kiểm chứng dữ liệu thuộc tenant, quyền sở hữu, phân trang, xóa mềm và sự kiện. Nó không quyết định sản phẩm đầu tiên. Xem [cách tổ chức module](../documents/design/MODULE_DESIGN.md), [hướng dẫn khởi tạo](../documents/development/PROJECT_SETUP.md) và [cách sử dụng platform](../documents/development/PLATFORM_GUIDE.md) trước khi bổ sung chức năng. Chỉ khai báo dự án Gradle có mã hoặc cấu hình cần xây dựng.

@@ -1,0 +1,7 @@
+scalar DateTime
+scalar BigDecimal
+scalar Decimal
+scalar Long
+type Money { amount: Decimal!, currency: String! }
+type UserError { code: String!, message: String!, action: String! }
+type PageInfo { hasNextPage: Boolean!, endCursor: String }

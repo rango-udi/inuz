@@ -30,6 +30,14 @@ public final class NativeDriver {
         if (Runtime.version().feature() != 21) throw new RuntimeFailure("INUZ-GRADLE-E0002", 3, "");
         settings.password("INUZ_DB");
         if (settings.bool("INUZ_DB_MIGRATE_ON_START")) unsupported();
+        for (String key : List.of("INUZ_JWT_PRIVATE_KEY_FILE", "INUZ_JWT_PUBLIC_KEY_FILE")) {
+            if (settings.get(key).isEmpty()) throw RuntimeFailure.settings("E0004", key);
+            try {
+                PrivateFiles.secret(settings.path(key));
+            } catch (IOException ex) {
+                throw RuntimeFailure.settings("E0008", key);
+            }
+        }
         if (artifact && !Files.isRegularFile(settings.path("INUZ_APP_JAR")))
             throw new RuntimeFailure("INUZ-GRADLE-E0005", 3, "INUZ_APP_JAR");
         if (!settings.get("INUZ_DB_SSL_ROOT_CERT").isEmpty()
@@ -43,7 +51,9 @@ public final class NativeDriver {
                         ? List.of("INUZ_API_PORT", "INUZ_MANAGEMENT_PORT")
                         : List.of("INUZ_API_PORT")) {
             try (var socket = new java.net.ServerSocket()) {
-                socket.setReuseAddress(false);
+                // Match the server bind semantics: closed connections in TIME_WAIT must not
+                // prevent a restart, while a live TCP listener still makes bind fail.
+                socket.setReuseAddress(true);
                 socket.bind(
                         new InetSocketAddress(
                                 settings.get("INUZ_APP_BIND_ADDRESS"), settings.integer(key)));
@@ -90,6 +100,7 @@ public final class NativeDriver {
         }
         withLock(
                 () -> {
+                    noActiveOperation();
                     var existing = state("app");
                     if (existing.isPresent() && existing.get().verified().isPresent()) {
                         if (wait) awaitReady(existing.get());
@@ -116,6 +127,7 @@ public final class NativeDriver {
                             new ProcessBuilder(
                                             java(),
                                             "-Dinuz.projectRoot=" + root,
+                                            "-Dinuz.settingsDigest=" + settings.contentDigest(),
                                             identity,
                                             "-jar",
                                             snapshot.toString(),
@@ -154,6 +166,7 @@ public final class NativeDriver {
         }
         withLock(
                 () -> {
+                    noActiveOperation();
                     settings.unchanged();
                     var app = state("app");
                     if (app.isPresent()) stopProcess(app.get(), timeout);
@@ -164,6 +177,119 @@ public final class NativeDriver {
                             Files.deleteIfExists(snapshot(app.get().commandIdentity()));
                         Files.deleteIfExists(statePath("app"));
                         Files.deleteIfExists(statePath("collector"));
+                    }
+                });
+    }
+
+    public void database(String operation, Map<String, String> options, boolean dryRun)
+            throws Exception {
+        if (!Files.isRegularFile(settings.path("INUZ_APP_JAR")))
+            throw new RuntimeFailure("INUZ-GRADLE-E0005", 3, "INUZ_APP_JAR");
+        boolean write = operation.equals("migrate") || operation.equals("identity-bootstrap");
+        settings.password(write ? "INUZ_DB_MIGRATION" : "INUZ_DB");
+        if (dryRun) {
+            System.out.println(
+                    "PLAN offline database operation "
+                            + operation
+                            + "; preserve data and settings");
+            return;
+        }
+        withLock(
+                () -> {
+                    noActiveOperation();
+                    if (write && state("app").flatMap(ProcessState::verified).isPresent())
+                        throw new RuntimeFailure("INUZ-CLI-E0011", 5, "");
+                    settings.unchanged();
+                    boolean existingCollector =
+                            state("collector").flatMap(ProcessState::verified).isPresent();
+                    ensureCollector();
+                    Path copy =
+                            settings.path("INUZ_RUNTIME_DIR")
+                                    .resolve("operation-" + UUID.randomUUID() + ".jar");
+                    String expectedDigest = ProcessState.digest(settings.path("INUZ_APP_JAR"));
+                    PrivateFiles.noLinks(copy);
+                    Files.copy(settings.path("INUZ_APP_JAR"), copy);
+                    Files.setPosixFilePermissions(
+                            copy,
+                            java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+                    if (!ProcessState.digest(copy).equals(expectedDigest)) {
+                        Files.deleteIfExists(copy);
+                        throw new RuntimeFailure("INUZ-GRADLE-E0005", 3, "INUZ_APP_JAR");
+                    }
+                    String identity = "-Dinuz.operationId=" + UUID.randomUUID();
+                    List<String> args =
+                            new ArrayList<>(
+                                    List.of(
+                                            java(),
+                                            identity,
+                                            "-Dinuz.projectRoot=" + root,
+                                            "-Dinuz.settingsDigest=" + settings.contentDigest(),
+                                            "-jar",
+                                            copy.toString(),
+                                            "--settings",
+                                            settings.file().toString(),
+                                            "--operation",
+                                            operation));
+                    if (operation.equals("identity-bootstrap"))
+                        for (String key : List.of("--username", "--password-file", "--tenant")) {
+                            args.add(key);
+                            args.add(
+                                    key.equals("--password-file")
+                                            ? Path.of(options.get(key))
+                                                    .toAbsolutePath()
+                                                    .normalize()
+                                                    .toString()
+                                            : options.get(key));
+                        }
+                    Process process = null;
+                    try {
+                        process =
+                                new ProcessBuilder(args)
+                                        .directory(root.toFile())
+                                        .inheritIO()
+                                        .start();
+                        ProcessState.of(process, settings, identity)
+                                .withArtifact(copy)
+                                .save(statePath("operation"));
+                        if (!process.waitFor(
+                                settings.integer("INUZ_START_TIMEOUT_SECONDS"), TimeUnit.SECONDS)) {
+                            process.destroy();
+                            if (!process.waitFor(
+                                    settings.integer("INUZ_STOP_TIMEOUT_SECONDS"),
+                                    TimeUnit.SECONDS))
+                                throw new RuntimeFailure("INUZ-CLI-E0007", 4, "");
+                            throw new RuntimeFailure("INUZ-CLI-E0010", 6, "");
+                        }
+                        boolean success = process.exitValue() == 0;
+                        LogTransport.send(
+                                settings,
+                                LogEvent.create(
+                                        "cli",
+                                        "tools.cli",
+                                        success ? "INFO" : "ERROR",
+                                        success ? "" : "INUZ-CLI-E0010",
+                                        "Offline database operation "
+                                                + operation
+                                                + (success ? " completed." : " failed.")));
+                        if (!success)
+                            throw new RuntimeFailure(
+                                    operation.equals("identity-bootstrap")
+                                            ? "INUZ-CLI-E0012"
+                                            : "INUZ-CLI-E0010",
+                                    operation.equals("identity-bootstrap") ? 1 : 6,
+                                    "");
+                    } finally {
+                        if (process == null || !process.isAlive()) {
+                            Files.deleteIfExists(copy);
+                            Files.deleteIfExists(statePath("operation"));
+                            if (!existingCollector) {
+                                var collector = state("collector");
+                                if (collector.isPresent())
+                                    stopProcess(
+                                            collector.get(),
+                                            settings.integer("INUZ_STOP_TIMEOUT_SECONDS"));
+                            }
+                        }
                     }
                 });
     }
@@ -241,6 +367,7 @@ public final class NativeDriver {
         Process process =
                 new ProcessBuilder(
                                 java(),
+                                "-Dinuz.settingsDigest=" + settings.contentDigest(),
                                 "--source",
                                 "21",
                                 root.resolve("tools/launcher/Launch.java").toString(),
@@ -269,6 +396,11 @@ public final class NativeDriver {
         }
         if (process.isAlive()) process.destroy();
         throw new RuntimeFailure("INUZ-LOGGING-E0006", 3, "");
+    }
+
+    private void noActiveOperation() throws IOException {
+        if (state("operation").flatMap(ProcessState::verified).isPresent())
+            throw new RuntimeFailure("INUZ-CLI-E0013", 5, "operation");
     }
 
     private Path snapshot(String identity) {

@@ -571,6 +571,8 @@ Chạy các bước kiểm tra trước khi bootstrap hoặc start. Lệnh chỉ
 
 Lệnh cung cấp các thao tác kiểm tra và quản lý thay đổi cấu trúc hoặc dữ liệu cơ sở dữ liệu (migration). Khi sử dụng Flyway, `migrate` áp dụng các thay đổi mới theo lịch sử đã ghi nhận; kiểm tra môi trường đích, phiên bản và điều kiện sao lưu theo [quy tắc vận hành dữ liệu](OPERATIONS_AND_TESTING.md#sao-lưu-và-phục-hồi). `rollback` chỉ được thực hiện nếu dự án có bản chuyển đổi bù hoặc quy trình phục hồi được kiểm soát; không giả định mọi thay đổi đều có thể đảo ngược.
 
+Phần triển khai nền tảng nhận `status`, `info`, `migrate` và `--dry-run`. `status` và `info` báo số bản đã áp dụng và đang chờ; không in thông tin xác thực. `migrate` chỉ cho phép cài đặt đầu hoặc bộ migration đã áp dụng đầy đủ, yêu cầu ứng dụng thuộc quyền quản lý đã dừng và dùng tài khoản migration riêng. Khi lịch sử đã có bản áp dụng nhưng còn bản chờ, lệnh từ chối cho tới khi có quy trình nâng cấp và sao lưu. `rollback` chưa được hỗ trợ.
+
 **Cú pháp**
 
 ```sh
@@ -648,6 +650,18 @@ Cả `--db` và `--file <path>` đều bắt buộc. Không hỗ trợ phục h�
 
 
 Phục hồi phải xác minh đích, khả năng tương thích và bản sao lưu của dữ liệu hiện tại trước khi ghi. Không thực hiện khi dịch vụ khác còn ghi dữ liệu vào đích. Quy tắc bảo toàn dữ liệu và kiểm tra sau phục hồi được nêu tại [vận hành dữ liệu](OPERATIONS_AND_TESTING.md#sao-lưu-và-phục-hồi).
+
+### `iam` — Khởi tạo chủ tenant
+
+Lệnh cung cấp bước cấp danh tính đầu tiên cho một tenant chưa có, sau khi đã áp dụng migration. Ứng dụng thuộc quyền quản lý phải dừng. Lệnh dùng JAR trong tiến trình không mở HTTP và tài khoản migration của tệp cấu hình đã chọn; không tự tạo hoặc đổi tài khoản PostgreSQL.
+
+```sh
+./inuz iam bootstrap --tenant <id> --username <name> --password-file <path> [--dry-run]
+```
+
+`--tenant` là mã tổ chức; chế độ một tenant yêu cầu khớp `INUZ_FIXED_TENANT_ID`. `--username` dùng từ 3 đến 128 ký tự chữ cái, số, dấu chấm, gạch dưới, `@` hoặc gạch ngang và bắt đầu bằng chữ cái hoặc số. `--password-file` trỏ tới tệp một dòng chỉ chủ sở hữu được đọc và ghi. Không truyền mật khẩu trực tiếp. `--dry-run` chỉ trình bày kế hoạch, không tạo dữ liệu hoặc trạng thái vận hành.
+
+Thao tác tạo tài khoản, tenant, vai trò và quyền trong cùng giao dịch; từ chối tenant hoặc tên tài khoản đã có. Không ghi đè mật khẩu, sửa thành viên cũ hay tự tăng quyền. Quyền của các vai trò và bước quản lý thành viên sau đó được nêu tại [hướng dẫn platform](../development/PLATFORM_GUIDE.md). Đây không phải lệnh đăng ký tài khoản không cần quyền vận hành.
 
 ## Lệnh bảo trì
 

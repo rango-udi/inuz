@@ -1,0 +1,4 @@
+type Query { foundationStatus: String! }
+
+# Selected feature modules supply the actual mutation fields.
+type Mutation

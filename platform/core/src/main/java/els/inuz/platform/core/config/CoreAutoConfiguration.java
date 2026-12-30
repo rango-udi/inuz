@@ -1,0 +1,10 @@
+package els.inuz.platform.core.config;
+
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
+import org.springframework.context.annotation.ComponentScan;
+
+@AutoConfiguration
+@ComponentScan("els.inuz.platform.core")
+@EntityScan("els.inuz.platform.core")
+public class CoreAutoConfiguration {}

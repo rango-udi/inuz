@@ -1,0 +1,74 @@
+package els.inuz.app.sample;
+
+import els.inuz.tools.runtime.*;
+
+import org.flywaydb.core.Flyway;
+
+import java.sql.*;
+import java.util.*;
+
+/** Explicit offline migration; only this operation uses the migration account for schema changes. */
+final class DatabaseOperations {
+    private DatabaseOperations() {}
+
+    static void execute(Settings settings, String operation) {
+        boolean migrate = operation.equals("migrate");
+        String role = settings.get("INUZ_DB_USER");
+        if (!role.matches("[a-zA-Z_][a-zA-Z0-9_]{0,62}"))
+            throw RuntimeFailure.settings("E0003", "INUZ_DB_USER");
+        var properties = ApplicationSettings.properties(settings);
+        String url = properties.get("spring.datasource.url").toString();
+        var jdbc = new Properties();
+        jdbc.setProperty("user", settings.get(migrate ? "INUZ_DB_MIGRATION_USER" : "INUZ_DB_USER"));
+        jdbc.setProperty("password", settings.password(migrate ? "INUZ_DB_MIGRATION" : "INUZ_DB"));
+        jdbc.setProperty("sslmode", settings.get("INUZ_DB_SSL_MODE"));
+        jdbc.setProperty("connectTimeout", settings.get("INUZ_DB_CONNECT_TIMEOUT_SECONDS"));
+        if (!settings.get("INUZ_DB_SSL_ROOT_CERT").isEmpty())
+            jdbc.setProperty("sslrootcert", settings.path("INUZ_DB_SSL_ROOT_CERT").toString());
+        try (var connection = DriverManager.getConnection(url, jdbc)) {
+            var dataSource =
+                    new org.springframework.jdbc.datasource.SingleConnectionDataSource(
+                            connection, true);
+            var flyway =
+                    Flyway.configure()
+                            .dataSource(dataSource)
+                            .defaultSchema("inuz")
+                            .schemas("inuz")
+                            .createSchemas(migrate)
+                            .locations(
+                                    "classpath:db/migration/platform/core",
+                                    "classpath:db/migration/platform/iam",
+                                    "classpath:db/migration/feature/sample",
+                                    "classpath:db/migration/app/sample")
+                            .placeholders(Map.of("appRole", role))
+                            .cleanDisabled(true)
+                            .load();
+            if (migrate) {
+                // Only initial installation or a fully applied set is supported until
+                // backup/upgrade preflight exists.
+                if (flyway.info().applied().length > 0 && flyway.info().pending().length > 0)
+                    throw new RuntimeFailure("INUZ-CLI-E0003", 3, "");
+                settings.unchanged();
+                flyway.migrate();
+                try (var statement = connection.createStatement()) {
+                    statement.execute(
+                            "GRANT USAGE ON SCHEMA inuz TO " + (char) 34 + role + (char) 34);
+                    statement.execute(
+                            "GRANT SELECT ON inuz.flyway_schema_history TO "
+                                    + (char) 34
+                                    + role
+                                    + (char) 34);
+                }
+            }
+            System.out.println(
+                    "Database migrations: applied="
+                            + flyway.info().applied().length
+                            + ", pending="
+                            + flyway.info().pending().length);
+        } catch (RuntimeFailure ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new RuntimeFailure("INUZ-CLI-E0010", 6, "");
+        }
+    }
+}

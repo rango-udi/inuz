@@ -26,6 +26,7 @@ public final class InuzCli {
                     "ps",
                     "logs",
                     "db",
+                    "iam",
                     "backup",
                     "restore",
                     "update",
@@ -51,7 +52,9 @@ public final class InuzCli {
             result = e.exitCode();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            System.err.println("[CLI-WARN] INUZ-CLI-W0002 Operation was cancelled.");
+            System.err.println(
+                    "[CLI-WARN] INUZ-CLI-W0002 Operation cancellation was requested. Inspect"
+                        + " managed processes and confirm the result before retrying.");
             result = 5;
         } catch (Exception e) {
             System.err.println(
@@ -80,6 +83,9 @@ public final class InuzCli {
         if (command.equals("__collector")) {
             if (input.size() != 1) invalid();
             Settings selected = Settings.load(Path.of(input.getFirst()), template, environment);
+            String expectedDigest = System.getProperty("inuz.settingsDigest");
+            if (expectedDigest != null && !expectedDigest.equals(selected.contentDigest()))
+                throw new RuntimeFailure("INUZ-SETTINGS-E0007", 5, "");
             Thread main = Thread.currentThread();
             Runtime.getRuntime()
                     .addShutdownHook(
@@ -243,6 +249,8 @@ public final class InuzCli {
             }
             case "ps" -> processes(settings, options);
             case "logs" -> logs(settings, options);
+            case "db" -> driver.database(sub, options, dry);
+            case "iam" -> driver.database("identity-bootstrap", options, dry);
             default -> throw new RuntimeFailure("INUZ-CLI-E0003", 3, "");
         }
         return 0;
@@ -253,6 +261,10 @@ public final class InuzCli {
                 Map.ofEntries(
                         Map.entry("env", Set.of("--app", "--db")),
                         Map.entry("config", Set.of()),
+                        Map.entry("db", Set.of("--dry-run")),
+                        Map.entry(
+                                "iam",
+                                Set.of("--username", "--password-file", "--tenant", "--dry-run")),
                         Map.entry("validate", Set.of("--env", "--all", "--docker")),
                         Map.entry(
                                 "bootstrap",
@@ -288,11 +300,26 @@ public final class InuzCli {
                     .contains(sub)) invalid();
             result.put("sub", sub);
         }
+        if (command.equals("db") || command.equals("iam")) {
+            if (args.isEmpty()) invalid();
+            String sub = args.removeFirst();
+            if (!(command.equals("db") ? Set.of("status", "info", "migrate") : Set.of("bootstrap"))
+                    .contains(sub)) throw new RuntimeFailure("INUZ-CLI-E0003", 3, "");
+            result.put("sub", sub);
+        }
         while (!args.isEmpty()) {
             String option = args.removeFirst();
             if (!allowed.get(command).contains(option) || result.containsKey(option)) invalid();
             String value = "true";
-            if (Set.of("--timeout", "--tail", "--package", "--label").contains(option)) {
+            if (Set.of(
+                            "--timeout",
+                            "--tail",
+                            "--package",
+                            "--label",
+                            "--username",
+                            "--password-file",
+                            "--tenant")
+                    .contains(option)) {
                 if (args.isEmpty() || args.getFirst().startsWith("--")) invalid();
                 value = args.removeFirst();
             }
@@ -316,12 +343,16 @@ public final class InuzCli {
                 && (result.containsKey("--env") || result.containsKey("--build"))) invalid();
         if (result.containsKey("--timeout")) positive(result.get("--timeout"));
         if (result.containsKey("--tail")) positive(result.get("--tail"));
+        if (command.equals("iam")
+                && !result.keySet()
+                        .containsAll(Set.of("--username", "--password-file", "--tenant")))
+            invalid();
         return result;
     }
 
     private static void processes(Settings settings, Map<String, String> options)
             throws IOException {
-        for (String name : List.of("app", "collector")) {
+        for (String name : List.of("app", "collector", "operation")) {
             var state =
                     ProcessState.read(
                             settings.path("INUZ_RUNTIME_DIR").resolve(name + ".process"), settings);
@@ -460,14 +491,11 @@ public final class InuzCli {
     }
 
     private static void filteredHelp(String group) throws IOException {
-        if (group.equals("--database")) {
-            System.out.println(message("help.databaseUnavailable"));
-            return;
-        }
         Set<String> prefixes =
                 switch (group) {
                     case "--lifecycle" -> Set.of("Bootstrap:", "Native lifecycle:");
                     case "--monitoring" -> Set.of("Observation:");
+                    case "--database" -> Set.of("Database:", "Identity:");
                     default -> Set.of("Configuration:", "Preflight:");
                 };
         try (var stream = InuzCli.class.getResourceAsStream("help.txt")) {

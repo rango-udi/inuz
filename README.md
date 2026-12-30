@@ -15,7 +15,7 @@ Cần Bash và JDK 21 đầy đủ. Khởi tạo cấu hình cục bộ rồi ki
 ./gradlew test :app:sample:bootJar
 ```
 
-Đọc [hướng dẫn khởi tạo và chạy trực tiếp](documents/development/PROJECT_SETUP.md) để chuẩn bị PostgreSQL, thông tin kết nối và sử dụng `start --app --wait`. Khung đã có CLI, cấu hình tập trung và bộ ghi nhật ký dạng tệp dùng chung; xác thực, cô lập tenant và bộ điều khiển Docker vẫn thuộc phần cần xây tiếp. API GraphQL hiện giữ đóng.
+Đọc [hướng dẫn khởi tạo và chạy trực tiếp](documents/development/PROJECT_SETUP.md) để chuẩn bị PostgreSQL, thông tin kết nối và sử dụng `start --app --wait`. Khung đã có CLI, cấu hình tập trung, ghi nhật ký dạng tệp và phần lõi platform. Sau khi tạo cấu trúc dữ liệu và chủ tenant, ứng dụng xác thực bằng JWT, kiểm tra quyền và truy cập dữ liệu mẫu qua GraphQL với PostgreSQL RLS. Xem [hướng dẫn platform](documents/development/PLATFORM_GUIDE.md) về migration, khóa, tài khoản và API. Bộ điều khiển Docker tiếp tục thuộc phần chưa triển khai.
 
 ## Tài liệu
 

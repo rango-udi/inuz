@@ -2,6 +2,8 @@
 # Copy to inuz.settings only when that file is absent; do not overwrite user configuration.
 # UTF-8 KEY=VALUE, one key per line, first = separates the value. Leading/trailing whitespace is trimmed.
 # Full-line # comments only. No quotes, escape sequences, substitutions, includes, or executable expressions.
+# All *_SECONDS and *_MILLIS values are integers from 1 to 2147483647.
+# GraphQL query-byte and page-size limits are integers from 1 to 2147483646.
 # Empty secret values are intentionally unset. Required secrets/resources must be supplied before startup.
 # Paths are relative to this settings file unless absolute. Do not commit inuz.settings.
 # See documents/operations/SETTINGS.md and LOGGING.md for validation, inheritance, and lifecycle rules.
@@ -137,6 +139,10 @@ INUZ_TENANCY_MODE=single
 # Nonempty fixed tenant identifier required in single mode; ignored as a selection source in multi mode.
 INUZ_FIXED_TENANT_ID=local
 
+# Allow public account registration: true or false. false by default. Registration creates an identity only,
+# never a tenant or membership. An authorized owner must grant membership through /iam/members.
+INUZ_IAM_REGISTRATION_ENABLED=false
+
 # Authentication mode for the foundation: internal_jwt. External OIDC requires a separately documented provider configuration.
 INUZ_AUTH_MODE=internal_jwt
 
@@ -191,7 +197,8 @@ INUZ_GRAPHQL_MAX_COMPLEXITY=200
 # Positive maximum page size. Reject oversized requests rather than silently expanding the limit.
 INUZ_GRAPHQL_MAX_PAGE_SIZE=100
 
-# Positive GraphQL execution deadline in seconds; cancellation must not report a failed write as successful.
+# GraphQL execution deadline in seconds, from 1 to 2147483, within PostgreSQL's millisecond statement-timeout range.
+# Cancellation must not report a failed write as successful.
 INUZ_GRAPHQL_TIMEOUT_SECONDS=30
 
 # Positive maximum encoded GraphQL request/query size in bytes, checked before expensive parsing; default is 64 KiB.
@@ -237,7 +244,7 @@ INUZ_LOG_OVERWRITE_THRESHOLD_PERCENT=95
 # Budget action: overwrite_oldest or stop. overwrite_oldest removes whole oldest closed owned segments; it never edits part of a JSON line.
 INUZ_LOG_RETENTION_MODE=overwrite_oldest
 
-# Maximum encoded event size including newline, in bytes. Preserve header/code and mark message truncation. Must fit the smallest configured threshold and reserved headroom.
+# Maximum encoded event size including newline, from 1 to 2147483647 bytes. Preserve header/code and mark message truncation. Must fit the smallest configured threshold and reserved headroom.
 INUZ_LOG_MAX_EVENT_BYTES=16384
 
 # If persistent file logging cannot continue: stop or stderr. stop rejects readiness/new work with a safe diagnostic; stderr explicitly reports loss of file persistence.

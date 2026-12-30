@@ -7,8 +7,6 @@ import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import javax.sql.DataSource;
-
 @Configuration(proxyBeanMethods = false)
 public class FoundationHealth {
     @Bean
@@ -33,30 +31,8 @@ public class FoundationHealth {
     }
 
     @Bean
-    HealthIndicator dbAccessHealthIndicator(DataSource source, Settings settings) {
-        return () -> {
-            try (var connection = source.getConnection();
-                    var statement =
-                            connection.prepareStatement(
-                                    "select r.rolsuper, r.rolbypassrls, pg_has_role(current_user,"
-                                        + " ?, 'MEMBER'), exists (select 1 from pg_tables where"
-                                        + " schemaname not like 'pg_%' and schemaname <>"
-                                        + " 'information_schema' and tableowner=current_user) from"
-                                        + " pg_roles r where r.rolname=current_user")) {
-                statement.setString(1, settings.get("INUZ_DB_MIGRATION_USER"));
-                statement.setQueryTimeout(settings.integer("INUZ_DB_CONNECT_TIMEOUT_SECONDS"));
-                try (var result = statement.executeQuery()) {
-                    if (!result.next()
-                            || result.getBoolean(1)
-                            || result.getBoolean(2)
-                            || result.getBoolean(3)
-                            || result.getBoolean(4)) return Health.down().build();
-                }
-                return Health.up().build();
-            } catch (Exception e) {
-                return Health.down().build();
-            }
-        };
+    HealthIndicator dbAccessHealthIndicator(DatabaseAccessPolicy policy) {
+        return () -> policy.ready() ? Health.up().build() : Health.down().build();
     }
 
     @Bean

@@ -4,6 +4,7 @@
 
 | Nhu cầu | Tài liệu |
 |---|---|
+| Sử dụng IAM, quyền và dữ liệu theo tenant | [Phần lõi platform](PLATFORM_GUIDE.md) |
 | Khởi tạo, kiểm thử và chạy khung trực tiếp | [Khởi tạo và chạy khung dự án](PROJECT_SETUP.md) |
 | Xác định mục tiêu sửa đổi, giới hạn độ phức tạp và cách kiểm chứng | [Nguyên tắc phát triển và bảo trì mã nguồn](DEVELOPMENT_GUIDE.md) |
 | Đặt tên và tổ chức lớp Java | [Quy ước mã nguồn Java](CODE_CONVENTIONS.md) |

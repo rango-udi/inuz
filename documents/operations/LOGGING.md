@@ -38,7 +38,7 @@ Một luồng có thể gồm nhiều tệp do chuyển kỳ theo thời gian ho
 | `INUZ_LOG_MAX_FILES_PER_STREAM` | Số tệp được giữ, số nguyên dương; tính cả tệp đang ghi. |
 | `INUZ_LOG_OVERWRITE_THRESHOLD_PERCENT` | Số nguyên từ 1 đến 95; áp dụng cho dung lượng một tệp, hạn mức một luồng và hạn mức toàn cục. |
 | `INUZ_LOG_RETENTION_MODE` | `overwrite_oldest` xóa tệp cũ đã đóng để giải phóng dung lượng; `stop` từ chối ghi khi không còn dung lượng được phép sử dụng. |
-| `INUZ_LOG_MAX_EVENT_BYTES` | Giới hạn byte của một sự kiện đã mã hóa, kể cả xuống dòng. Phải vừa cả ngưỡng ghi và phần dung lượng dự phòng nhỏ nhất. |
+| `INUZ_LOG_MAX_EVENT_BYTES` | Giới hạn byte của một sự kiện đã mã hóa, kể cả xuống dòng; số nguyên từ 1 đến 2147483647. Phải vừa cả ngưỡng ghi và phần dung lượng dự phòng nhỏ nhất. |
 
 Với dung lượng tối đa `M` và tỷ lệ `P`, ngưỡng bắt đầu tách hoặc xóa tệp cũ là `floor(M × P / 100)`. Bộ ghi kiểm tra trước khi ghi toàn bộ sự kiện. Nếu kích thước dự kiến chạm hoặc vượt ngưỡng của tệp, nó đóng tệp hiện tại và tạo tệp mới. Tệp rỗng được nhận sự kiện có kích thước vừa bằng ngưỡng để tránh liên tục tạo tệp mới mà không ghi được. Giới hạn dung lượng tối đa vẫn phải được kiểm tra trước mọi lần ghi.
 

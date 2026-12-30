@@ -90,6 +90,8 @@ moduleGroups.forEach { (group, modules) ->
 }
 ```
 
+Định danh thành phần trong Gradle gồm nhóm và tên dự án, độc lập với tên tệp JAR. Mã xây dựng dùng nhóm `els.inuz.platform`, `els.inuz.feature`, `els.inuz.app` hoặc `els.inuz.tools` theo vị trí dự án. Nhờ đó, `app/sample` và `feature/sample` không bị nhận là cùng một thành phần. Quy ước tọa độ xuất bản trong bảng là đích của quy trình phát hành sau này; khi có quy trình đó, cấu hình rõ nhóm `els.inuz` và tên gói có cả nhóm lẫn tên module, không suy ra từ tên dự án cuối cùng.
+
 Spring Modulith nhận diện module từ các gói con trực tiếp của gói chứa lớp `@SpringBootApplication`. Việc nhận diện này dùng cho mô hình module và kiểm tra phụ thuộc, không thay thế việc Spring đăng ký bean, entity, repository hoặc tài nguyên GraphQL và Flyway. Vì module của Inuz nằm dưới els.inuz.platform và els.inuz.feature, lớp khởi chạy của mỗi ứng dụng khai báo thêm hai gói gốc này bằng thuộc tính additionalPackages của @Modulithic, và bật useFullyQualifiedModuleNames để hai module cùng tên ở hai nhóm khác nhau không trùng định danh [5](https://docs.spring.io/spring-modulith/docs/2.0.10/api/org/springframework/modulith/Modulithic.html).
 
 Các module được ứng dụng chọn thông qua cấu hình build và đăng ký thành phần theo [cách ghép module](MODULE_DESIGN.md#ghép-module-thành-một-ứng-dụng). Kiểm tra cả mô hình module và việc khởi chạy ứng dụng thực tế.
