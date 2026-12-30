@@ -10,7 +10,7 @@
 ## Nội dung và phạm vi ảnh hưởng
 
 <!-- Giải thích trước/sau, thành phần và hợp đồng/dữ liệu/cấu hình bị ảnh hưởng. -->
-<!-- Ghi phiên bản bản cập nhật và liên kết bản ghi nếu có; phân biệt với phiên bản phần mềm. -->
+<!-- Ghi đủ số thứ tự và phiên bản bản cập nhật (no._A.B.C.D), kèm liên kết bản ghi nếu có; phân biệt với phiên bản phần mềm A.B.C.D. -->
 <!-- Thời điểm kiểm chứng/quyết định cần ghi rõ ý nghĩa và múi giờ; không chép lại thời gian GitHub đã lưu. -->
 <!-- Nêu tương thích, cách áp dụng hoặc phục hồi khi thay đổi cần những thông tin đó. -->
 

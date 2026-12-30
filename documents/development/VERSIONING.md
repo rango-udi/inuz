@@ -8,7 +8,27 @@ Phiên bản của Inuz sử dụng bốn thành phần số nguyên không âm,
 <major rework / announcement release>.<major release / major update / new feature>.<QoL / regular update>.<minor fix / hot fix>
 ```
 
-Dạng giá trị là `A.B.C.D`. Mỗi nhóm thuật ngữ trong cấu trúc trên tương ứng với một thành phần số; dấu gạch chéo phân cách các loại thay đổi thuộc cùng một cấp, không phải điều kiện yêu cầu thực hiện đồng thời các loại thay đổi. Quy tắc này áp dụng cho phiên bản phần mềm Inuz và phiên bản của [bản cập nhật](../records/updates/INDEX.md). Phiên bản phần mềm được quản lý độc lập với phiên bản bản cập nhật. Các loại bản ghi khác sử dụng phiên bản của bản cập nhật liên quan theo [quy tắc quản lý bản ghi](../writing/RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật). Phiên bản công nghệ bên ngoài, thư viện phụ thuộc, schema dữ liệu và tệp thay đổi cấu trúc cơ sở dữ liệu (migration) tuân theo quy ước của thành phần quản lý phiên bản đó.
+Dạng giá trị là `A.B.C.D`. Mỗi nhóm thuật ngữ trong cấu trúc trên tương ứng với một thành phần số; dấu gạch chéo phân cách các loại thay đổi thuộc cùng một cấp, không phải điều kiện yêu cầu thực hiện đồng thời các loại thay đổi. Quy tắc này áp dụng cho phiên bản phần mềm Inuz và phần phiên bản của [bản cập nhật](../records/updates/INDEX.md). Tài liệu phiên bản thêm số thứ tự ở đầu thành `no._A.B.C.D` theo phần dưới; phiên bản phần mềm tiếp tục dùng `A.B.C.D` và được quản lý độc lập. Các loại bản ghi khác sử dụng số thứ tự và phiên bản của bản cập nhật liên quan theo [quy tắc quản lý bản ghi](../writing/RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật). Phiên bản công nghệ bên ngoài, thư viện phụ thuộc, schema dữ liệu và tệp thay đổi cấu trúc cơ sở dữ liệu (migration) tuân theo quy ước của thành phần quản lý phiên bản đó.
+
+## Số thứ tự của tài liệu phiên bản
+
+Định danh đầy đủ của một đợt cập nhật dùng cú pháp `[no.]_{version}`, trong đó `no.` là số thứ tự và `version` là giá trị `A.B.C.D`. Dấu ngoặc vuông, ngoặc nhọn và dấu chấm trong ký hiệu `no.` chỉ dùng để giải thích, không ghi vào giá trị thật. Ví dụ, `23_0.3.3.0` gồm số thứ tự `23` và phiên bản bản cập nhật `0.3.3.0`.
+
+Số thứ tự là số nguyên dương, bắt đầu từ `1`, không thêm số `0` ở đầu. Mỗi đợt cập nhật có một số duy nhất trong toàn bộ chuỗi tài liệu; [danh mục updates](../records/updates/INDEX.md) là nơi đối chiếu số với phiên bản và các bản ghi liên quan. Đợt mới nhận số lớn nhất đã cấp cộng một. Số đã công bố được giữ nguyên, không tái sử dụng, không đánh lại khi sắp xếp danh mục hoặc đổi cấp phiên bản. Khi A, B, C hoặc D tăng và các thành phần phía sau trở về 0, số thứ tự vẫn tiếp tục tăng.
+
+Kế hoạch, checklist, ghi chú, bản ghi lỗi, báo cáo và bản ghi phát hành thuộc cùng đợt dùng nguyên cặp `no._A.B.C.D` của bản cập nhật trong `updates/`. Không cấp số riêng theo thư mục, từng tài liệu, PR hoặc commit. Bổ sung một tài liệu liên quan không làm tăng số thứ tự của đợt đó. Tên tệp và phần thông tin phiên bản của bản ghi đều ghi cặp đầy đủ theo [quy tắc đặt tên](../writing/RECORDS_GUIDE.md#tên-tệp-thời-điểm-và-phiên-bản).
+
+Ví dụ minh họa một đợt có ba loại bản ghi:
+
+```text
+updates/23_0.3.3.0_30122026_version-sequence.md
+plans/23_0.3.3.0_30122026_version-sequence-plan.md
+notes/23_0.3.3.0_30122026_version-sequence-review.md
+```
+
+Đây là ví dụ cách đặt tên; không yêu cầu mỗi đợt phải có đủ ba loại tài liệu. Cả ba cùng ghi `Phiên bản: 23_0.3.3.0`; ngày và chủ đề thuộc nội dung của từng bản ghi. Nếu đợt kế tiếp là bản sửa nhỏ, định danh có thể là `24_0.3.3.1`; không suy ra phần `A.B.C.D` từ số thứ tự.
+
+Số thứ tự phục vụ tra cứu tài liệu, không được thêm vào `inuzVersion`, tọa độ thư viện hoặc tên phiên bản phần mềm trong cấu hình build. Một bản ghi phát hành vẫn có định danh tài liệu theo đợt cập nhật và ghi riêng phiên bản phần mềm được phát hành.
 
 ## Ý nghĩa của từng thành phần
 
@@ -60,7 +80,7 @@ Việc chọn cấp phiên bản không thay thế đánh giá tương thích AP
 
 ## Áp dụng và bảo toàn lịch sử
 
-Phiên bản phần mềm và chuỗi bản cập nhật trong `updates/` được tăng độc lập theo quy tắc trên. Mỗi bản cập nhật mới có phiên bản lớn hơn bản cập nhật trước. Kế hoạch, danh sách công việc, ghi chú, bản ghi lỗi, báo cáo và bản ghi phát hành dùng đúng bốn thành phần số của bản cập nhật mà chúng liên quan; không tăng phiên bản riêng cho từng loại bản ghi. Ghi phiên bản nhất quán trong tên tệp và phần thông tin của bản ghi, hoặc trong cấu hình nguồn và thông tin phát hành đối với phần mềm. [Quy tắc phiên bản theo bản cập nhật](../writing/RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật) mô tả cách xác định và liên kết các bản ghi. Không suy ra phiên bản phần mềm từ phiên bản bản cập nhật hoặc ngược lại.
+Phiên bản phần mềm và chuỗi bản cập nhật trong `updates/` được tăng độc lập theo quy tắc trên. Mỗi bản cập nhật mới có số thứ tự lớn hơn số đã cấp và phần `A.B.C.D` lớn hơn phiên bản bản cập nhật trước. Kế hoạch, danh sách công việc, ghi chú, bản ghi lỗi, báo cáo và bản ghi phát hành dùng cùng cặp số thứ tự và phiên bản của bản cập nhật mà chúng liên quan; không tăng riêng cho từng loại bản ghi. Ghi cặp đầy đủ nhất quán trong tên tệp và phần thông tin của bản ghi; phần mềm tiếp tục ghi `A.B.C.D` trong cấu hình nguồn và thông tin phát hành. [Quy tắc phiên bản theo bản cập nhật](../writing/RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật) mô tả cách xác định và liên kết các bản ghi. Không suy ra phiên bản phần mềm từ phiên bản bản cập nhật hoặc ngược lại.
 
 Giữ nguyên tên, phiên bản, tag, nội dung và dấu vân tay của bản ghi hoặc bản phát hành đã công bố, trừ các ngoại lệ được chủ dự án chấp thuận theo [quy tắc bảo toàn lịch sử](../writing/RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính). Áp dụng quy tắc hiện hành khi xác định phiên bản tiếp theo; ghi nhận đính chính theo [quy tắc tính bất biến](../writing/RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính) thay vì đổi số phiên bản lịch sử.
 

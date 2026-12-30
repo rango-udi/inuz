@@ -111,6 +111,8 @@ Khi dùng cấu trúc trên cho PR thực tế, thay phần kiểm chứng bằn
 
 Phiên bản trong PR phải ghi rõ là phiên bản bản cập nhật hay phiên bản phần mềm. Liên kết tới [bản cập nhật](../records/updates/INDEX.md) để tra cứu lý do, kết quả và bằng chứng; không chép lại toàn bộ bản ghi. PR không phải bản phát hành phần mềm. Nếu nhiều PR cùng thực hiện một đợt cập nhật, nêu phần công việc của từng PR và dùng các liên kết để xác định kết quả còn thiếu; không sửa bản ghi đã hợp nhất để bổ sung kết quả mới.
 
+Định danh tài liệu ghi đủ tiền tố số thứ tự theo [quy tắc phiên bản](VERSIONING.md#số-thứ-tự-của-tài-liệu-phiên-bản), ví dụ `23_0.3.3.0`; kế hoạch, ghi chú và bản ghi khác của cùng đợt dùng cùng cặp. Số PR và số commit không phải số thứ tự tài liệu. Phiên bản phần mềm vẫn ghi riêng dạng `A.B.C.D`.
+
 GitHub lưu thời điểm tạo, cập nhật, đóng issue và hợp nhất PR; Git lưu thời điểm commit. Dùng các mốc đó để tra cứu thao tác đã xảy ra, không yêu cầu gõ lại chúng trong mỗi mô tả hoặc tiêu đề. Khi nêu thời gian kiểm chứng, thời hạn hay quyết định trong văn bản, ghi rõ đó là loại mốc nào; dùng `hh:mm:ss dd/mm/yyyy UTC+07:00` cho thời điểm, hoặc ngày kèm múi giờ khi chỉ xác định đến ngày. Mốc dự kiến phải được phân biệt với mốc hoàn thành. Bản ghi trong repository vẫn tuân thủ đầy đủ [quy tắc thời điểm của bản ghi](../writing/RECORDS_GUIDE.md#tên-tệp-thời-điểm-và-phiên-bản).
 
 ## Rà soát và hoàn tất
