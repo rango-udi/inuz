@@ -178,6 +178,7 @@ public final class Settings {
                         "INUZ_DOCKER_ENABLED",
                         "INUZ_DB_MANAGED",
                         "INUZ_MANAGEMENT_SEPARATE_PORT",
+                        "INUZ_IAM_REGISTRATION_ENABLED",
                         "INUZ_DB_MIGRATE_ON_START",
                         "INUZ_LOG_CONSOLE_ENABLED")) choice(key, "true", "false");
         for (String key : values.keySet()) {
@@ -190,6 +191,19 @@ public final class Settings {
                 range(key, 1, Long.MAX_VALUE / 100);
             }
         }
+        for (String key : values.keySet())
+            if (key.endsWith("_SECONDS") || key.endsWith("_MILLIS"))
+                range(key, 1, Integer.MAX_VALUE);
+        for (String key :
+                List.of(
+                        "INUZ_DB_POOL_MAX_SIZE",
+                        "INUZ_GRAPHQL_MAX_DEPTH",
+                        "INUZ_GRAPHQL_MAX_COMPLEXITY",
+                        "INUZ_LOG_MAX_EVENT_BYTES")) range(key, 1, Integer.MAX_VALUE);
+        // PostgreSQL statement_timeout is an integer number of milliseconds.
+        range("INUZ_GRAPHQL_TIMEOUT_SECONDS", 1, Integer.MAX_VALUE / 1000);
+        range("INUZ_GRAPHQL_MAX_QUERY_BYTES", 1, Integer.MAX_VALUE - 1L);
+        range("INUZ_GRAPHQL_MAX_PAGE_SIZE", 1, Integer.MAX_VALUE - 1L);
         range("INUZ_PASSWORD_MIN_LENGTH", 12, 72);
         range("INUZ_PASSWORD_MAX_LENGTH", number("INUZ_PASSWORD_MIN_LENGTH"), 72);
         range("INUZ_BCRYPT_STRENGTH", 10, 16);
@@ -382,6 +396,10 @@ public final class Settings {
 
     public static boolean isSecret(String key) {
         return key.contains("PASSWORD") || key.contains("PRIVATE_KEY");
+    }
+
+    public String contentDigest() {
+        return java.util.HexFormat.of().formatHex(fingerprint);
     }
 
     public void unchanged() {

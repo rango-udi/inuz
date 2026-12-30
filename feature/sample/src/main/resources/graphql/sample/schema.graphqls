@@ -1,0 +1,16 @@
+extend type Query {
+    sampleEntry(id: ID!): SampleEntry
+    sampleEntries(first: Int! = 20, after: String): SampleEntryConnection!
+}
+extend type Mutation {
+    createSampleEntry(input: CreateSampleEntryInput!): SampleEntryPayload!
+    updateSampleEntry(input: UpdateSampleEntryInput!): SampleEntryPayload!
+    deleteSampleEntry(input: DeleteSampleEntryInput!): SampleEntryPayload!
+}
+input CreateSampleEntryInput { title: String!, body: String! = "", parentId: ID }
+input UpdateSampleEntryInput { id: ID!, title: String!, body: String!, version: Long! }
+input DeleteSampleEntryInput { id: ID!, version: Long! }
+type SampleEntry { id: ID!, title: String!, body: String!, version: Long!, createdAt: DateTime!, parentId: ID }
+type SampleEntryPayload { entry: SampleEntry, userErrors: [UserError!]! }
+type SampleEntryEdge { cursor: String!, node: SampleEntry! }
+type SampleEntryConnection { edges: [SampleEntryEdge!]!, pageInfo: PageInfo! }

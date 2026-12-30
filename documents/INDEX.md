@@ -9,6 +9,7 @@
 | Cấu hình chế độ chạy và nhật ký | [Cấu hình](operations/SETTINGS.md), [chạy trực tiếp hoặc Docker](operations/RUNTIME_MODES.md), [nhật ký dạng tệp](operations/LOGGING.md) | Một tệp cấu hình, chính sách dung lượng, lịch tách tệp và điểm tích hợp dịch vụ. |
 | Tìm cách sửa lỗi/cảnh báo | [Danh mục chẩn đoán](reference/diagnostics/INDEX.md) | Mã theo gói, mức, điều kiện, thông báo và hành động khắc phục. |
 | Chuẩn bị bản mã nguồn và chạy khung trực tiếp | [Hướng dẫn khởi tạo](development/PROJECT_SETUP.md) | Công cụ, cấu trúc, cấu hình, xây dựng, PostgreSQL, CLI và giới hạn hiện có. |
+| Sử dụng danh tính, quyền và dữ liệu theo tenant | [Phần lõi platform](development/PLATFORM_GUIDE.md) | Khởi tạo chủ tenant, đăng nhập, thành viên, GraphQL, giao dịch và kiểm toán. |
 | Phát triển, kiểm thử hoặc đưa thay đổi lên GitHub | [Phát triển và quản lý thay đổi](development/INDEX.md) | Quy trình sửa đổi, Java, kiểm chứng, issue, PR, commit và phiên bản. |
 | Tra giấy phép và chính sách tham gia | [LICENSE](../LICENSE), [Contributing](../CONTRIBUTING.md), [Code of Conduct](../CODE_OF_CONDUCT.md) | AGPL-3.0-only và chính sách song ngữ; hiện chưa có kế hoạch nhận đóng góp bên ngoài. |
 | Tra trạng thái hỗ trợ bảo mật | [Security policy](../SECURITY.md) | Chính sách tiếng Việt/Anh: hiện chưa hỗ trợ bảo mật và chưa tiếp nhận báo cáo lỗ hổng. |

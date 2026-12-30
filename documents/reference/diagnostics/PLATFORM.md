@@ -24,6 +24,7 @@ Các mã thuộc [quy ước chẩn đoán](INDEX.md). Thông báo nguồn viế
 | `INUZ-TENANCY-E0003` | ERROR | Người gọi không phải thành viên hoặc không có quyền trong tenant | `Tenant access was denied.` | Xác minh tư cách thành viên; không trả dữ liệu tenant khác. | — |
 | `INUZ-TENANCY-E0004` | ERROR | Không thiết lập được tenant trên đúng kết nối giao dịch | `Transaction tenant setup failed.` | Đặt `set_config` trước truy vấn đầu tiên trên cùng kết nối; không đổi sang vai trò có quyền bỏ qua RLS. | — |
 | `INUZ-TENANCY-E0005` | ERROR | Chính sách RLS chặn đọc hoặc ghi ngoài phạm vi hợp lệ | `Tenant data access was rejected.` | Kiểm tra nguồn tenant và giao dịch; không tắt RLS để sửa lỗi. | — |
+| `INUZ-TENANCY-E0006` | ERROR | Tài khoản ứng dụng có đặc quyền không được phép hoặc bảng dữ liệu tenant chưa bật và bắt buộc RLS | `Tenant database protection is not ready.` | Khôi phục quyền hạn chế của tài khoản, quyền trên schema và cấu hình RLS; không tiếp nhận công việc khi điều kiện chưa đạt. | — |
 | `INUZ-TENANCY-W0001` | WARN | Phát hiện ngữ cảnh tenant tồn dư trước khi nhận công việc mới | `Stale tenant context was detected.` | Xóa ngữ cảnh, từ chối thao tác chưa xác minh và kiểm tra việc quản lý luồng và kết nối. | — |
 | `INUZ-TENANCY-E9999` | ERROR | Lỗi chưa được phân loại trong phạm vi chủ sở hữu | `Unexpected tenant isolation failure.` | Tra `traceId` hoặc `runId` và nguyên nhân sau khi đã loại dữ liệu nhạy cảm; bổ sung ánh xạ cụ thể cùng kiểm thử hồi quy. | — |
 

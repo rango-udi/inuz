@@ -36,7 +36,8 @@ class SettingsTest {
     @Test
     void templateLoadsWithoutStartupSecrets() throws Exception {
         Settings settings = read(source(), Map.of());
-        assertEquals(83, settings.values().size());
+        assertEquals(84, settings.values().size());
+        assertFalse(settings.bool("INUZ_IAM_REGISTRATION_ENABLED"));
         assertEquals(18720, settings.integer("INUZ_API_PORT"));
         assertThrows(RuntimeFailure.class, () -> settings.password("INUZ_DB"));
     }
@@ -44,6 +45,14 @@ class SettingsTest {
     @ParameterizedTest
     @CsvSource({
         "INUZ_API_PORT,8080",
+        "INUZ_GRAPHQL_TIMEOUT_SECONDS,2147483648",
+        "INUZ_GRAPHQL_TIMEOUT_SECONDS,2147484",
+        "INUZ_DB_POOL_MAX_SIZE,2147483648",
+        "INUZ_GRAPHQL_MAX_DEPTH,2147483648",
+        "INUZ_GRAPHQL_MAX_COMPLEXITY,2147483648",
+        "INUZ_LOG_MAX_EVENT_BYTES,2147483648",
+        "INUZ_GRAPHQL_MAX_QUERY_BYTES,2147483647",
+        "INUZ_GRAPHQL_MAX_PAGE_SIZE,2147483647",
         "INUZ_API_PORT,0",
         "INUZ_API_PORT,65536",
         "INUZ_API_PORT,abc",

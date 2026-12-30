@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -25,6 +25,33 @@ jobs:
           else
             cat build/ci-build.log
             message="$(tail -n 60 build/ci-build.log)"
+            message="${message//'%'/'%25'}"
+            message="${message//$'\r'/'%0D'}"
+            message="${message//$'\n'/'%0A'}"
+            printf '::error::%s\n' "$message"
+            exit 1
+          fi
+
+      - name: Verify native platform with PostgreSQL
+        run: |
+          if python3 -u tools/testing/native_smoke.py > build/ci-native.log 2>&1; then
+            cat build/ci-native.log
+          else
+            cat build/ci-native.log
+            message="$(tail -n 80 build/ci-native.log)"
+            message="${message//'%'/'%25'}"
+            message="${message//$'\r'/'%0D'}"
+            message="${message//$'\n'/'%0A'}"
+            printf '::error::%s\n' "$message"
+            exit 1
+          fi
+      - name: Verify single tenant and separate management
+        run: |
+          if python3 -u tools/testing/native_smoke.py --separate-management --single-tenant > build/ci-single-tenant.log 2>&1; then
+            cat build/ci-single-tenant.log
+          else
+            cat build/ci-single-tenant.log
+            message="$(tail -n 80 build/ci-single-tenant.log)"
             message="${message//'%'/'%25'}"
             message="${message//$'\r'/'%0D'}"
             message="${message//$'\n'/'%0A'}"

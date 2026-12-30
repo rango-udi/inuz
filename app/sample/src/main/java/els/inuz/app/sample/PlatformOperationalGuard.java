@@ -1,0 +1,57 @@
+package els.inuz.app.sample;
+
+import els.inuz.platform.core.contract.*;
+import els.inuz.tools.runtime.*;
+
+import org.springframework.boot.availability.*;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.stereotype.Component;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+
+@Component
+final class PlatformOperationalGuard implements OperationalGuard {
+    private final Settings settings;
+    private final DatabaseAccessPolicy database;
+    private final ConfigurableApplicationContext context;
+    private final AtomicBoolean stopping = new AtomicBoolean();
+
+    PlatformOperationalGuard(
+            Settings settings,
+            ConfigurableApplicationContext context,
+            DatabaseAccessPolicy database) {
+        this.settings = settings;
+        this.database = database;
+        this.context = context;
+        LoggingBridge.onFailure(this::unavailable);
+    }
+
+    private void unavailable() {
+        if (!settings.get("INUZ_LOG_FAILURE_ACTION").equals("stop")) return;
+        if (stopping.compareAndSet(false, true)) {
+            AvailabilityChangeEvent.publish(context, ReadinessState.REFUSING_TRAFFIC);
+            Thread.startVirtualThread(context::close);
+        }
+    }
+
+    public void check() {
+        if (stopping.get()) throw new BusinessException(() -> "INUZ-LOGGING-E0006");
+        try {
+            boolean persisted =
+                    LogTransport.send(
+                            settings,
+                            LogEvent.create(
+                                    "backend",
+                                    "platform.core",
+                                    "INFO",
+                                    "",
+                                    "Required file logging check before request."));
+            if (!persisted && settings.get("INUZ_LOG_FAILURE_ACTION").equals("stop"))
+                throw new RuntimeFailure("INUZ-LOGGING-E0006", 3, "");
+        } catch (RuntimeFailure failure) {
+            unavailable();
+            throw new BusinessException(failure::code);
+        }
+        if (!database.ready()) throw new BusinessException(() -> "INUZ-TENANCY-E0006");
+    }
+}

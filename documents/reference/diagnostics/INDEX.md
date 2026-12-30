@@ -20,6 +20,8 @@ Danh mục đăng ký các lỗi/cảnh báo có thể xác định từ hợp �
 | `platform.graphql` / `GRAPHQL` | [platform.graphql](PLATFORM.md#platformgraphql) |
 | `feature.sample` / `SAMPLE` | [feature.sample](PLATFORM.md#featuresample) |
 
+Các giao diện HTTP và GraphQL đã triển khai được mô tả tại [hướng dẫn platform](../../development/PLATFORM_GUIDE.md). Danh mục còn bao gồm mã cho các thao tác dự kiến; việc mã đã được đăng ký không chứng minh thao tác đã có trong phần mềm.
+
 ## Quy ước mã và mức
 
 Mã có dạng `INUZ-<OWNER>-<E|W><NNNN>`, ví dụ `INUZ-SETTINGS-E0003`. `E` là lỗi, mức log `ERROR`; `W` là cảnh báo, mức log `WARN`. Mã không thay đổi theo ngôn ngữ và không được tái sử dụng cho điều kiện khác. Chủ sở hữu là phạm vi của lỗi gốc, không phải mọi lớp đi qua khi truyền lỗi. Gói gọi lại giữ mã gốc và bổ sung bối cảnh an toàn, không đổi tất cả lỗi thành mã chung của CLI hoặc GraphQL.

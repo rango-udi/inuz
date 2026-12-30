@@ -13,8 +13,13 @@ Observation: status [--app|--all] [--verbose], health [--app|--all]
              ps [--all|--running|--stopped]
              logs [--app|--all] [--tail <count>] [--package <id>] [--label <tag>]
 
-Only external PostgreSQL and the native driver are available in this scaffold.
-Database administration, destructive operations, Docker, update, logs --follow/--since
-and application authentication/tenant workflows are not implemented. Unsupported
-operations fail explicitly; help/manual do not require settings or running services.
+Database: db <status|info|migrate> [--dry-run]
+Identity: iam bootstrap --tenant <id> --username <name> --password-file <path> [--dry-run]
+
+The platform supports internal JWT authentication, membership permissions and tenant-scoped
+sample data over GraphQL. Public registration is disabled by default and never grants roles.
+Database migration supports initial installation and an already applied set. Stop the owned
+application before migration or offline identity provisioning; credentials remain separate.
+Docker, database rollback/backup/restore, destructive operations, update, and logs --follow/--since
+are not implemented. Unsupported operations fail explicitly. help/manual do not require settings.
 No security support or vulnerability reporting is currently offered: see SECURITY.md.

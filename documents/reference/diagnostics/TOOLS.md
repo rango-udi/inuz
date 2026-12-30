@@ -20,8 +20,9 @@ Các mã thuộc [quy ước chẩn đoán](INDEX.md). Thông báo nguồn viế
 | `INUZ-CLI-E0010` | ERROR | Thay đổi cấu trúc hoặc dữ liệu cơ sở dữ liệu thất bại hoặc không đủ điều kiện an toàn | `Database migration failed.` | Dừng bước phụ thuộc, kiểm tra lịch sử và quy trình áp dụng bản sửa tiếp theo hoặc phục hồi. | 6 |
 | `INUZ-CLI-E0011` | ERROR | Thao tác dữ liệu bị từ chối theo phạm vi hoặc xác nhận | `Destructive operation was refused.` | Xem kế hoạch và xác nhận đúng phạm vi; không dùng `--force` để vượt kiểm tra. | 5 |
 | `INUZ-CLI-E0012` | ERROR | Không gọi được tiến trình con hoặc nhận tín hiệu lỗi chưa phân loại | `Process execution failed.` | Kiểm tra chương trình cần thực thi, quyền và trạng thái thoát được ghi an toàn. | 1 |
+| `INUZ-CLI-E0013` | ERROR | Một thao tác dữ liệu thuộc quyền quản lý còn hoạt động trong khi có yêu cầu thay đổi vòng đời hoặc chạy thao tác khác | `Another managed operation is still active.` | Tra `ps --all`, xác định kết quả và việc dừng của thao tác trước; không gửi lại thao tác ghi khi chưa biết kết quả. | 5 |
 | `INUZ-CLI-W0001` | WARN | Chỉ hoàn thành một phần phạm vi được yêu cầu | `Operation completed only partially.` | Giữ phần còn thiếu mở và xử lý nguyên nhân; không trả thành công toàn bộ. | 4 |
-| `INUZ-CLI-W0002` | WARN | Người dùng hủy thao tác trước khi hoàn tất | `Operation was cancelled.` | Kiểm tra trạng thái cuối nếu một bước đã thực hiện trước khi hủy. | 5 |
+| `INUZ-CLI-W0002` | WARN | Người dùng hủy thao tác trước khi hoàn tất | `Operation cancellation was requested.` | Kiểm tra trạng thái cuối nếu một bước đã thực hiện trước khi hủy. | 5 |
 | `INUZ-CLI-E9999` | ERROR | Lỗi chưa được phân loại trong phạm vi chủ sở hữu | `Unexpected CLI failure.` | Tra `traceId` hoặc `runId` và nguyên nhân sau khi đã loại dữ liệu nhạy cảm; bổ sung ánh xạ cụ thể cùng kiểm thử hồi quy. | 1 |
 
 ## tools.gradle

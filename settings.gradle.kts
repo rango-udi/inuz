@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     repositories { mavenCentral() }
 }
 rootProject.name = "inuz"
-listOf("tools/runtime", "platform/core", "platform/graphql", "app/sample").forEach { path ->
+listOf("tools/runtime", "platform/core", "platform/graphql", "platform/tenancy", "platform/iam", "feature/sample", "app/sample").forEach { path ->
     check(file("$path/build.gradle.kts").isFile) { "Missing build file: $path" }
     include(":" + path.replace('/', ':'))
 }

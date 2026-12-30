@@ -14,7 +14,10 @@ public class GraphQlConfiguration {
     @Bean
     RuntimeWiringConfigurer commonScalars() {
         return builder ->
-                builder.scalar(ExtendedScalars.DateTime).scalar(ExtendedScalars.GraphQLBigDecimal);
+                builder.scalar(ExtendedScalars.DateTime)
+                        .scalar(ExtendedScalars.GraphQLBigDecimal)
+                        .scalar(ExtendedScalars.GraphQLBigDecimal.transform(b -> b.name("Decimal")))
+                        .scalar(ExtendedScalars.GraphQLLong);
     }
 
     @Bean
