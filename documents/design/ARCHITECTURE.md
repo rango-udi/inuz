@@ -248,6 +248,8 @@ Một sự kiện có thể tới thành phần xử lý nhiều lần, nên tha
 
 Cấu trúc gói của mỗi module phản ánh các [thành phần Hexagonal](#kiến-trúc-bên-trong-module-hexagonal-kết-hợp-phân-lớp). Gói `contract` chứa các giao diện, sự kiện và kiểu dữ liệu mà module cho phép module khác sử dụng. Lớp cơ sở nền tảng chỉ được công bố khi thực sự cần dùng chung theo [quy tắc bên trong module](#kiến-trúc-bên-trong-module-hexagonal-kết-hợp-phân-lớp). Gói này được mở ra bên ngoài bằng @NamedInterface, còn các gói còn lại là nội bộ và bị Spring Modulith chặn khi module khác truy cập [4](https://docs.spring.io/spring-modulith/reference/).
 
+Phân nhóm bên trong từng lớp kiến trúc theo [quy ước trách nhiệm](../development/CODE_CONVENTIONS.md#phân-gói-theo-trách-nhiệm). Chẳng hạn, `contract.error` chứa danh mục mã lỗi của module; `contract.identity` chứa các giao diện và kiểu danh tính. Khi tách gói công khai, mỗi gói con khai báo cùng `@NamedInterface("contract")`; Modulith hợp nhất chúng thành giao diện logic `contract`. Annotation ở `contract` không tự công bố các lớp trong gói con. Việc phân gói không mở thêm quyền truy cập lớp nội bộ hoặc thay chiều phụ thuộc giữa các module.
+
 **Các gói của một module và quan hệ phụ thuộc**
 
 | **Gói** | **Nội dung** | **Được phụ thuộc vào** |

@@ -1,6 +1,6 @@
 package els.inuz.feature.sample.config;
 
-import els.inuz.platform.iam.contract.PermissionProvider;
+import els.inuz.platform.iam.contract.permission.PermissionProvider;
 
 import org.springframework.stereotype.Component;
 

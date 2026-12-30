@@ -1,6 +1,9 @@
 package els.inuz.app.sample;
 
-import els.inuz.tools.runtime.*;
+import els.inuz.tools.runtime.configuration.Settings;
+import els.inuz.tools.runtime.error.RuntimeFailure;
+import els.inuz.tools.runtime.logging.LogEvent;
+import els.inuz.tools.runtime.logging.LogTransport;
 
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;

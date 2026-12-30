@@ -1,6 +1,6 @@
 package els.inuz.platform.iam.application;
 
-import els.inuz.platform.iam.contract.*;
+import els.inuz.platform.iam.contract.identity.CurrentUser;
 
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.*;

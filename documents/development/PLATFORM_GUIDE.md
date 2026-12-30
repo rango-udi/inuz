@@ -20,6 +20,22 @@ Các thư viện đăng ký cấu hình qua `AutoConfiguration.imports`. Mỗi m
 
 Gói `contract` là giao diện giữa các module. Lớp nghiệp vụ không phụ thuộc Spring hoặc lớp truy cập dữ liệu; phần điều phối gọi giao diện lưu trữ, còn thành phần kết nối thực hiện bằng JPA hoặc JDBC. Kiểm thử Modulith và ArchUnit kiểm tra những ranh giới này. Các lớp cố ý vi phạm trong `architectureFixtures` chỉ phục vụ kiểm thử và không được đóng gói vào ứng dụng.
 
+Các kiểu công khai được phân gói theo [trách nhiệm](CODE_CONVENTIONS.md#phân-gói-theo-trách-nhiệm). Trong đường dẫn dưới đây, `contract.*` được tính từ gói gốc của module tương ứng.
+
+| Module | Các gói công khai theo trách nhiệm |
+|---|---|
+| `platform/core` | `contract.error`, `contract.audit`, `contract.persistence`, `contract.money`, `contract.operation`. |
+| `platform/iam` | `contract.error`, `contract.identity`, `contract.permission`. |
+| `platform/tenancy` | `contract.error`, `contract.context`, `contract.transaction`, `contract.persistence`. |
+
+Mỗi gói con công khai khai báo cùng tên giao diện Modulith `contract`; mã lỗi của IAM và tenancy vẫn thuộc module của mình. Khi dùng các lớp Java, import theo gói con, chẳng hạn `els.inuz.platform.core.contract.error.ErrorCode` hoặc `els.inuz.platform.iam.contract.identity.CurrentUser`.
+
+Tra cứu trực tiếp các danh mục mã tại [core](../../platform/core/src/main/java/els/inuz/platform/core/contract/error/), [IAM](../../platform/iam/src/main/java/els/inuz/platform/iam/contract/error/) và [tenancy](../../platform/tenancy/src/main/java/els/inuz/platform/tenancy/contract/error/). Công cụ CLI dùng [ngoại lệ chẩn đoán vận hành](../../tools/runtime/src/main/java/els/inuz/tools/runtime/error/RuntimeFailure.java); nội dung thông báo vẫn nằm trong tài nguyên dùng chung.
+
+Các lớp kết nối công nghệ cũng được nhóm theo chức năng: core dùng `adapter.audit` và `adapter.error`; GraphQL dùng `adapter.error` để chuyển lỗi, `adapter.execution` để áp dụng chính sách thực thi. `config` giữ các lớp cấu hình và đăng ký thành phần, không chứa các lớp xử lý chỉ vì chúng được tạo qua cấu hình.
+
+`SampleEntryCreated` tiếp tục ở `els.inuz.feature.sample.contract` vì tên lớp đã được lưu trong dữ liệu chuyển giao sự kiện. Sự kiện mới dùng `contract.event`; việc đổi tên kiểu đã lưu cần phương án đọc dữ liệu cũ trước khi chuyển gói. Điểm gọi CLI giữ tên `els.inuz.tools.runtime.InuzCli`, còn các thành phần công cụ được nhóm thành `configuration`, `error`, `filesystem`, `logging`, `process` dưới `els.inuz.tools.runtime`.
+
 ## Tạo cấu trúc dữ liệu và tài khoản ban đầu
 
 Tài khoản PostgreSQL của ứng dụng và tài khoản thực hiện migration phải khác nhau. Tài khoản ứng dụng không sở hữu bảng, không có quyền `SUPERUSER`, `BYPASSRLS`, sửa chính sách hoặc trở thành tài khoản migration. Tài khoản migration được cấp quyền tạo schema `inuz` trong đúng cơ sở dữ liệu đã chọn. CLI không tự tạo các tài khoản PostgreSQL này.

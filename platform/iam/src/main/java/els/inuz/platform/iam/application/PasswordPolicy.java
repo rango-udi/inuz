@@ -1,7 +1,7 @@
 package els.inuz.platform.iam.application;
 
-import els.inuz.platform.core.contract.BusinessException;
-import els.inuz.platform.iam.contract.IamError;
+import els.inuz.platform.core.contract.error.BusinessException;
+import els.inuz.platform.iam.contract.error.IamError;
 
 import org.passay.*;
 import org.passay.rule.LengthRule;

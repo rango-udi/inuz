@@ -1,6 +1,6 @@
 package els.inuz.platform.tenancy.config;
 
-import els.inuz.platform.tenancy.contract.TenantContext;
+import els.inuz.platform.tenancy.contract.context.TenantContext;
 
 import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
 import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;

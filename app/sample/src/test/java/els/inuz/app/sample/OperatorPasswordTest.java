@@ -29,7 +29,7 @@ class OperatorPasswordTest {
     @Test
     void multipleLinesAndUnsafePermissionsAreRefused() throws Exception {
         assertThrows(
-                els.inuz.tools.runtime.RuntimeFailure.class,
+                els.inuz.tools.runtime.error.RuntimeFailure.class,
                 () -> SampleApplication.operatorPassword(file("first line\nsecond line")));
         Path path = file("valid password");
         Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rw-r--r--"));

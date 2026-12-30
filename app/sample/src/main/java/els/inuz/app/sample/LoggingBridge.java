@@ -3,7 +3,10 @@ package els.inuz.app.sample;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
 
-import els.inuz.tools.runtime.*;
+import els.inuz.tools.runtime.configuration.Settings;
+import els.inuz.tools.runtime.error.RuntimeFailure;
+import els.inuz.tools.runtime.logging.LogEvent;
+import els.inuz.tools.runtime.logging.LogTransport;
 
 /** Logback sends safe framework events through the same writer as the CLI. */
 public final class LoggingBridge extends AppenderBase<ILoggingEvent> {

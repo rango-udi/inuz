@@ -1,7 +1,8 @@
 package els.inuz.feature.sample.domain;
 
-import els.inuz.platform.core.contract.*;
-import els.inuz.platform.tenancy.contract.TenantScopedEntity;
+import els.inuz.platform.core.contract.error.BusinessException;
+import els.inuz.platform.core.contract.error.CoreError;
+import els.inuz.platform.tenancy.contract.persistence.TenantScopedEntity;
 
 import jakarta.persistence.*;
 
