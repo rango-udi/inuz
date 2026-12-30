@@ -6,6 +6,7 @@ Tra cứu các bản cập nhật và bản ghi liên quan theo cùng phiên b�
 
 | Phiên bản | Bản cập nhật | Bản ghi liên quan |
 |---|---|---|
+| `0.3.2.0` | [Chú thích mã nguồn và ví dụ sử dụng cụ thể](0.3.2.0_30122026_source-documentation.md) | — |
 | `0.3.1.0` | [Phân gói hợp đồng và công cụ theo trách nhiệm](0.3.1.0_30122026_contract-responsibility-packages.md) | — |
 | `0.3.0.0` | [Xây dựng lõi platform và hoàn thiện luồng khởi tạo](0.3.0.0_30122026_platform-foundation.md) | — |
 | `0.2.1.0` | [Chuẩn hóa ngôn ngữ và bổ sung ví dụ có nguồn](0.2.1.0_29122026_language-standardization.md) | — |
