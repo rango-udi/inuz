@@ -13,7 +13,7 @@
 | Đọc chính sách tiếp nhận và ứng xử bằng tiếng Việt/Anh | [Contributing](../../CONTRIBUTING.md), [Code of Conduct](../../CODE_OF_CONDUCT.md) |
 | Tra trạng thái hỗ trợ bảo mật | [Security policy song ngữ](../../SECURITY.md) |
 | Tra quyền sử dụng và điều kiện chia sẻ mã nguồn | [GNU AGPL v3.0 duy nhất](../../LICENSE) |
-| Chọn và tăng phiên bản | [Quy tắc phiên bản](VERSIONING.md) |
+| Chọn phiên bản và cấp số thứ tự tài liệu theo bản cập nhật | [Quy tắc phiên bản](VERSIONING.md) |
 | Lập hoặc cập nhật bản ghi của đợt thay đổi | [Quản lý bản ghi cập nhật phiên bản](../writing/RECORDS_GUIDE.md) |
 
 Khi bắt đầu một chức năng, đối chiếu [thiết kế hệ thống](../design/INDEX.md) và [kế hoạch xây dựng](../records/plans/INDEX.md). Nội dung issue, PR và commit áp dụng [nguyên tắc hành văn](../writing/LANGUAGE_AND_WRITING.md) cùng [các ví dụ biên tập](../writing/WRITING_EXAMPLES.md).

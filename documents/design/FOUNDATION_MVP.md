@@ -34,7 +34,7 @@ Phạm vi này tương ứng khung và lõi nền tảng, chưa phải MVP thư�
 | Điều khiển dịch vụ | Chạy JAR trực tiếp bằng Java trước; dùng bộ điều khiển Docker Engine và Compose v2 khi bật | Chọn bằng `INUZ_DOCKER_ENABLED` trong [cấu hình](../operations/SETTINGS.md). Giai đoạn đầu chạy trực tiếp không cần Docker; dùng [một điểm tích hợp dịch vụ](../operations/RUNTIME_MODES.md), chưa cần Kubernetes. |
 | Giao diện dòng lệnh | Bash trên Linux/POSIX, một điểm gọi `./inuz` | Triển khai theo từng đợt của [hợp đồng CLI](../operations/CLI_CONTRACT.md); không đồng thời tạo bản PowerShell hoặc thêm một bộ khung CLI khác. |
 
-Chọn các phiên bản trên làm một bộ thống nhất. Không trộn starter Boot 3 với Boot 4, Spring Framework 6 với 7 hoặc tùy ý nâng riêng Hibernate và Jackson ngoài BOM. Các phiên bản là lựa chọn triển khai; kết quả kiểm chứng theo thời điểm được lưu tại [bản cập nhật lựa chọn công nghệ](../records/updates/0.1.9.0_28122026_foundation-mvp-stack.md).
+Chọn các phiên bản trên làm một bộ thống nhất. Không trộn starter Boot 3 với Boot 4, Spring Framework 6 với 7 hoặc tùy ý nâng riêng Hibernate và Jackson ngoài BOM. Các phiên bản là lựa chọn triển khai; kết quả kiểm chứng theo thời điểm được lưu tại [bản cập nhật lựa chọn công nghệ](../records/updates/13_0.1.9.0_28122026_foundation-mvp-stack.md).
 
 ## Thư viện và nơi sử dụng
 

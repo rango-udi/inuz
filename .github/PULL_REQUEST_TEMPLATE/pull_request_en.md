@@ -10,7 +10,7 @@
 ## Changes and affected scope
 
 <!-- Explain before/after behavior and affected components, contracts, data, or configuration. -->
-<!-- Include the update record version and link when applicable; distinguish it from the software version. -->
+<!-- Include the full update record sequence and version (no._A.B.C.D) with its link when applicable; distinguish it from the software version A.B.C.D. -->
 <!-- Explain the purpose and time zone of validation/decision timestamps; do not duplicate timestamps already recorded by GitHub. -->
 <!-- Describe compatibility, application steps, or recovery when the change requires them. -->
 

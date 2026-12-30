@@ -54,7 +54,7 @@ Tài liệu chức năng và nghiệp vụ giải thích sản phẩm phục v�
 | Nhóm | Nội dung | Quy tắc tên |
 |---|---|---|
 | Tài liệu nền tảng | Kiến thức và quy tắc có giá trị ổn định: kiến trúc, hợp đồng kỹ thuật, quy tắc nghiệp vụ, nguyên tắc và hướng dẫn sử dụng ổn định. | `SNAKE_UPPER_CASE.md`; tên không chứa phiên bản, ngày hoặc trạng thái |
-| Bản ghi cập nhật phiên bản | Kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo, phát hành và kết quả theo một thời điểm hoặc phạm vi công việc. | Tên có phiên bản bốn số theo [Quy tắc phiên bản](../development/VERSIONING.md), ngày và chủ đề theo [quy tắc quản lý bản ghi](RECORDS_GUIDE.md); kế hoạch và các loại bản ghi khác dùng [cùng phiên bản với bản cập nhật liên quan](RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật). |
+| Bản ghi cập nhật phiên bản | Kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo, phát hành và kết quả theo một thời điểm hoặc phạm vi công việc. | Tên bắt đầu bằng cặp số thứ tự và phiên bản `no._A.B.C.D` theo [Quy tắc phiên bản](../development/VERSIONING.md), tiếp theo là ngày và chủ đề theo [quy tắc quản lý bản ghi](RECORDS_GUIDE.md); kế hoạch và các loại bản ghi khác dùng [cùng cặp với bản cập nhật liên quan](RECORDS_GUIDE.md#phiên-bản-theo-bản-cập-nhật). |
 
 Tài liệu nền tảng chỉ chứa kiến thức và quy tắc ổn định. Không đưa vào nội dung triển khai dự kiến, tiến độ, trạng thái nhất thời, kết quả kiểm thử của một đợt, thông tin như “chưa có mã nguồn” hoặc lời hẹn sẽ cập nhật. Quy định kiến trúc mô tả trách nhiệm, quan hệ, nguyên tắc, lựa chọn và điều kiện áp dụng; ví dụ thiết kế không phải bằng chứng đã triển khai. Tài liệu mô tả cây repository hoặc hướng dẫn sử dụng chỉ mô tả thành phần và lệnh thực sự tồn tại.
 
@@ -119,7 +119,7 @@ Dùng danh sách dưới đây khi biên soạn hoặc rà soát. Khi cần ghi 
 - [ ] Tiêu đề theo đúng cấp bậc, ví dụ có mục đích, bảng có đủ ô, khối mã ghi ngôn ngữ. Thuật ngữ, tên lớp và trường được đối chiếu giữa các tài liệu.
 - [ ] Hướng dẫn thao tác có nền tảng, phiên bản công cụ, bước chuẩn bị, cấu hình, lệnh, điều kiện thành công, cảnh báo và cách xử lý lỗi. Nếu chưa thể thực thi, phân biệt với đặc tả.
 - [ ] Các tài liệu kỹ thuật và nghiệp vụ, nguồn và nội dung được sinh, danh mục của gói phân phối đều được đồng bộ trong phạm vi thay đổi.
-- [ ] Phiên bản bản cập nhật đúng [Quy tắc phiên bản](../development/VERSIONING.md); các bản ghi liên quan có cùng phiên bản trong tên tệp và phần thông tin, có liên kết tới bản cập nhật và được đưa vào danh mục theo phiên bản. Giữ nguyên bản ghi cũ, ngày, tên, bằng chứng, tag và bản phát hành; đính chính bằng bản ghi mới, trừ [ngoại lệ được chấp thuận](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính).
+- [ ] Số thứ tự và phiên bản bản cập nhật đúng [Quy tắc phiên bản](../development/VERSIONING.md); các bản ghi liên quan có cùng cặp trong tên tệp và phần thông tin, có liên kết tới bản cập nhật và được đưa vào danh mục theo đợt. Giữ nguyên bản ghi cũ, ngày, tên, bằng chứng, tag và bản phát hành; đính chính bằng bản ghi mới, trừ [ngoại lệ được chấp thuận](RECORDS_GUIDE.md#tính-bất-biến-và-đính-chính).
 - [ ] Kết quả kiểm chứng đúng phạm vi, revision và môi trường; phần không áp dụng, chưa đạt hoặc chưa kiểm chứng có lý do; bảo toàn giấy phép, thông báo và dữ liệu nhạy cảm.
 
 [Điều hướng tài liệu](../INDEX.md)

@@ -4,7 +4,7 @@
 
 Các ví dụ minh họa [nguyên tắc ngôn ngữ và cách diễn đạt](LANGUAGE_AND_WRITING.md). Mỗi ví dụ gồm đoạn được trích từ tài liệu nguồn theo bản trình bày đã được xác nhận, nội dung biên tập đã được chủ dự án xác nhận phù hợp với cách viết mong muốn và nhận xét giải thích lý do. Chỉ trích đoạn liên quan để minh họa cách viết; khi biên tập toàn bộ tài liệu, phải đối chiếu và giữ đầy đủ các yêu cầu trong phần còn lại của tài liệu nguồn. Các ví dụ không thay thế đặc tả kỹ thuật.
 
-Các liên kết nguồn dẫn đến nội dung tại commit cố định của Inuz, để không thay đổi theo những lần sửa sau. Thông tin về lần đánh giá và nơi lưu kết quả nằm trong [ghi chú rà soát](../records/notes/0.1.3.0_26122026_language-and-writing-review.md).
+Các liên kết nguồn dẫn đến nội dung tại commit cố định của Inuz, để không thay đổi theo những lần sửa sau. Thông tin về lần đánh giá và nơi lưu kết quả nằm trong [ghi chú rà soát](../records/notes/7_0.1.3.0_26122026_language-and-writing-review.md).
 
 ## Ví dụ 1 — Diễn đạt quá cô đọng
 
@@ -130,7 +130,7 @@ Số thứ tự không cung cấp thêm thông tin nếu không có tài liệu 
 
 ## Các ví dụ bổ sung từ đợt chuẩn hóa khung dự án
 
-Ví dụ 8–13 ghi nhận kết quả biên tập trong đợt rà soát [0.2.1.0](../records/updates/0.2.1.0_29122026_language-standardization.md). Các nhận xét đánh giá khả năng đọc hiểu và việc giữ đủ điều kiện kỹ thuật; không phải kết luận rằng mọi câu chứa thuật ngữ tiếng Anh đều sai. Nguồn được cố định tại commit trước khi biên tập, còn trích đoạn được giữ nguyên để đối chiếu.
+Ví dụ 8–13 ghi nhận kết quả biên tập trong đợt rà soát [19_0.2.1.0](../records/updates/19_0.2.1.0_29122026_language-standardization.md). Các nhận xét đánh giá khả năng đọc hiểu và việc giữ đủ điều kiện kỹ thuật; không phải kết luận rằng mọi câu chứa thuật ngữ tiếng Anh đều sai. Nguồn được cố định tại commit trước khi biên tập, còn trích đoạn được giữ nguyên để đối chiếu.
 
 ## Ví dụ 8 — Giải thích công việc thay vì liệt kê thuật ngữ
 
