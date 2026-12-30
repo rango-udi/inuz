@@ -6,6 +6,7 @@ Tra cứu các đợt theo định danh `no._version`: số thứ tự ở đầ
 
 | Định danh bản cập nhật | Bản cập nhật | Bản ghi liên quan |
 |---|---|---|
+| `23_0.3.3.0` | [Số thứ tự tài liệu theo bản cập nhật gốc](23_0.3.3.0_30122026_version-sequence.md) | — |
 | `22_0.3.2.0` | [Chú thích mã nguồn và ví dụ sử dụng cụ thể](22_0.3.2.0_30122026_source-documentation.md) | — |
 | `21_0.3.1.0` | [Phân gói hợp đồng và công cụ theo trách nhiệm](21_0.3.1.0_30122026_contract-responsibility-packages.md) | — |
 | `20_0.3.0.0` | [Xây dựng lõi platform và hoàn thiện luồng khởi tạo](20_0.3.0.0_30122026_platform-foundation.md) | — |
