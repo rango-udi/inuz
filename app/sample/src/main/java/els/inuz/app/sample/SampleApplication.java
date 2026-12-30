@@ -9,6 +9,14 @@ import org.springframework.modulith.Modulithic;
 
 import java.nio.file.Path;
 
+/**
+ * Executable composition of platform modules, sample feature and native offline administration.
+ *
+ * <p>Use {@code ./inuz start --app --wait} after the documented PostgreSQL/key/owner setup, rather
+ * than passing secrets as JVM arguments. The CLI invokes this JAR with --settings and, for an
+ * offline operation, validated operation options. Startup does not generate keys or apply schema
+ * changes.
+ */
 @SpringBootApplication
 @org.springframework.boot.persistence.autoconfigure.EntityScan(
         "org.springframework.modulith.events.jpa.updating")
@@ -17,6 +25,12 @@ import java.nio.file.Path;
         additionalPackages = {"els.inuz.platform", "els.inuz.feature"},
         useFullyQualifiedModuleNames = true)
 public class SampleApplication {
+    /**
+     * Loads the selected settings, verifies the optional file digest and dispatches either an
+     * offline database/identity action or the HTTP application.
+     *
+     * @param args --settings path followed only by the supported offline operation argument pairs
+     */
     public static void main(String[] args) {
         if (args.length < 2 || !args[0].equals("--settings"))
             throw new IllegalArgumentException("Only --settings <path> is supported");
@@ -106,6 +120,16 @@ public class SampleApplication {
         if (exit != 0) System.exit(exit);
     }
 
+    /**
+     * Reads one protected UTF-8 operator-password file, removes a single trailing LF/CRLF and
+     * preserves meaningful spaces.
+     *
+     * @param file the existing non-symlink protected password file, at most 4,096 bytes
+     * @return the single nonempty password line; never log the result
+     * @throws java.io.IOException if the protected file cannot be read
+     * @throws els.inuz.tools.runtime.error.RuntimeFailure if the file has invalid size or line
+     *     structure
+     */
     static String operatorPassword(Path file) throws java.io.IOException {
         els.inuz.tools.runtime.filesystem.PrivateFiles.secret(file);
         if (java.nio.file.Files.size(file) > 4096)
@@ -118,6 +142,10 @@ public class SampleApplication {
         return password;
     }
 
+    /**
+     * Builds normal application properties, replacing the DataSource account and disabling event
+     * replay only for the non-HTTP offline identity context.
+     */
     private static java.util.Map<String, Object> selectedProperties(
             Settings settings, String operation) {
         var properties = new java.util.HashMap<>(ApplicationSettings.properties(settings));

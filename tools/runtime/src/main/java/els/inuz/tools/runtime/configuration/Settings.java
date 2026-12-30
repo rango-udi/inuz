@@ -12,8 +12,25 @@ import java.security.MessageDigest;
 import java.time.*;
 import java.util.*;
 
-/** One immutable, validated settings snapshot shared by the CLI and application. */
+/**
+ * Immutable selected-file settings plus explicitly allowed environment overrides.
+ *
+ * <pre>{@code
+ * Settings defaults = Settings.preview(
+ *     Path.of("inuz.settings"), Path.of("inuz.settings.template"));
+ * int apiPort = defaults.integer("INUZ_API_PORT"); // 18720 in the template
+ * }</pre>
+ *
+ * <p>Run the example from the repository root; preview reads the template but creates no settings
+ * file. For actual operations use load with a protected existing file. Relative paths resolve
+ * beside that selected file. Raw values may contain secrets: use displayed for diagnostics, never
+ * print values().
+ */
 public final class Settings {
+    /**
+     * Registered keys whose values may be empty until a runtime operation needs them; the keys
+     * themselves remain required.
+     */
     private static final Set<String> OPTIONAL =
             Set.of(
                     "INUZ_APP_UPDATE_SOURCE",
@@ -25,8 +42,15 @@ public final class Settings {
                     "INUZ_DB_SSL_ROOT_CERT",
                     "INUZ_JWT_PRIVATE_KEY_FILE",
                     "INUZ_JWT_PUBLIC_KEY_FILE");
+
+    /**
+     * Common service defaults reserved by project policy; listeners use explicitly selected
+     * alternative ports.
+     */
     private static final Set<Integer> DEFAULT_PORTS =
             Set.of(80, 443, 8080, 8000, 3000, 5173, 5432, 3306, 6379, 9000, 9001, 9090);
+
+    /** Logging suffixes allowed as per-package overrides under package routing. */
     private static final Set<String> OVERRIDES =
             Set.of(
                     "MAX_FILE_BYTES",
@@ -38,12 +62,26 @@ public final class Settings {
                     "ROTATION_DAYS",
                     "TIME_ZONE_STANDARD",
                     "TIME_ZONE");
+
+    /** The absolute normalized selected-file path, also the base for relative configured paths. */
     private final Path file;
+
+    /** SHA-256 of the original file bytes only; environment overrides are not included. */
     private final byte[] fingerprint;
+
+    /** Validated immutable effective values, including accepted overrides and possible secrets. */
     private final Map<String, String> values;
+
+    /** Per-key origin labels, settings or environment, without duplicating values. */
     private final Map<String, String> sources;
+
+    /** Names of ignored INUZ variables under deny policy; their values are never retained here. */
     private final List<String> ignoredEnvironment;
 
+    /**
+     * Copies values/origins into immutable containers, fingerprints source bytes and validates
+     * syntax, bounds and cross-option relationships.
+     */
     private Settings(
             Path file,
             byte[] bytes,
@@ -58,6 +96,16 @@ public final class Settings {
         validate();
     }
 
+    /**
+     * Reads a protected selected file and the key-registration template; it never creates either
+     * file.
+     *
+     * @param file the existing non-symlink protected settings file
+     * @param template the readable template declaring registered keys
+     * @param environment the environment snapshot; only the selected file can enable overrides
+     * @return the immutable validated effective snapshot
+     * @throws RuntimeFailure if files, syntax, keys, values or cross-option rules are invalid
+     */
     public static Settings load(Path file, Path template, Map<String, String> environment) {
         try {
             PrivateFiles.secret(file);
@@ -67,6 +115,14 @@ public final class Settings {
         }
     }
 
+    /**
+     * Builds a read-only planning snapshot from template bytes without requiring the selected
+     * target to exist.
+     *
+     * @param file the logical target path used as the relative-path base
+     * @param template the readable default template
+     * @return validated defaults for planning; unchanged() cannot validate a nonexistent target
+     */
     public static Settings preview(Path file, Path template) {
         try {
             return read(file, Files.readAllBytes(template), Files.readAllBytes(template), Map.of());
@@ -75,6 +131,10 @@ public final class Settings {
         }
     }
 
+    /**
+     * Parses file bytes, applies only the selected file's override policy, validates registered
+     * keys and records each value's origin.
+     */
     static Settings read(
             Path file, byte[] bytes, byte[] template, Map<String, String> environment) {
         Map<String, String> values = parse(bytes);
@@ -106,6 +166,10 @@ public final class Settings {
         return new Settings(file, bytes, values, sources, ignored);
     }
 
+    /**
+     * Decodes strict UTF-8 literal key=value lines, ignoring blank/comment lines and refusing
+     * duplicate names or malformed keys.
+     */
     private static Map<String, String> parse(byte[] bytes) {
         String text;
         try {
@@ -135,6 +199,10 @@ public final class Settings {
         return result;
     }
 
+    /**
+     * Refuses control characters, shell substitutions, quoting and backslash expressions; settings
+     * are data and are never evaluated as shell code.
+     */
     private static void literal(String value, String key) {
         if (value.contains("${")
                 || value.contains("$(")
@@ -148,6 +216,10 @@ public final class Settings {
             throw RuntimeFailure.settings("E0001", key);
     }
 
+    /**
+     * Checks schema, required values, enum/boolean/integer bounds, private path relationships,
+     * enabled-port collisions and logging policy before the snapshot is exposed.
+     */
     private void validate() {
         if (!get("INUZ_CONFIG_SCHEMA_VERSION").equals("1"))
             throw RuntimeFailure.settings("E0006", "INUZ_CONFIG_SCHEMA_VERSION");
@@ -254,6 +326,10 @@ public final class Settings {
         validateLogging();
     }
 
+    /**
+     * Validates routing, stream registration, per-package override names, byte budgets, event
+     * headroom, rotation choices and time-zone notation together.
+     */
     private void validateLogging() {
         choice("INUZ_LOG_ROUTING", "single", "package");
         choice("INUZ_LOG_FORMAT", "jsonl", "text");
@@ -322,6 +398,13 @@ public final class Settings {
             logBad("INUZ_LOG_ROOT_MAX_BYTES");
     }
 
+    /**
+     * Resolves an explicitly selected IANA zone or UTC offset for a stream.
+     *
+     * @param stream the registered log owner, or an empty string for global policy
+     * @return the validated zone
+     * @throws DateTimeException if the notation does not match its declared standard
+     */
     public ZoneId logZone(String stream) {
         String standard = log(stream, "TIME_ZONE_STANDARD"), zone = log(stream, "TIME_ZONE");
         if (standard.equals("IANA") && ZoneId.getAvailableZoneIds().contains(zone))
@@ -332,11 +415,26 @@ public final class Settings {
         throw new DateTimeException("Invalid zone notation");
     }
 
+    /**
+     * Selects a permitted per-package logging value, falling back to the global option.
+     *
+     * @param stream the registered log owner, or empty for global values
+     * @param suffix the registered logging option suffix, such as {@code MAX_FILE_BYTES}
+     * @return the effective literal setting
+     */
     public String log(String stream, String suffix) {
         return values.getOrDefault(
                 "INUZ_LOG_PACKAGE_" + token(stream) + "_" + suffix, get("INUZ_LOG_" + suffix));
     }
 
+    /**
+     * Reads an effective logging option as a decimal long.
+     *
+     * @param stream the registered log owner, or empty for global values
+     * @param suffix the numeric logging suffix
+     * @return the parsed value
+     * @throws RuntimeFailure if a numeric logging value is invalid
+     */
     public long logNumber(String stream, String suffix) {
         try {
             return Long.parseLong(log(stream, suffix));
@@ -346,24 +444,55 @@ public final class Settings {
         }
     }
 
+    /**
+     * Maps a registered dotted owner to its upper-case environment-key segment without changing the
+     * public log-owner name.
+     */
     private static String token(String value) {
         return value.toUpperCase(Locale.ROOT).replace('.', '_');
     }
 
+    /**
+     * Returns a registered effective value without redaction.
+     *
+     * @param key the registered full option name
+     * @return the literal value; do not print secret options
+     * @throws NullPointerException if the caller requests an unregistered missing key
+     */
     public String get(String key) {
         return Objects.requireNonNull(values.get(key), key);
     }
 
+    /**
+     * Reads a previously validated boolean option.
+     *
+     * @param key the registered true/false option
+     * @return true exactly for the literal true
+     */
     public boolean bool(String key) {
         return get(key).equals("true");
     }
 
+    /**
+     * Reads a nonnegative decimal option and rejects values outside the Java int range.
+     *
+     * @param key the registered numeric option
+     * @return the validated integer
+     * @throws RuntimeFailure if the numeric value cannot be represented
+     */
     public int integer(String key) {
         long n = number(key);
         if (n > Integer.MAX_VALUE) bad(key);
         return (int) n;
     }
 
+    /**
+     * Reads a nonnegative decimal long without accepting signs or expressions.
+     *
+     * @param key the registered numeric option
+     * @return the parsed long
+     * @throws RuntimeFailure if parsing or range representation fails
+     */
     public long number(String key) {
         try {
             if (!get(key).matches("[0-9]+")) bad(key);
@@ -374,38 +503,89 @@ public final class Settings {
         }
     }
 
+    /**
+     * Resolves an option relative to the selected settings file, not the process working directory.
+     *
+     * @param key the registered path option
+     * @return the absolute normalized path; callers still check file type, links and permissions
+     */
     public Path path(String key) {
         return file.getParent().resolve(get(key)).normalize().toAbsolutePath();
     }
 
+    /**
+     * Exposes the selected path used by this snapshot.
+     *
+     * @return the absolute normalized settings path
+     */
     public Path file() {
         return file;
     }
 
+    /**
+     * Exposes immutable raw effective values for internal configuration mapping.
+     *
+     * @return the complete map, including secrets; never log or serialize it for diagnostics
+     */
     public Map<String, String> values() {
         return values;
     }
 
+    /**
+     * Reports how an effective option was selected.
+     *
+     * @param key the registered option name
+     * @return settings or environment, or null if the key was not registered
+     */
     public String source(String key) {
         return sources.get(key);
     }
 
+    /**
+     * Lists variable names that deny policy did not apply.
+     *
+     * @return the immutable ignored-name list, without variable values
+     */
     public List<String> ignoredEnvironment() {
         return ignoredEnvironment;
     }
 
+    /**
+     * Applies the project's secret-name heuristic to one diagnostic value.
+     *
+     * @param key the registered option name
+     * @return the literal value, or {@code <redacted>} for a nonempty secret-named option
+     */
     public String displayed(String key) {
         return isSecret(key) && !get(key).isEmpty() ? "<redacted>" : get(key);
     }
 
+    /**
+     * Recognizes the project's PASSWORD and PRIVATE_KEY option names; it is not a general content
+     * classifier.
+     *
+     * @param key the option name to inspect
+     * @return true when the naming heuristic marks the value sensitive
+     */
     public static boolean isSecret(String key) {
         return key.contains("PASSWORD") || key.contains("PRIVATE_KEY");
     }
 
+    /**
+     * Exposes the selected file-byte fingerprint for parent/child startup checks.
+     *
+     * @return the lower-case SHA-256 hex of file bytes; accepted environment values are not
+     *     included
+     */
     public String contentDigest() {
         return java.util.HexFormat.of().formatHex(fingerprint);
     }
 
+    /**
+     * Re-reads the selected file and refuses a changed or unavailable file before mutation.
+     *
+     * @throws RuntimeFailure if bytes differ from the snapshot or the file cannot be read
+     */
     public void unchanged() {
         try {
             if (!Arrays.equals(fingerprint, hash(Files.readAllBytes(file))))
@@ -415,6 +595,14 @@ public final class Settings {
         }
     }
 
+    /**
+     * Reads one configured secret source. File sources are checked for protected permissions;
+     * trailing whitespace is stripped and embedded CR/LF is rejected.
+     *
+     * @param prefix INUZ_DB or INUZ_DB_MIGRATION
+     * @return the secret value, never suitable for display
+     * @throws RuntimeFailure if the source is missing, conflicting, empty, multiline or unreadable
+     */
     public String password(String prefix) {
         String literal = get(prefix + "_PASSWORD");
         if (!literal.isEmpty()) return literal;
@@ -431,6 +619,17 @@ public final class Settings {
         }
     }
 
+    /**
+     * Publishes template bytes as a new 0600 file using a private temporary file and a
+     * non-overwriting hard link.
+     *
+     * @param target the absent settings target in an existing directory
+     * @param template the readable template to copy
+     * @param dryRun true to report target absence without writing or testing actual disk
+     *     writability
+     * @return true if created, or would be created in dry-run; false if another file already exists
+     * @throws RuntimeFailure if links or filesystem operations are unsafe or fail
+     */
     public static boolean generate(Path target, Path template, boolean dryRun) {
         try {
             PrivateFiles.noLinks(target);
@@ -462,23 +661,37 @@ public final class Settings {
         }
     }
 
+    /**
+     * Requires an option to equal one of the literal allowed values; it does not normalize user
+     * spelling.
+     */
     private void choice(String key, String... allowed) {
         if (!Set.of(allowed).contains(get(key))) bad(key);
     }
 
+    /**
+     * Parses a decimal option and enforces inclusive long bounds before callers convert units or
+     * types.
+     */
     private void range(String key, long minimum, long maximum) {
         long n = number(key);
         if (n < minimum || n > maximum) bad(key);
     }
 
+    /** Throws the settings invalid-value diagnostic with the key name only, never its value. */
     private static void bad(String key) {
         throw RuntimeFailure.settings("E0003", key);
     }
 
+    /** Throws the logging invalid-policy diagnostic with safe option/owner context only. */
     private static void logBad(String key) {
         throw new RuntimeFailure("INUZ-LOGGING-E0004", 3, key);
     }
 
+    /**
+     * Computes the JDK SHA-256 file fingerprint; this helper does not authenticate the origin of a
+     * settings file.
+     */
     private static byte[] hash(byte[] bytes) {
         try {
             return MessageDigest.getInstance("SHA-256").digest(bytes);

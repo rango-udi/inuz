@@ -6,11 +6,28 @@ import org.gradle.api.artifacts.VersionCatalogsExtension;
 import org.gradle.api.plugins.BasePluginExtension;
 import org.gradle.api.plugins.JavaPluginExtension;
 import org.gradle.api.tasks.compile.JavaCompile;
+import org.gradle.api.tasks.javadoc.Javadoc;
 import org.gradle.api.tasks.testing.Test;
+import org.gradle.external.javadoc.JavadocMemberLevel;
+import org.gradle.external.javadoc.StandardJavadocDocletOptions;
 import org.gradle.jvm.toolchain.JavaLanguageVersion;
 
-/** Shared language, test, artifact, BOM and dependency-lock conventions. */
+/**
+ * Shared Java 21, test, artifact, BOM and strict dependency-lock conventions for selected Gradle
+ * projects.
+ *
+ * <p>Apply {@code id("inuz.java-conventions")} in a project build file. The plugin adds the
+ * reviewed BOMs and JUnit setup; it does not resolve/refresh dependency locks during a normal
+ * build. Use the explicit resolveAllDependencies maintenance task only when reviewing dependency
+ * changes.
+ */
 public final class JavaConventionsPlugin implements Plugin<Project> {
+    /**
+     * Configures the consuming project's Java toolchain, dependency constraints, tests, Javadoc
+     * validation and dependency maintenance task.
+     *
+     * @param project the selected Gradle project applying this convention
+     */
     @Override
     public void apply(Project project) {
         project.getPluginManager().apply("java-library");
@@ -52,7 +69,7 @@ public final class JavaConventionsPlugin implements Plugin<Project> {
                         task -> {
                             task.notCompatibleWithConfigurationCache(
                                     "Explicit maintenance task resolves every configuration owned"
-                                        + " by this project.");
+                                            + " by this project.");
                             task.doLast(
                                     ignored ->
                                             project.getConfigurations().stream()
@@ -70,6 +87,18 @@ public final class JavaConventionsPlugin implements Plugin<Project> {
                             task.getOptions().setEncoding("UTF-8");
                             task.getOptions().getRelease().set(21);
                             task.getOptions().getCompilerArgs().add("-parameters");
+                        });
+        project.getTasks()
+                .withType(Javadoc.class)
+                .configureEach(
+                        task -> {
+                            var options = (StandardJavadocDocletOptions) task.getOptions();
+                            options.setEncoding("UTF-8");
+                            options.setMemberLevel(JavadocMemberLevel.PRIVATE);
+                            // Check authored markup and references; completeness still needs
+                            // review.
+                            options.addBooleanOption("Xdoclint:all,-missing", true);
+                            options.addBooleanOption("Werror", true);
                         });
         project.getTasks()
                 .withType(Test.class)

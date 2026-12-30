@@ -1,4 +1,10 @@
-"""Assertions shared by the isolated native platform fixture. All data and credentials are synthetic."""
+"""Destructive platform checks for the disposable native integration fixture.
+
+Use through ``python3 tools/testing/native_smoke.py`` after building the sample
+JAR. All credentials and data are synthetic. These checks create users, revoke
+sessions, modify RLS and install temporary failure triggers; never call them
+against a shared or production database. The caller owns container cleanup.
+"""
 import base64
 import concurrent.futures
 import json
@@ -10,10 +16,28 @@ import uuid
 
 
 def exercise(port, password, single, docker, container, environment, database_password,restart):
+    """Check IAM, tenant isolation, sample mutations, audit and durable events.
+
+    ``port`` is the loopback API port; ``password`` belongs to the pre-created
+    owner-a/owner-b fixture users. ``single`` selects fixed-tenant expectations.
+    ``docker`` is the client argument list, ``container`` the disposable database,
+    and ``environment`` its subprocess environment. ``database_password`` belongs
+    to the restricted inuz_app role. ``restart`` must synchronously stop and start
+    the application with readiness waiting. Return a dictionary of check names
+    and their count; assertion, HTTP and subprocess failures abort the fixture.
+    The database must already be migrated and contain no sample entries.
+    """
     base = f"http://127.0.0.1:{port}"
     checks = []
 
     def http(path, data, token=None, expected=200, headers=None):
+        """POST fixture data, assert an allowed status and decode optional JSON.
+
+        Dictionaries are encoded as JSON; bytes are sent unchanged. ``token``
+        supplies a synthetic bearer credential and ``headers`` overrides default
+        JSON headers. ``expected`` is one status or a tuple such as (200, 401).
+        Read and close HTTP error responses too; an empty body returns None.
+        """
         body = json.dumps(data).encode() if isinstance(data, dict) else data
         selected = {"Content-Type": "application/json"} | (headers or {})
         if token:
@@ -29,13 +53,31 @@ def exercise(port, password, single, docker, container, environment, database_pa
             return json.loads(value) if value else None
 
     def login(name, tenant, expected=200):
+        """Authenticate a fixture user with the shared synthetic owner password.
+
+        Return the parsed token pair for status 200, or the parsed error body
+        when a rejection status is explicitly expected. Never print the result.
+        """
         return http("/auth/login", {"username": name, "password": password, "tenantId": tenant}, expected=expected)
 
     def gql(query, token, variables=None, language="en", headers=None):
+        """POST GraphQL with explicit bearer identity and an expected HTTP 200.
+
+        GraphQL user errors remain in the returned JSON and must be asserted by
+        the caller. Missing variables become an empty object; headers may
+        override the requested error language for tenant-conflict checks.
+        """
         return http("/graphql", {"query": query, "variables": variables or {}}, token,
                     headers={"Accept-Language": language} | (headers or {}))
 
     def sql(query, app=False):
+        """Run SQL inside the disposable container and return captured results.
+
+        For example, sql("select count(*) from inuz.sample_entry;", app=True)
+        uses the restricted runtime role to test RLS. The default postgres role
+        can install destructive fixture triggers. SQL errors are returned as
+        nonzero exit codes for assertions; transport timeouts raise after 15s.
+        """
         command = docker + ["exec", "-i"]
         if app:
             command += ["-e", "PGPASSWORD=" + database_password]
@@ -60,6 +102,12 @@ def exercise(port, password, single, docker, container, environment, database_pa
 
     create = "mutation($input:CreateSampleEntryInput!){createSampleEntry(input:$input){entry{id title version createdAt} userErrors{code message}}}"
     def add(title, selected=token, parent=None):
+        """Create a sample entry under the selected synthetic access token.
+
+        Return the mutation payload including userErrors after rejecting top-level
+        GraphQL errors. ``parent`` is an optional existing entry ID, used to test
+        cross-tenant parent rejection. Entries persist in the disposable database.
+        """
         result = gql(create, selected, {"input": {"title": title, "body": "synthetic", "parentId": parent}})
         assert "errors" not in result, result
         return result["data"]["createSampleEntry"]
@@ -118,6 +166,7 @@ def exercise(port, password, single, docker, container, environment, database_pa
     assert stale["userErrors"][0]["code"] == "INUZ-CORE-W0001"
     # Two overlapping writers with the same expected version must have exactly one success.
     def concurrent_update(n):
+        """Submit writer n with expected version 1 to test a two-writer race."""
         return gql(update, token, {"input": {"id": entry_id, "title": "writer-"+str(n), "body": "", "version": 1}})["data"]["updateSampleEntry"]
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
         writes = list(executor.map(concurrent_update, range(2)))
@@ -161,6 +210,11 @@ def exercise(port, password, single, docker, container, environment, database_pa
     http("/auth/refresh", {"refreshToken": rotated["refreshToken"]}, expected=401)
     parallel = login("owner-a", "tenant-a")
     def rotate_once(_):
+        """Race one shared refresh token and return a token pair or None on 401.
+
+        The unused executor index only schedules two calls. A losing request must
+        report the refresh-replay code; replay also revokes the winning session.
+        """
         result=http("/auth/refresh", {"refreshToken": parallel["refreshToken"]},expected=(200,401))
         if "code" in result:
             assert result["code"]=="INUZ-IAM-E0003"

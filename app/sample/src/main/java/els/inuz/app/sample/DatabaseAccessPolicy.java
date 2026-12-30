@@ -6,16 +6,33 @@ import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
 
+/**
+ * Point-in-time readiness check for the application role and required tenant-table RLS flags.
+ *
+ * <p>It rejects privileged/owner roles, schema creation, truncate rights, audit update/delete
+ * rights and tenant tables without enabled and forced RLS, except the listed identity control
+ * tables. Flags and privileges do not prove the content of every policy correct; integration tests
+ * exercise SQL behavior.
+ */
 @Component
 final class DatabaseAccessPolicy {
+    /** The restricted application DataSource, not the migration connection. */
     private final DataSource source;
+
+    /** Selected settings providing the migration-role name and SQL query timeout. */
     private final Settings settings;
 
+    /** Connects the runtime DataSource and validated settings without opening a connection. */
     DatabaseAccessPolicy(DataSource source, Settings settings) {
         this.source = source;
         this.settings = settings;
     }
 
+    /**
+     * Queries current-role protections and returns down on any query/connection failure.
+     *
+     * @return true only when the checks complete and find no unsafe condition
+     */
     boolean ready() {
         String sql =
                 """

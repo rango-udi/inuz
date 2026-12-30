@@ -13,21 +13,33 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 
+/**
+ * Checks literal settings parsing, origins, private files, numeric bounds and non-overwriting
+ * initialization with synthetic inputs.
+ */
 class SettingsTest {
+    /** JUnit-owned private directory containing temporary settings and secret fixtures. */
     @TempDir Path directory;
 
+    /** Returns the repository template path supplied by the Gradle test-root convention. */
     private Path template() {
         return Path.of(System.getProperty("inuz.test.root"), "inuz.settings.template");
     }
 
+    /** Selects the per-test settings path inside the private fixture directory. */
     private Path file() {
         return directory.resolve("inuz.settings");
     }
 
+    /** Reads the current template so each test changes only the option it intends to exercise. */
     private String source() throws Exception {
         return Files.readString(template());
     }
 
+    /**
+     * Writes one protected synthetic settings file and loads it with the explicitly supplied
+     * environment map.
+     */
     private Settings read(String text, Map<String, String> environment) throws Exception {
         Files.writeString(file(), text);
         Files.setPosixFilePermissions(
@@ -35,6 +47,10 @@ class SettingsTest {
         return Settings.load(file(), template(), environment);
     }
 
+    /**
+     * Verifies all registered defaults parse without pretending that absent runtime passwords are
+     * available.
+     */
     @Test
     void templateLoadsWithoutStartupSecrets() throws Exception {
         Settings settings = read(source(), Map.of());
@@ -44,6 +60,13 @@ class SettingsTest {
         assertThrows(RuntimeFailure.class, () -> settings.password("INUZ_DB"));
     }
 
+    /**
+     * Substitutes one invalid literal and requires safe validation failure rather than acceptance
+     * or value disclosure.
+     *
+     * @param key the registered option under test
+     * @param invalid the synthetic invalid literal supplied by the parameterized case
+     */
     @ParameterizedTest
     @CsvSource({
         "INUZ_API_PORT,8080",
@@ -76,6 +99,10 @@ class SettingsTest {
         assertThrows(RuntimeFailure.class, () -> read(changed, Map.of()));
     }
 
+    /**
+     * Rejects duplicate names, unknown keys and shell-style expressions, confirming no
+     * expression-side marker file is created.
+     */
     @Test
     void duplicatesUnknownKeysAndExpressionsAreRefused() throws Exception {
         for (String suffix :
@@ -90,6 +117,10 @@ class SettingsTest {
         }
     }
 
+    /**
+     * Compares deny/allow snapshots, verifies origin labels and checks secret values are redacted
+     * for display.
+     */
     @Test
     void environmentPolicyComesFromSelectedFileAndTracksSources() throws Exception {
         Settings denied = read(source(), Map.of("INUZ_API_PORT", "18727"));
@@ -106,6 +137,10 @@ class SettingsTest {
         assertEquals("<redacted>", allowed.displayed("INUZ_DB_PASSWORD"));
     }
 
+    /**
+     * Requires an unregistered INUZ variable to fail even when the selected file permits
+     * environment overrides.
+     */
     @Test
     void unknownAllowedEnvironmentKeyIsRefused() throws Exception {
         RuntimeFailure e =
@@ -120,6 +155,9 @@ class SettingsTest {
         assertEquals("INUZ-SETTINGS-E0002", e.code());
     }
 
+    /**
+     * Changes the selected bytes after loading and requires unchanged() to refuse subsequent use.
+     */
     @Test
     void settingsCannotChangeBetweenValidationAndOperation() throws Exception {
         Settings settings = read(source(), Map.of());
@@ -129,6 +167,10 @@ class SettingsTest {
                 assertThrows(RuntimeFailure.class, settings::unchanged).code());
     }
 
+    /**
+     * Rejects simultaneous literal/file secrets and broad file permissions, then accepts an
+     * explicitly protected synthetic source.
+     */
     @Test
     void secretSourcesConflictAndProtectedFilesAreEnforced() throws Exception {
         assertEquals(
@@ -160,6 +202,10 @@ class SettingsTest {
         assertEquals("synthetic", settings.password("INUZ_DB"));
     }
 
+    /**
+     * Races independent initializers and requires exactly one complete 0600 publication while later
+     * calls preserve existing content.
+     */
     @Test
     void concurrentInitializationPublishesOneCompletePrivateFile() throws Exception {
         try (var pool = Executors.newFixedThreadPool(4)) {
@@ -179,6 +225,10 @@ class SettingsTest {
         assertEquals("keep", Files.readString(file()));
     }
 
+    /**
+     * Rejects nested unsafe storage paths, symlink ancestors and package overrides under
+     * single-stream routing.
+     */
     @Test
     void unsafeDirectoriesSymlinksAndSingleModeOverridesAreRefused() throws Exception {
         assertThrows(
@@ -206,6 +256,10 @@ class SettingsTest {
                                 Map.of()));
     }
 
+    /**
+     * Verifies an allowed package override inherits other values and rejects zone notation
+     * inconsistent with its declared standard.
+     */
     @Test
     void packageInheritanceAndZoneNotationAreChecked() throws Exception {
         Settings settings =
@@ -225,6 +279,7 @@ class SettingsTest {
                                 Map.of()));
     }
 
+    /** Accepts an empty fixed tenant when multi mode does not use that option. */
     @Test
     void multiTenantConfigurationDoesNotRequireAnUnusedFixedTenant() throws Exception {
         Settings settings =

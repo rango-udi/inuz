@@ -16,11 +16,21 @@ import java.security.*;
 import java.time.Instant;
 import java.util.*;
 
+/**
+ * Exercises configured JWT validation and private PEM-file checks using ephemeral fixture keys
+ * only.
+ */
 class TokenConfigurationTest {
+    /** JUnit-owned private fixture directory for generated PEM files. */
     @TempDir Path directory;
+
+    /** Synthetic issuer/audience/key paths and lifetimes used by the tests. */
     IdentityOptions options;
+
+    /** The configuration under test; it never loads deployment keys. */
     TokenConfiguration config = new TokenConfiguration();
 
+    /** Creates protected fixture keys and options before each validation case. */
     @BeforeEach
     void keys() throws Exception {
         var generator = KeyPairGenerator.getInstance("RSA");
@@ -45,6 +55,10 @@ class TokenConfigurationTest {
                         "");
     }
 
+    /**
+     * Writes one synthetic DER key as a private PEM fixture; never reuse these files for
+     * deployment.
+     */
     void write(String name, String kind, byte[] data) throws Exception {
         Path file = directory.resolve(name);
         Files.writeString(
@@ -59,6 +73,10 @@ class TokenConfigurationTest {
         Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"));
     }
 
+    /**
+     * Signs a synthetic token with chosen claim values so each validator can be tested
+     * independently.
+     */
     String issue(String issuer, String audience, long expiry, String use) {
         var keys = config.signingKeys(options);
         var claims =
@@ -80,6 +98,10 @@ class TokenConfigurationTest {
                 .getTokenValue();
     }
 
+    /**
+     * Requires valid claims to pass and wrong issuer, audience, expired time or token purpose to
+     * fail.
+     */
     @Test
     void issuerAudienceExpiryAndTokenPurposeAreValidated() {
         var decoder = config.jwtDecoder(config.signingKeys(options), options);
@@ -96,6 +118,7 @@ class TokenConfigurationTest {
                 JwtException.class, () -> decoder.decode(issue("urn:test", "test-api", 60, "id")));
     }
 
+    /** Broadens one fixture file's permissions and requires key configuration to reject it. */
     @Test
     void unsafeKeyPermissionsAreRefused() throws Exception {
         Files.setPosixFilePermissions(
@@ -103,6 +126,7 @@ class TokenConfigurationTest {
         assertThrows(BusinessException.class, () -> config.signingKeys(options));
     }
 
+    /** Pairs independent fixture keys and requires configuration to reject the nonmatching pair. */
     @Test
     void mismatchedKeysAreRefused() throws Exception {
         var generator = KeyPairGenerator.getInstance("RSA");
@@ -111,6 +135,10 @@ class TokenConfigurationTest {
         assertThrows(BusinessException.class, () -> config.signingKeys(options));
     }
 
+    /**
+     * Signs tokens missing required identity/family/tenant/expiry claims and requires decoder
+     * rejection.
+     */
     @Test
     void missingRequiredClaimsAreRejected() {
         var keys = config.signingKeys(options);

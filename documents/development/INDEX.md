@@ -8,6 +8,7 @@
 | Khởi tạo, kiểm thử và chạy khung trực tiếp | [Khởi tạo và chạy khung dự án](PROJECT_SETUP.md) |
 | Xác định mục tiêu sửa đổi, giới hạn độ phức tạp và cách kiểm chứng | [Nguyên tắc phát triển và bảo trì mã nguồn](DEVELOPMENT_GUIDE.md) |
 | Đặt tên và tổ chức lớp Java | [Quy ước mã nguồn Java](CODE_CONVENTIONS.md) |
+| Viết và rà soát comment, Javadoc cùng ví dụ sử dụng mã | [Chú thích mã nguồn](SOURCE_DOCUMENTATION.md) |
 | Theo dõi công việc, viết commit và chuẩn bị PR | [Quản lý công việc trên GitHub](GITHUB_WORKFLOW.md) |
 | Đọc chính sách tiếp nhận và ứng xử bằng tiếng Việt/Anh | [Contributing](../../CONTRIBUTING.md), [Code of Conduct](../../CODE_OF_CONDUCT.md) |
 | Tra trạng thái hỗ trợ bảo mật | [Security policy song ngữ](../../SECURITY.md) |

@@ -8,19 +8,44 @@ import els.inuz.tools.runtime.error.RuntimeFailure;
 import els.inuz.tools.runtime.logging.LogEvent;
 import els.inuz.tools.runtime.logging.LogTransport;
 
-/** Logback sends safe framework events through the same writer as the CLI. */
+/**
+ * Logback appender forwarding framework messages to the shared local collector.
+ *
+ * <p>Configure settings before Spring startup. Logger namespace selects the registered owner; the
+ * appender forwards formatted text, not raw throwable stacks or entire request bodies. The
+ * collector applies redaction before persisting events.
+ */
 public final class LoggingBridge extends AppenderBase<ILoggingEvent> {
+    /** The selected process-wide snapshot, set before framework logging is initialized. */
     private static volatile Settings settings;
+
+    /**
+     * The application shutdown callback, initially a no-op until the operational guard is
+     * registered.
+     */
     private static volatile Runnable failureHandler = () -> {};
 
+    /** Registers the callback used when required file logging fails under stop policy. */
     static void onFailure(Runnable handler) {
         failureHandler = handler;
     }
 
+    /**
+     * Selects the settings used by this JVM's appender.
+     *
+     * @param selected the validated protected snapshot; do not replace it during a running
+     *     operation
+     */
     public static void configure(Settings selected) {
         settings = selected;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Maps level and owning module into one event. Failure invokes the configured stop callback
+     * and emits only a safe logging diagnostic to stderr.
+     */
     @Override
     protected void append(ILoggingEvent event) {
         if (settings == null) return;

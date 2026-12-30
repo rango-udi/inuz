@@ -25,7 +25,9 @@ Mã nguồn sử dụng tiếng Anh theo [quy tắc ngôn ngữ](../writing/DOCU
 
 Những lớp cùng giải quyết một vấn đề được tổ chức theo [nhóm trách nhiệm](CODE_CONVENTIONS.md#phân-gói-theo-trách-nhiệm), gồm cả nhóm đã có nội dung và có thể cần thêm nhiều lớp. Mã lỗi công khai thuộc `contract.error` của module sở hữu. Khi chuyển gói, kiểm tra tham chiếu, giao diện Modulith và những tên lớp đã được lưu trong dữ liệu trước khi đổi định danh.
 
-Hàm hoặc lớp có cách sử dụng phức tạp cần giải thích mục đích, dữ liệu đầu vào, kết quả, lỗi, quyền và những thay đổi mà nó có thể gây ra. Trước khi tạo một giao diện, kiểm tra xem có thành phần nào thực sự cần gọi hoặc thay cách thực hiện hay không; không tạo giao diện cho mọi lớp chỉ để khớp cấu trúc gói. Chú thích mã giải thích vì sao một điều kiện phải được duy trì hoặc lý do lựa chọn cách xử lý; không kể lại từng dòng mã. Đặt quy tắc nghiệp vụ ở nơi có thể kiểm thử mà không cần khởi động toàn bộ ứng dụng. Tránh tạo chuỗi phương thức chỉ chuyển tiếp tham số mà không bổ sung công việc có ý nghĩa.
+Kiểu, trường, constructor, phương thức và hàm cần có phần giải thích theo [quy ước chú thích mã nguồn](SOURCE_DOCUMENTATION.md). Nêu mục đích, dữ liệu, kết quả, điều kiện, lỗi, quyền và tác động ở mức cần thiết để người đọc sử dụng đúng. Ví dụ phải chỉ ra đầu vào và kết quả cụ thể, cùng nơi lấy các đối tượng phụ thuộc. Chú thích giải thích quy tắc và lý do, không kể lại từng dòng mã hoặc chỉ viết lại tên thành phần.
+
+Trước khi tạo một giao diện, kiểm tra xem có thành phần nào thực sự cần gọi hoặc thay cách thực hiện hay không; không tạo giao diện cho mọi lớp chỉ để khớp cấu trúc gói. Đặt quy tắc nghiệp vụ ở nơi có thể kiểm thử mà không cần khởi động toàn bộ ứng dụng. Tránh tạo chuỗi phương thức chỉ chuyển tiếp tham số mà không bổ sung công việc có ý nghĩa.
 
 Viết thông báo hướng đến người dùng bằng tiếng Anh trong tệp nguồn và tra cứu bằng khóa theo [quy tắc quốc tế hóa](../design/LOCALIZATION.md). Cấu hình dịch vụ theo [quy tắc phân bổ cổng](../operations/OPERATIONS_AND_TESTING.md#phân-bổ-cổng-dịch-vụ).
 

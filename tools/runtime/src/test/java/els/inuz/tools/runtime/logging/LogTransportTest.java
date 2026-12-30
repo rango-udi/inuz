@@ -12,9 +12,18 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * Uses a real local Unix-domain socket and one fixture writer to verify acknowledgement and bounded
+ * duplicate handling.
+ */
 class LogTransportTest {
+    /** JUnit-owned private settings/socket/log root. */
     @TempDir Path directory;
 
+    /**
+     * Starts a fixture collector, sends repeated and concurrent events, and checks persisted output
+     * rather than treating a successful socket write as sufficient.
+     */
     @Test
     void actualSocketAcknowledgesPersistenceAndDeduplicatesConcurrentProducers() throws Exception {
         Path template = Path.of(System.getProperty("inuz.test.root"), "inuz.settings.template");

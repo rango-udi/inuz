@@ -9,11 +9,26 @@ import java.sql.*;
 import java.util.*;
 
 /**
- * Explicit offline migration; only this operation uses the migration account for schema changes.
+ * Explicit offline Flyway status/info and initial migration; it never starts an HTTP context.
+ *
+ * <p>The native CLI copies and verifies the JAR before invoking this operation. Only migrate uses
+ * the migration account for schema changes. Existing applied history plus pending migrations is
+ * refused until a reviewed upgrade/backup path exists; clean and automatic history repair are not
+ * provided.
  */
 final class DatabaseOperations {
+    /** Prevents construction of this offline-operation utility. */
     private DatabaseOperations() {}
 
+    /**
+     * Connects with the selected role, reports applied/pending counts and optionally applies the
+     * supported initial migration set.
+     *
+     * @param settings the protected selected settings, including connection/TLS and account
+     *     credentials
+     * @param operation a validated {@code migrate}, {@code status} or {@code info} command
+     * @throws RuntimeFailure when the operation is unsafe, settings change or database work fails
+     */
     static void execute(Settings settings, String operation) {
         boolean migrate = operation.equals("migrate");
         String role = settings.get("INUZ_DB_USER");

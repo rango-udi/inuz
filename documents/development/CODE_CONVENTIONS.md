@@ -19,6 +19,10 @@ Quy định cách đặt tên và tổ chức mã Java. Các nguyên tắc khôn
 | Ánh xạ | Dùng MapStruct để sinh mã chuyển đổi dữ liệu giữa các kiểu khi biên dịch. Đặt lớp chuyển đổi trong adapter. |
 | Lỗi | Đặt mã lỗi, ngoại lệ nghiệp vụ và giao diện thông báo trong `contract.error` của module sở hữu. Dùng `BusinessException(ErrorCode)` cho lỗi nghiệp vụ; lớp tiếp nhận API chuyển lỗi theo [hợp đồng GraphQL](../design/GRAPHQL_CONTRACT.md#quy-ước-api). Không dùng chuỗi đã dịch làm mã lỗi. |
 
+## Chú thích và hướng dẫn sử dụng trong mã
+
+Kiểu, trường dữ liệu, hằng số, constructor và phương thức do dự án khai báo cần có phần giải thích theo [quy ước comment và Javadoc](SOURCE_DOCUMENTATION.md). Mô tả trách nhiệm, giá trị và điều kiện sử dụng; với API công khai, ghi rõ tham số, kết quả, lỗi và tác động. Ví dụ dùng đầu vào cụ thể, chỉ ra nguồn đối tượng cùng kết quả, và phân biệt mã chạy độc lập với mã cần Spring hoặc giao dịch. Thành phần record dùng `@param` tại kiểu; phương thức giữ nguyên hợp đồng cha có thể dùng `{@inheritDoc}` để tránh sao chép.
+
 ## Phân gói theo trách nhiệm
 
 Trong mỗi lớp kiến trúc như `contract`, `domain`, `application` hoặc `adapter`, nhóm những lớp cùng giải quyết một vấn đề vào gói có tên mô tả trách nhiệm. Tách nhóm khi đã có nhiều lớp cùng chức năng hoặc khi một trách nhiệm đã xác định có thể cần thêm nhiều kiểu dữ liệu, chính sách hay cách xử lý. Có thể bắt đầu nhóm từ một lớp đã tồn tại; không tạo thư mục trống hoặc thêm lớp chỉ để hoàn thiện một cây dự kiến.

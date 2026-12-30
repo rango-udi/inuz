@@ -13,9 +13,15 @@ import java.nio.file.*;
 import java.time.Instant;
 import java.util.*;
 
+/**
+ * Exercises the native CLI against isolated settings and runtime directories, never a live project
+ * deployment.
+ */
 class CliTest {
+    /** JUnit-owned private root for configuration, fake launchers and process-state fixtures. */
     @TempDir Path directory;
 
+    /** Copies the template into the fixture and prepares the per-test command environment. */
     private Path prepare() throws Exception {
         Files.copy(
                 Path.of(System.getProperty("inuz.test.root"), "inuz.settings.template"),
@@ -24,6 +30,10 @@ class CliTest {
         return directory;
     }
 
+    /**
+     * Invokes the CLI in-process with controlled arguments/environment and captures its output/exit
+     * code for assertions.
+     */
     private String[] command(String... args) {
         var all = new ArrayList<String>();
         all.add(directory.toString());
@@ -31,6 +41,10 @@ class CliTest {
         return all.toArray(String[]::new);
     }
 
+    /**
+     * Snapshots the fixture tree before planning configuration creation and requires no new
+     * filesystem entries afterward.
+     */
     @Test
     void initializationDryRunHasNoFilesystemChanges() throws Exception {
         prepare();
@@ -46,6 +60,10 @@ class CliTest {
         assertFalse(Files.exists(directory.resolve(".inuz")));
     }
 
+    /**
+     * Creates configuration once, preserves later content and checks relative paths resolve beside
+     * the selected file.
+     */
     @Test
     void initializationIsIdempotentAndSettingsPathsAreRelativeToTheSelectedFile() throws Exception {
         prepare();
@@ -61,6 +79,10 @@ class CliTest {
         assertEquals(directory.resolve(".inuz/runtime"), settings.path("INUZ_RUNTIME_DIR"));
     }
 
+    /**
+     * Requires unsupported driver/administration selections to fail explicitly rather than report
+     * successful work.
+     */
     @Test
     void unsupportedDockerAndDatabaseOperationsDoNotSucceed() throws Exception {
         prepare();
@@ -79,6 +101,9 @@ class CliTest {
                         .code());
     }
 
+    /**
+     * Passes invalid option combinations and requires rejection before any managed state changes.
+     */
     @Test
     void unknownFlagsMissingValuesAndScopeConflictsFailBeforeMutation() throws Exception {
         prepare();
@@ -97,6 +122,10 @@ class CliTest {
         assertFalse(Files.exists(directory.resolve("inuz.settings")));
     }
 
+    /**
+     * Requires mismatched environment selection and absent startup secrets to prevent application
+     * launch.
+     */
     @Test
     void profileMismatchAndMissingCredentialsBlockStartup() throws Exception {
         prepare();
@@ -118,6 +147,10 @@ class CliTest {
                         .code());
     }
 
+    /**
+     * Stores mismatched process identity metadata and requires lifecycle refusal instead of
+     * signalling that PID.
+     */
     @Test
     void staleProcessIdentityCannotBeUsedToSignalAnotherProcess() throws Exception {
         Process process = new ProcessBuilder("/bin/sleep", "30").start();
@@ -141,6 +174,10 @@ class CliTest {
         }
     }
 
+    /**
+     * Uses an isolated fake runtime path to prove the shell entry requires the matching JDK
+     * compiler.
+     */
     @Test
     void shellPreflightRejectsAJavaRuntimeWithoutItsCompiler() throws Exception {
         Path jdk = directory.resolve("runtime-only");

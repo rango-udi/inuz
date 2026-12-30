@@ -1,4 +1,5 @@
 plugins { id("inuz.java-conventions"); alias(libs.plugins.spring.boot) }
+// Compose the executable application, its platform modules and runtime database integrations.
 dependencies {
     implementation(project(":tools:runtime"))
     implementation(project(":platform:graphql"))
@@ -21,6 +22,7 @@ dependencies {
     testImplementation(libs.modulith.test)
     testImplementation(libs.archunit)
 }
+// Native settings and the launcher expect this stable executable filename; omit the plain JAR.
 tasks.bootJar { archiveFileName.set("inuz-app-sample.jar") }
 tasks.jar { enabled = false }
 

@@ -15,17 +15,38 @@ import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeoutException;
 
+/**
+ * GraphQL execution deadline and normalization of uncoded syntax, coercion and limit errors.
+ *
+ * <p>After bearer authentication, a query with an unknown field produces a stable GraphQL
+ * validation code rather than library/parser text. Existing coded business errors are retained. An
+ * HTTP timeout or cancelled wait is not evidence that every write rolled back; tenant transactions
+ * also apply a PostgreSQL statement deadline and clients must inspect uncertain write results
+ * before retrying.
+ */
 @Component
 final class ExecutionPolicy implements WebGraphQlInterceptor {
+    /** The reactive response deadline derived from configured seconds. */
     private final Duration timeout;
+
+    /** Localized messages/actions used to replace unclassified library error text. */
     private final ErrorMessages messages;
 
+    /** Binds the positive execution deadline and shared message resolver. */
     ExecutionPolicy(
             @Value("${inuz.graphql.timeout-seconds}") long seconds, ErrorMessages messages) {
         this.timeout = Duration.ofSeconds(seconds);
         this.messages = messages;
     }
 
+    /**
+     * Applies the reactive deadline, creates a safe timeout response and normalizes only errors
+     * that have no existing code.
+     *
+     * @param request the authenticated GraphQL request with its locale
+     * @param chain the remaining reactive interceptor chain
+     * @return the response publisher with deadline and error normalization applied
+     */
     public Mono<WebGraphQlResponse> intercept(WebGraphQlRequest request, Chain chain) {
         return chain.next(request)
                 .timeout(timeout)
@@ -103,6 +124,10 @@ final class ExecutionPolicy implements WebGraphQlInterceptor {
                                                                 .toList())));
     }
 
+    /**
+     * Creates a fresh trace ID, resolves safe text and retains original locations/path without
+     * copying the original error message.
+     */
     private GraphQLError error(String code, Locale locale, GraphQLError original) {
         var text = messages.resolve(() -> code, locale);
         var builder =

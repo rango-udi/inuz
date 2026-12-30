@@ -16,13 +16,29 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Native process lifecycle. External PostgreSQL is checked through application readiness, never
- * managed.
+ * Owned native application/collector lifecycle with external PostgreSQL readiness checks.
+ *
+ * <p>The CLI supplies this driver after selecting one protected settings file. Use {@code ./inuz
+ * start --app --wait}, {@code ./inuz ps --all} and {@code ./inuz stop --app}; only verified process
+ * records may be signalled. Docker and managed database selection are rejected, not silently
+ * replaced. The application runs from a digest-checked JAR copy so a rebuild cannot alter an
+ * already running JVM's artifact. This driver does not create, stop or delete the external
+ * database.
  */
 public final class NativeDriver {
+    /** The absolute repository/distribution root containing the Wrapper and source launcher. */
     private final Path root;
+
+    /** The validated selected configuration snapshot used by every lifecycle phase. */
     private final Settings settings;
 
+    /**
+     * Selects the native implementation and rejects modes it cannot safely provide.
+     *
+     * @param root the repository/distribution root
+     * @param settings the immutable selected settings
+     * @throws RuntimeFailure if Docker or a managed database is requested
+     */
     public NativeDriver(Path root, Settings settings) {
         this.root = root;
         this.settings = settings;
@@ -32,6 +48,13 @@ public final class NativeDriver {
                 .anyMatch(s -> s.id().equals("db") && s.managed())) unsupported();
     }
 
+    /**
+     * Checks JDK version, application credentials, protected key files and optional
+     * artifact/certificate presence without connecting to PostgreSQL or validating key contents.
+     *
+     * @param artifact whether an existing application JAR is required
+     * @throws RuntimeFailure if a prerequisite is absent, unsafe or unsupported
+     */
     public void startupResources(boolean artifact) {
         if (Runtime.version().feature() != 21) throw new RuntimeFailure("INUZ-GRADLE-E0002", 3, "");
         settings.password("INUZ_DB");
@@ -51,6 +74,12 @@ public final class NativeDriver {
             throw RuntimeFailure.settings("E0008", "INUZ_DB_SSL_ROOT_CERT");
     }
 
+    /**
+     * Attempts server-style binds to enabled API/management addresses, rejecting live listeners but
+     * allowing a closed connection's TIME_WAIT state.
+     *
+     * @throws RuntimeFailure if an enabled listener cannot bind
+     */
     public void ports() {
         for (String key :
                 settings.bool("INUZ_MANAGEMENT_SEPARATE_PORT")
@@ -69,6 +98,14 @@ public final class NativeDriver {
         }
     }
 
+    /**
+     * Runs the selected project's bootJar task through the Wrapper; Gradle console output is
+     * inherited rather than captured as internal dependency events.
+     *
+     * @param noCache whether to disable build-cache reuse and rerun tasks
+     * @param dryRun whether to print the build plan without launching Gradle
+     * @throws Exception if preflight, process launch or Gradle completion fails
+     */
     public void build(boolean noCache, boolean dryRun) throws Exception {
         Path wrapper = root.resolve("gradlew");
         if (!Files.isExecutable(wrapper)) throw new RuntimeFailure("INUZ-GRADLE-E0001", 3, "");
@@ -96,6 +133,15 @@ public final class NativeDriver {
             throw new RuntimeFailure("INUZ-GRADLE-E0005", 3, "INUZ_APP_JAR");
     }
 
+    /**
+     * Serializes lifecycle changes, verifies/reuses an owned process or starts a private JAR copy
+     * after preparing the collector.
+     *
+     * @param wait whether to wait for nonce-bound readiness, not only process creation
+     * @param dryRun whether to print a plan without creating runtime state
+     * @throws Exception if prerequisites, ownership, collector startup or application readiness
+     *     fail
+     */
     public void start(boolean wait, boolean dryRun) throws Exception {
         startupResources(true);
         if (dryRun) {
@@ -163,6 +209,16 @@ public final class NativeDriver {
                 });
     }
 
+    /**
+     * Stops only verified owned application/collector processes with graceful per-process
+     * deadlines; down cleanup happens after successful stops and preserves user data/settings/logs.
+     *
+     * @param timeout the graceful wait in seconds for each managed process
+     * @param down whether to remove process records and the stopped application snapshot
+     * @param dryRun whether to print the stop plan without sending signals
+     * @throws Exception if another operation is active, identity is unsafe or graceful stop does
+     *     not finish
+     */
     public void stop(int timeout, boolean dryRun, boolean down) throws Exception {
         if (dryRun) {
             state("app").ifPresent(ProcessState::verified);
@@ -187,6 +243,17 @@ public final class NativeDriver {
                 });
     }
 
+    /**
+     * Runs a validated offline operation from a checked JAR copy, recording its process identity
+     * while it is active. Writes require the owned application to be stopped.
+     *
+     * @param operation status, info, migrate or identity-bootstrap
+     * @param options validated CLI options; identity bootstrap requires username, tenant and
+     *     password-file
+     * @param dryRun whether to print the operation plan without creating a process or runtime state
+     * @throws Exception if credentials, ownership, snapshot copying, timeout or child execution
+     *     fail
+     */
     public void database(String operation, Map<String, String> options, boolean dryRun)
             throws Exception {
         if (!Files.isRegularFile(settings.path("INUZ_APP_JAR")))
@@ -300,6 +367,10 @@ public final class NativeDriver {
                 });
     }
 
+    /**
+     * Polls the exact application instance until its configured readiness phase deadline; an exited
+     * process or an expired deadline is not successful startup.
+     */
     private void awaitReady(ProcessState process) throws Exception {
         long deadline =
                 System.nanoTime()
@@ -312,11 +383,21 @@ public final class NativeDriver {
         throw new RuntimeFailure("INUZ-CLI-E0006", 4, "");
     }
 
+    /**
+     * Checks readiness only for a live verified application state record.
+     *
+     * @return true only when that owned process responds ready with its nonce
+     * @throws Exception if state or ownership cannot be safely inspected
+     */
     public boolean health() throws Exception {
         var app = state("app");
         return app.isPresent() && app.get().verified().isPresent() && ready(app.get());
     }
 
+    /**
+     * Uses the enabled API/management readiness URL with a one-second HTTP deadline and requires
+     * both HTTP 200 and the recorded X-Inuz-Instance nonce; failures return false.
+     */
     private boolean ready(ProcessState process) {
         int port =
                 settings.integer(
@@ -350,12 +431,25 @@ public final class NativeDriver {
         }
     }
 
+    /**
+     * Classifies the verified application without treating a live PID as sufficient readiness.
+     *
+     * @return STOPPED, RUNNING_NOT_READY or READY
+     * @throws Exception if state identity is unsafe or cannot be read
+     */
     public String status() throws Exception {
         var app = state("app");
         if (app.isEmpty() || app.get().verified().isEmpty()) return "STOPPED";
         return ready(app.get()) ? "READY" : "RUNNING_NOT_READY";
     }
 
+    /**
+     * Verifies an existing owned collector or starts the JDK source collector and waits for an
+     * acknowledged write. Stdout/stderr of that managed collector are not raw user-facing logs.
+     *
+     * @throws Exception if collector ownership, launch, state recording or acknowledged startup
+     *     fails
+     */
     public void ensureCollector() throws Exception {
         PrivateFiles.directory(settings.path("INUZ_RUNTIME_DIR"));
         var previous = state("collector");
@@ -404,11 +498,19 @@ public final class NativeDriver {
         throw new RuntimeFailure("INUZ-LOGGING-E0006", 3, "");
     }
 
+    /**
+     * Refuses lifecycle changes when a verified offline data-operation process is still running; an
+     * unverifiable live PID is not ignored.
+     */
     private void noActiveOperation() throws IOException {
         if (state("operation").flatMap(ProcessState::verified).isPresent())
             throw new RuntimeFailure("INUZ-CLI-E0013", 5, "operation");
     }
 
+    /**
+     * Derives the owned application JAR-copy path only from a well-formed instance identity
+     * argument.
+     */
     private Path snapshot(String identity) {
         String prefix = "-Dinuz.instanceId=";
         if (!identity.startsWith(prefix)
@@ -418,18 +520,31 @@ public final class NativeDriver {
                 .resolve("application-" + identity.substring(prefix.length()) + ".jar");
     }
 
+    /** Loads one service record under the selected runtime directory and project ownership. */
     private Optional<ProcessState> state(String service) throws IOException {
         return ProcessState.read(statePath(service), settings);
     }
 
+    /**
+     * Builds the internal service.process path; callers supply a controlled service identifier, not
+     * arbitrary user input.
+     */
     private Path statePath(String service) {
         return settings.path("INUZ_RUNTIME_DIR").resolve(service + ".process");
     }
 
+    /**
+     * Uses the java executable from the current JVM's java.home rather than whichever binary a
+     * changed PATH might find.
+     */
     private static String java() {
         return Path.of(System.getProperty("java.home"), "bin", "java").toString();
     }
 
+    /**
+     * Verifies identity immediately before graceful termination and waits without force-killing or
+     * signalling a recycled PID.
+     */
     private static void stopProcess(ProcessState state, int timeout) throws Exception {
         var process = state.verified();
         if (process.isEmpty()) return;
@@ -441,6 +556,10 @@ public final class NativeDriver {
         }
     }
 
+    /**
+     * Prepares the private runtime directory and holds an exclusive lifecycle file lock for the
+     * entire action, including its child wait.
+     */
     private void withLock(Work work) throws Exception {
         PrivateFiles.directory(settings.path("INUZ_RUNTIME_DIR"));
         Path file = settings.path("INUZ_RUNTIME_DIR").resolve("lifecycle.lock");
@@ -459,11 +578,21 @@ public final class NativeDriver {
         }
     }
 
+    /** One lifecycle action executed while the driver owns its exclusive runtime lock. */
     @FunctionalInterface
     private interface Work {
+        /**
+         * Performs the action without swallowing failures or losing the lifecycle lock.
+         *
+         * @throws Exception when the lifecycle action cannot complete safely
+         */
         void run() throws Exception;
     }
 
+    /**
+     * Throws the explicit unsupported-operation diagnostic; no fallback driver or destructive
+     * substitute is selected.
+     */
     private static void unsupported() {
         throw new RuntimeFailure("INUZ-CLI-E0003", 3, "");
     }

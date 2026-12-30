@@ -13,9 +13,14 @@ import java.nio.file.*;
 import java.time.*;
 import java.util.Map;
 
+/**
+ * Uses explicit wall and monotonic clocks to check rotation boundaries independently of real time.
+ */
 class LogScheduleTest {
+    /** JUnit-owned directory for synthetic rotation settings. */
     @TempDir Path directory;
 
+    /** Builds a fixture snapshot with only rotation mode and time-zone choices changed. */
     private Settings settings(String mode, String interval, String zone) throws Exception {
         Path template = Path.of(System.getProperty("inuz.test.root"), "inuz.settings.template");
         String text =
@@ -37,6 +42,12 @@ class LogScheduleTest {
         return Settings.load(file, template, Map.of());
     }
 
+    /**
+     * Advances both clocks and verifies each supported elapsed-hour schedule remains anchored to
+     * the initial run.
+     *
+     * @param hours the supported elapsed-hour interval supplied by the parameterized test
+     */
     @ParameterizedTest
     @ValueSource(ints = {4, 8, 12, 16, 20, 24})
     void everyHourIntervalStaysAnchoredToTheRun(int hours) throws Exception {
@@ -50,6 +61,12 @@ class LogScheduleTest {
         assertTrue(schedule.filenamePrefix().startsWith("2026-"));
     }
 
+    /**
+     * Checks elapsed-day durations in real hours rather than assuming local calendar days have
+     * fixed duration.
+     *
+     * @param days the supported elapsed-day interval supplied by the parameterized test
+     */
     @ParameterizedTest
     @ValueSource(ints = {1, 3, 5, 7})
     void everyElapsedDayIsExactlyTwentyFourHours(int days) throws Exception {
@@ -60,6 +77,10 @@ class LogScheduleTest {
         assertEquals(Duration.ofDays(days), Duration.between(start, schedule.next()));
     }
 
+    /**
+     * Verifies calendar day/week/month boundaries against DST, leap-month and ISO-week cases in
+     * explicit zones.
+     */
     @Test
     void calendarModesUseLocalLeapMonthIsoWeekAndDstBoundaries() throws Exception {
         Instant leap = Instant.parse("2028-02-28T12:00:00Z");

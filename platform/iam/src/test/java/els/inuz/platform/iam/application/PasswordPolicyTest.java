@@ -6,13 +6,22 @@ import els.inuz.platform.core.contract.error.BusinessException;
 
 import org.junit.jupiter.api.Test;
 
+/** Checks synthetic password hashing and byte limits without connecting to identity storage. */
 class PasswordPolicyTest {
+    /**
+     * Builds the password policy with known fixture settings and a low supported bcrypt work
+     * factor.
+     */
     private PasswordPolicy policy() {
         return new PasswordPolicy(
                 new IdentityOptions(
                         "issuer", "aud", "key", "", "", 900, 600, 12, 72, 10, false, "multi", ""));
     }
 
+    /**
+     * Verifies a stored hash can match, wrong input cannot match and an absent account never
+     * authenticates.
+     */
     @Test
     void encodedPasswordsAndMissingAccountsUseSafeMatching() {
         var policy = policy();
@@ -24,6 +33,10 @@ class PasswordPolicyTest {
         assertFalse(policy.matches("valid-but-unknown", null));
     }
 
+    /**
+     * Uses multibyte text to require the pre-bcrypt UTF-8 limit and checks that oversized inputs
+     * are rejected, not truncated.
+     */
     @Test
     void utf8ByteLimitPreventsSilentBcryptTruncation() {
         var policy = policy();

@@ -8,8 +8,13 @@ import els.inuz.platform.iam.contract.identity.CurrentUserProvider;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+/**
+ * SecurityContext adapter for the CurrentUserProvider contract; anonymous or unsupported principals
+ * are rejected.
+ */
 @Component
 final class SecurityCurrentUser implements CurrentUserProvider {
+    /** {@inheritDoc} */
     public CurrentUser required() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null
