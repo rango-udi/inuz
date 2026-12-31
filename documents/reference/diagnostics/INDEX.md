@@ -18,6 +18,7 @@ Danh mục đăng ký các lỗi/cảnh báo có thể xác định từ hợp �
 | `platform.tenancy` / `TENANCY` | [platform.tenancy](PLATFORM.md#platformtenancy) |
 | `platform.iam` / `IAM` | [platform.iam](PLATFORM.md#platformiam) |
 | `platform.graphql` / `GRAPHQL` | [platform.graphql](PLATFORM.md#platformgraphql) |
+| `platform.settings` / `TENANTSETTINGS` | [Cấu hình ứng dụng theo tenant](TENANT_SETTINGS.md) |
 | `feature.sample` / `SAMPLE` | [feature.sample](PLATFORM.md#featuresample) |
 
 Các giao diện HTTP và GraphQL đã triển khai được mô tả tại [hướng dẫn platform](../../development/PLATFORM_GUIDE.md). Danh mục còn bao gồm mã cho các thao tác dự kiến; việc mã đã được đăng ký không chứng minh thao tác đã có trong phần mềm.

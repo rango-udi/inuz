@@ -8,6 +8,7 @@ import els.inuz.platform.core.contract.error.BusinessException;
 import els.inuz.platform.core.contract.error.CoreError;
 import els.inuz.platform.iam.contract.identity.CurrentUser;
 import els.inuz.platform.iam.contract.identity.CurrentUserProvider;
+import els.inuz.platform.settings.contract.value.TenantSettings;
 import els.inuz.platform.tenancy.contract.transaction.TenantTransactions;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -28,6 +29,15 @@ import java.util.*;
  */
 @Service
 public class SampleService {
+    /**
+     * Tenant-local BOOLEAN policy controlling creation only; reads, updates and deletion remain
+     * available.
+     */
+    public static final String CREATE_ENABLED = "sample.entries.create-enabled";
+
+    /** Fresh tenant configuration evaluated inside the resource creation transaction. */
+    private final TenantSettings settings;
+
     /** The sample module's persistence port, always used inside the tenant boundary. */
     private final SampleRepository repository;
 
@@ -99,6 +109,7 @@ public class SampleService {
      * @param transactions the tenant-aware transaction boundary
      * @param events the durable in-transaction event publisher
      * @param maximum the validated maximum page size
+     * @param settings effective tenant application configuration; not installation settings
      */
     public SampleService(
             SampleRepository repository,
@@ -106,13 +117,15 @@ public class SampleService {
             CurrentUserProvider current,
             TenantTransactions transactions,
             ApplicationEventPublisher events,
-            @Value("${inuz.graphql.max-page-size}") int maximum) {
+            @Value("${inuz.graphql.max-page-size}") int maximum,
+            TenantSettings settings) {
         this.repository = repository;
         this.audit = audit;
         this.current = current;
         this.transactions = transactions;
         this.events = events;
         this.maximum = maximum;
+        this.settings = settings;
     }
 
     /**
@@ -200,6 +213,7 @@ public class SampleService {
         return transactions.write(
                 user.tenantId(),
                 () -> {
+                    settings.requireEnabled(CREATE_ENABLED);
                     if (parent != null && owned(parent, user) == null)
                         throw new BusinessException(CoreError.NOT_AVAILABLE);
                     var entry = new SampleEntry(user.id(), title, body, parent);

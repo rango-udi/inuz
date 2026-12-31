@@ -6,6 +6,8 @@
 
 Phạm vi đã triển khai và cách chạy khung hiện tại được ghi tại [hướng dẫn khởi tạo](../development/PROJECT_SETUP.md). Các phần chưa có mã trong hướng dẫn đó vẫn là yêu cầu của hợp đồng, chưa phải chức năng đã hoàn tất.
 
+Cấu hình ứng dụng không bí mật thuộc từng tenant được quản lý riêng qua [platform/settings](../development/TENANT_SETTINGS_GUIDE.md), chẳng hạn cờ cho phép tạo bản ghi mẫu. Các giá trị này không thay tệp vận hành, không cấp biến môi trường và không được dùng để lưu mật khẩu hoặc khóa kết nối.
+
 ## Định dạng và phạm vi
 
 Tệp dùng UTF-8, mỗi dòng khai báo `KEY=VALUE`; dấu `=` đầu tiên phân cách tên và giá trị. Tên khóa là định danh biến môi trường viết hoa. Bỏ khoảng trắng đầu và cuối dòng; bỏ dòng trống hoặc dòng có ký tự đầu tiên sau khoảng trắng là `#`. Chấp nhận xuống dòng LF hoặc CRLF. Dấu `#` trong giá trị là dữ liệu, không bắt đầu chú thích cuối dòng.

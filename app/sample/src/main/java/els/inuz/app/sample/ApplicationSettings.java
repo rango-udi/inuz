@@ -104,7 +104,7 @@ final class ApplicationSettings {
                 s.integer("INUZ_STOP_TIMEOUT_SECONDS") + "s");
         p.put(
                 "spring.messages.basename",
-                "inuz.core.messages,inuz.iam.messages,inuz.tenancy.messages,inuz.graphql.messages");
+                "inuz.core.messages,inuz.iam.messages,inuz.tenancy.messages,inuz.graphql.messages,inuz.settings.messages");
         p.put("spring.messages.fallback-to-system-locale", false);
         return Map.copyOf(p);
     }

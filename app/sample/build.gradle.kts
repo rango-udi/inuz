@@ -5,6 +5,7 @@ dependencies {
     implementation(project(":platform:graphql"))
     implementation(project(":platform:tenancy"))
     implementation(project(":platform:iam"))
+    implementation(project(":platform:settings"))
     implementation(project(":feature:sample"))
     implementation(libs.resource.server)
     implementation(libs.modulith.jpa)

@@ -37,6 +37,7 @@ final class DatabaseAccessPolicy {
         String sql =
                 """
 select r.rolsuper or r.rolbypassrls or pg_has_role(current_user, ?, 'MEMBER')
+  or to_regclass('inuz.tenant_settings') is null
   or has_schema_privilege(current_user, 'inuz', 'CREATE')
   or exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace

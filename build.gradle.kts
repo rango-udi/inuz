@@ -19,5 +19,5 @@ tasks.register("resolveAllDependencies") {
     description = "Resolves project dependencies for reviewed lock and checksum updates."
     dependsOn(":tools:runtime:resolveAllDependencies", ":platform:core:resolveAllDependencies",
         ":platform:graphql:resolveAllDependencies", ":platform:tenancy:resolveAllDependencies",
-        ":platform:iam:resolveAllDependencies", ":feature:sample:resolveAllDependencies", ":app:sample:resolveAllDependencies")
+        ":platform:iam:resolveAllDependencies", ":platform:settings:resolveAllDependencies", ":feature:sample:resolveAllDependencies", ":app:sample:resolveAllDependencies")
 }

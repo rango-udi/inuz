@@ -56,7 +56,11 @@ public final class LoggingBridge extends AppenderBase<ILoggingEvent> {
         String owner = "platform.core";
         for (String candidate :
                 java.util.List.of(
-                        "platform.tenancy", "platform.iam", "platform.graphql", "feature.sample")) {
+                        "platform.tenancy",
+                        "platform.iam",
+                        "platform.graphql",
+                        "platform.settings",
+                        "feature.sample")) {
             if (event.getLoggerName().startsWith("els.inuz." + candidate + ".")) {
                 owner = candidate;
                 break;

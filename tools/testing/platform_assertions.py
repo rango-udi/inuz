@@ -273,4 +273,6 @@ def exercise(port, password, single, docker, container, environment, database_pa
     http("/graphql", b"x" * 65537, session["accessToken"], expected=413)
     http("/graphql", {"query": "{foundationStatus}"}, session["accessToken"], expected=415, headers={"Content-Type": "text/plain"})
     checks += ["request_byte_limit", "content_type_guard"]
+    from tenant_settings_assertions import exercise as exercise_settings
+    checks += exercise_settings(gql, http, sql, login, single, restart)
     return {"checks": checks, "count": len(checks)}
