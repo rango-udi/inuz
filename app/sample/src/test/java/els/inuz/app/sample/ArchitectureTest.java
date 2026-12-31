@@ -27,6 +27,13 @@ class ArchitectureTest {
                                 m ->
                                         m.getBasePackage()
                                                 .getName()
+                                                .equals("els.inuz.platform.settings")));
+        assertTrue(
+                modules.stream()
+                        .anyMatch(
+                                m ->
+                                        m.getBasePackage()
+                                                .getName()
                                                 .equals("els.inuz.platform.core")));
         assertTrue(
                 modules.stream()
@@ -55,6 +62,7 @@ class ArchitectureTest {
                         "els.inuz.platform.graphql..",
                         "els.inuz.platform.iam..",
                         "els.inuz.platform.tenancy..",
+                        "els.inuz.platform.settings..",
                         "els.inuz.feature..",
                         "els.inuz.app..")
                 .check(classes);

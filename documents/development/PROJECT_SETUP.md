@@ -16,6 +16,7 @@ Cần Bash trên Linux và bộ JDK 21, bao gồm chương trình chạy Java v�
 | `platform/tenancy/` | Ngữ cảnh và giao dịch tenant, tích hợp Hibernate và PostgreSQL RLS. |
 | `platform/iam/` | Tài khoản, mật khẩu, JWT, thành viên và quyền. |
 | `platform/graphql/` | Kiểu dữ liệu, thông báo lỗi và giới hạn GraphQL. |
+| `platform/settings/` | Khóa, mặc định và giá trị cấu hình ứng dụng theo tenant; quản trị qua GraphQL. |
 | `feature/sample/` | Chức năng mẫu có quyền sở hữu, phân trang, phiên bản, xóa mềm và sự kiện. |
 | `app/sample/` | Ghép module, cấu hình từ settings, kiểm tra khả năng phục vụ và thành phần nhận sự kiện. |
 | `tools/runtime/`, `tools/launcher/` | CLI, đọc cấu hình, tiến trình chạy trực tiếp và bộ thu, ghi nhật ký dùng chung; khởi chạy CLI bằng JDK trước khi có JAR. |

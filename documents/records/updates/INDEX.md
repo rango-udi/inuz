@@ -6,6 +6,7 @@ Tra cứu các đợt theo định danh `no._version`: số thứ tự ở đầ
 
 | Định danh bản cập nhật | Bản cập nhật | Bản ghi liên quan |
 |---|---|---|
+| `25_0.4.0.0` | [Cấu hình ứng dụng theo tenant và cờ tạo bản ghi mẫu](25_0.4.0.0_31122026_tenant-settings.md) | — |
 | `24_0.3.3.1` | [Thêm số 0 cho tiền tố từ 1 đến 9](24_0.3.3.1_30122026_padded-sequences.md) | — |
 | `23_0.3.3.0` | [Số thứ tự tài liệu theo bản cập nhật gốc](23_0.3.3.0_30122026_version-sequence.md) | — |
 | `22_0.3.2.0` | [Chú thích mã nguồn và ví dụ sử dụng cụ thể](22_0.3.2.0_30122026_source-documentation.md) | — |

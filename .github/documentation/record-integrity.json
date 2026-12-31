@@ -26,5 +26,6 @@
   "documents/records/updates/21_0.3.1.0_30122026_contract-responsibility-packages.md": "3dc1d07272404dd95ed0a43f642aead30bcc8a9b",
   "documents/records/updates/22_0.3.2.0_30122026_source-documentation.md": "4520fe65d535db05be1f59b1f685947ca7d64cf3",
   "documents/records/updates/23_0.3.3.0_30122026_version-sequence.md": "cf0b7f063b2e7cd876aa41d5f14753d4683335ab",
-  "documents/records/updates/24_0.3.3.1_30122026_padded-sequences.md": "6b10ca47493b23682a6b8be0880e33464bb7deaa"
+  "documents/records/updates/24_0.3.3.1_30122026_padded-sequences.md": "6b10ca47493b23682a6b8be0880e33464bb7deaa",
+  "documents/records/updates/25_0.4.0.0_31122026_tenant-settings.md": "32d495fb4b1457d4d9594ddbff33d2a16ccf25d6"
 }

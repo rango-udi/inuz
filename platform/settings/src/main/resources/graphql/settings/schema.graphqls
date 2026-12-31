@@ -1,0 +1,13 @@
+extend type Query {
+    tenantSettings: [TenantSetting!]!
+    tenantSetting(key: String!): TenantSetting!
+}
+extend type Mutation {
+    setTenantSetting(input: SetTenantSettingInput!): TenantSettingPayload!
+    resetTenantSetting(input: ResetTenantSettingInput!): TenantSettingPayload!
+}
+enum TenantSettingType { BOOLEAN INTEGER STRING }
+type TenantSetting { key: String!, type: TenantSettingType!, value: String!, defaultValue: String!, version: Long!, overridden: Boolean! }
+input SetTenantSettingInput { key: String!, value: String!, version: Long! }
+input ResetTenantSettingInput { key: String!, version: Long! }
+type TenantSettingPayload { setting: TenantSetting, userErrors: [UserError!]! }

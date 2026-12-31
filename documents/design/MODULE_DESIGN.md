@@ -22,7 +22,7 @@ Mỗi module nền tảng giải quyết một nhóm công việc dùng chung. K
 | platform/notification | Email, push (FCM), thông báo trong ứng dụng, mẫu nội dung Thymeleaf. | NotificationChannel để thêm kênh mới như SMS hoặc Zalo. |
 | platform/search | Chỉ mục toàn văn PostgreSQL, tìm theo từ khóa và bộ lọc, giao diện SearchEngine. | Searchable đánh dấu entity cần lập chỉ mục; viết lớp thực hiện `SearchEngine` bằng công cụ tìm kiếm khác khi phương án đang dùng không đáp ứng yêu cầu. |
 | platform/jobs | Tác vụ nền, lịch chạy, thử lại, bảng điều khiển. | @Job trên phương thức. |
-| platform/settings | Lưu cấu hình theo tenant và giá trị bật/tắt chức năng đã được ứng dụng cung cấp. | SettingDefinition khai báo khóa cấu hình. |
+| platform/settings | Lưu cấu hình không bí mật theo tenant và giá trị bật/tắt chức năng đã được ứng dụng cung cấp; tham khảo [hợp đồng cấu hình tenant](../development/TENANT_SETTINGS_GUIDE.md). | SettingDefinitionProvider đăng ký khóa, kiểu và mặc định; TenantSettings đọc giá trị trong ngữ cảnh tenant đã xác minh. |
 | platform/realtime | Chuyển thông báo đến ứng dụng đang kết nối và theo dõi trạng thái hiện diện khi sản phẩm yêu cầu. | `RealtimeBus` để chọn cách truyền sự kiện. |
 
 Mỗi module quản lý các tệp thông báo và lỗi của mình theo [quy tắc quốc tế hóa](LOCALIZATION.md); `platform/notification` sử dụng ngôn ngữ đã được truyền cùng công việc gửi thông báo. Chỉ tạo các điểm mở rộng trong bảng khi chức năng tương ứng được triển khai và có nhu cầu thay đổi cách xử lý.

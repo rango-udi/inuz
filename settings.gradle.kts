@@ -18,7 +18,7 @@ dependencyResolutionManagement {
 }
 rootProject.name = "inuz"
 // Each listed path is a Gradle project; fail during configuration if its build file is missing.
-listOf("tools/runtime", "platform/core", "platform/graphql", "platform/tenancy", "platform/iam", "feature/sample", "app/sample").forEach { path ->
+listOf("tools/runtime", "platform/core", "platform/graphql", "platform/tenancy", "platform/iam", "platform/settings", "feature/sample", "app/sample").forEach { path ->
     check(file("$path/build.gradle.kts").isFile) { "Missing build file: $path" }
     include(":" + path.replace('/', ':'))
 }
