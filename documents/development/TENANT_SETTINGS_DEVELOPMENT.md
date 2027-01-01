@@ -69,7 +69,7 @@ Mỗi hàng có ID UUIDv7 ổn định, giá trị ghi đè có thể null và b
 
 Thay đổi giá trị và ghi kiểm toán cùng thành công; nếu một bước thất bại, giao dịch hủy cả hai thay đổi. Kiểm toán chỉ ghi tenant, người thực hiện, thao tác `settings.value.changed`/`settings.value.reset` và ID hàng, không ghi giá trị hoặc mặc định. Nhật ký kỹ thuật của module có chủ sở hữu `platform.settings`, dùng các nhãn backend hiện có theo [quy tắc ghi nhật ký](../operations/LOGGING.md); khi dùng tệp cấu hình cũ, bổ sung chủ sở hữu này vào `INUZ_LOG_PACKAGES` nếu cần phân loại theo gói.
 
-Ứng dụng mẫu đưa vị trí migration mới vào thao tác offline, nạp tài nguyên thông báo và từ chối phục vụ khi bảng settings thiếu hoặc mất RLS. `db migrate` vẫn chỉ hỗ trợ cài mới hoặc bộ đã áp dụng đầy đủ, không tự nâng DB đã có dữ liệu khi có migration chờ. Giữ các tệp đã áp dụng và thực hiện quy trình nâng cấp/sao lưu riêng theo [quy tắc vận hành](../operations/OPERATIONS_AND_TESTING.md#sao-lưu-và-phục-hồi).
+Ứng dụng mẫu đưa vị trí migration mới vào thao tác offline, nạp tài nguyên thông báo và từ chối phục vụ khi bảng settings thiếu hoặc mất RLS. `db migrate` vẫn chỉ hỗ trợ cài mới hoặc bộ đã áp dụng đầy đủ, không tự nâng DB đã có dữ liệu khi có migration chờ. Giữ các tệp đã áp dụng và thực hiện quy trình nâng cấp và sao lưu theo [quy tắc vận hành](../operations/OPERATIONS_AND_TESTING.md#sao-lưu-và-phục-hồi).
 
 ## Kiểm chứng và chẩn đoán
 
