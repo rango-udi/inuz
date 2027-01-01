@@ -22,7 +22,7 @@ final class ExampleSettings implements SettingDefinitionProvider {
 }
 ```
 
-Đây là ví dụ thêm khóa cho một module mới, không phải khóa đã đăng ký trong ứng dụng mẫu. [Khai báo thực tế của tính năng mẫu](../../feature/sample/src/main/java/els/inuz/feature/sample/config/SampleSettingDefinitions.java) chỉ đăng ký `sample.entries.create-enabled`. Client không được tạo định nghĩa hoặc thay mặc định qua API. Khóa trùng, mặc định sai kiểu hoặc hơn 100 khóa trong ứng dụng làm khởi động thất bại; danh mục được cố định khi ứng dụng khởi động và sắp xếp theo tên khóa.
+Đây là ví dụ thêm khóa cho một module mới, không phải khóa đã đăng ký trong ứng dụng mẫu. [Khai báo thực tế của tính năng mẫu](../../feature/sample/src/main/java/els/inuz/feature/sample/config/SampleSettingDefinitions.java) chỉ đăng ký `sample.entries.create-enabled`. Ứng dụng khách không được tạo định nghĩa hoặc thay mặc định qua API. Khóa trùng, mặc định sai kiểu hoặc hơn 100 khóa trong ứng dụng làm khởi động thất bại; danh mục được cố định khi ứng dụng khởi động và sắp xếp theo tên khóa.
 
 | Thành phần | Giới hạn |
 |---|---|
@@ -30,7 +30,7 @@ final class ExampleSettings implements SettingDefinitionProvider {
 | `BOOLEAN` | Chuỗi đúng `true` hoặc `false`; không chấp nhận `TRUE`, `1`, khoảng trắng hoặc dòng mới. |
 | `INTEGER` | Chuỗi số nguyên có dấu trong miền `long` của Java: −9223372036854775808 đến 9223372036854775807. Không có dấu `+`, số 0 đệm, `-0` hoặc phần thập phân. |
 | `STRING` | Văn bản Unicode hợp lệ, có thể rỗng hoặc chứa dòng mới. Không thực thi, nội suy hoặc tra cứu tệp từ nội dung. |
-| Mọi giá trị và mặc định | Tối đa 4096 byte UTF-8; từ chối NUL và cặp surrogate không hợp lệ. Giá trị là nội dung nguyên văn, không tự trim hoặc chuyển kiểu. |
+| Mọi giá trị và mặc định | Tối đa 4096 byte UTF-8; từ chối NUL và cặp surrogate không hợp lệ. Giá trị được giữ nguyên văn; chương trình không tự cắt khoảng trắng hoặc chuyển kiểu. |
 
 Định nghĩa không đánh dấu hoặc che bí mật: người phát triển phải giữ mật khẩu, token và khóa trong cơ chế cấu hình vận hành. Quyền `settings:read` cho phép đọc cả giá trị và mặc định của các khóa đã đăng ký.
 
@@ -90,24 +90,24 @@ mutation {
 }
 ```
 
-Kết quả có giá trị `"true"`, phiên bản 2 và `overridden: false`. Khôi phục mặc định không xóa hàng hoặc đưa phiên bản về 0: yêu cầu cũ mang phiên bản 0 vẫn bị từ chối sau chuỗi đặt/khôi phục. Đặt lại cùng giá trị hoặc khôi phục một khóa chưa có hàng vẫn là một lần ghi, tăng phiên bản và có kiểm toán. Mặc định thuộc mã; khi triển khai mặc định mới, những hàng không có giá trị ghi đè sẽ dùng mặc định mới.
+Kết quả có giá trị `"true"`, phiên bản 2 và `overridden: false`. Khôi phục mặc định không xóa hàng hoặc đưa phiên bản về 0: yêu cầu cũ mang phiên bản 0 vẫn bị từ chối sau khi đặt giá trị rồi khôi phục mặc định. Đặt lại cùng giá trị hoặc khôi phục một khóa chưa có hàng vẫn là một lần ghi, tăng phiên bản và có kiểm toán. Mặc định thuộc mã; khi triển khai mặc định mới, những hàng không có giá trị ghi đè sẽ dùng mặc định mới.
 
 Mỗi lần ghi phải gửi phiên bản vừa đọc. Nếu hai yêu cầu cùng dùng một phiên bản, chỉ một yêu cầu thành công; yêu cầu còn lại nhận `INUZ-TENANTSETTINGS-W0001`. Đọc lại trước khi quyết định thay đổi tiếp, không tự gửi lại thao tác chưa biết kết quả. `Accept-Language` chọn thông báo theo [quy tắc bản dịch](../design/LOCALIZATION.md), mã lỗi không đổi.
 
 ## Lưu trữ, giao dịch và kiểm toán
 
-[Migration V10000](../../platform/settings/src/main/resources/db/migration/platform/settings/V10000__tenant_settings.sql) tạo bảng `tenant_settings`, khóa duy nhất `(tenant_id, setting_key)`, tham chiếu tenant IAM và RLS bắt buộc. Tài khoản ứng dụng chỉ có SELECT/INSERT/UPDATE, không có DELETE, TRUNCATE hoặc quyền tắt RLS. JDBC có điều kiện tenant rõ ràng và dùng cùng kết nối giao dịch đã được `TenantTransactions` thiết lập; RLS tiếp tục bảo vệ SQL không có điều kiện tenant.
+[Migration V10000](../../platform/settings/src/main/resources/db/migration/platform/settings/V10000__tenant_settings.sql) tạo bảng `tenant_settings`, khóa duy nhất `(tenant_id, setting_key)`, tham chiếu tenant IAM và RLS bắt buộc. Tài khoản ứng dụng chỉ được cấp các quyền SELECT, INSERT và UPDATE; không có DELETE, TRUNCATE hoặc quyền tắt RLS. JDBC có điều kiện tenant rõ ràng và dùng cùng kết nối giao dịch đã được `TenantTransactions` thiết lập; RLS tiếp tục bảo vệ SQL không có điều kiện tenant.
 
-Mỗi hàng có ID UUIDv7 ổn định, giá trị ghi đè có thể null và bộ đếm phiên bản dương. Hàng chưa từng ghi được trình bày bằng mặc định/phiên bản 0, không cần tạo sẵn hàng cho mọi tenant. Giá trị null đánh dấu khôi phục mặc định; chuỗi rỗng là một giá trị STRING riêng. Giá trị được đọc lại theo kiểu đăng ký; dữ liệu lưu không hợp lệ bị từ chối trước khi áp dụng.
+Mỗi hàng có ID UUIDv7 ổn định, giá trị ghi đè có thể null và bộ đếm phiên bản dương. Khi khóa chưa từng được ghi cho một tenant, API trả giá trị mặc định và phiên bản 0; không cần tạo sẵn hàng cho mọi tenant. Giá trị null đánh dấu việc khôi phục mặc định; chuỗi rỗng là một giá trị STRING riêng. Giá trị được đọc lại theo kiểu đăng ký; dữ liệu lưu không hợp lệ bị từ chối trước khi áp dụng.
 
-Đặt hoặc khôi phục giá trị và ghi kiểm toán cùng thành công hoặc cùng rollback. Kiểm toán chỉ ghi tenant, người thực hiện, thao tác `settings.value.changed`/`settings.value.reset` và ID hàng, không ghi giá trị hoặc mặc định. Log kỹ thuật của module có chủ sở hữu `platform.settings`, dùng các nhãn backend hiện có theo [quy tắc logging](../operations/LOGGING.md); khi dùng tệp cấu hình cũ, bổ sung chủ sở hữu này vào `INUZ_LOG_PACKAGES` nếu cần phân loại theo gói.
+Thay đổi giá trị và ghi kiểm toán cùng thành công; nếu một bước thất bại, giao dịch hủy cả hai thay đổi. Kiểm toán chỉ ghi tenant, người thực hiện, thao tác `settings.value.changed`/`settings.value.reset` và ID hàng, không ghi giá trị hoặc mặc định. Nhật ký kỹ thuật của module có chủ sở hữu `platform.settings`, dùng các nhãn backend hiện có theo [quy tắc ghi nhật ký](../operations/LOGGING.md); khi dùng tệp cấu hình cũ, bổ sung chủ sở hữu này vào `INUZ_LOG_PACKAGES` nếu cần phân loại theo gói.
 
 Ứng dụng mẫu đưa vị trí migration mới vào thao tác offline, nạp tài nguyên thông báo và từ chối phục vụ khi bảng settings thiếu hoặc mất RLS. `db migrate` vẫn chỉ hỗ trợ cài mới hoặc bộ đã áp dụng đầy đủ, không tự nâng DB đã có dữ liệu khi có migration chờ. Giữ các tệp đã áp dụng và thực hiện quy trình nâng cấp/sao lưu riêng theo [quy tắc vận hành](../operations/OPERATIONS_AND_TESTING.md#sao-lưu-và-phục-hồi).
 
 ## Lỗi và kiểm chứng
 
-[Danh mục lỗi settings theo tenant](../reference/diagnostics/TENANT_SETTINGS.md) phân biệt khóa chưa đăng ký, giá trị/phiên bản không hợp lệ, cờ bị tắt và xung đột phiên bản. Các lỗi này khác lỗi đọc tệp của `tools.settings`. Lỗi quyền dùng IAM; lỗi DB hoặc hạ tầng ngoài dự kiến dùng cơ chế GraphQL hiện có, không trả SQL hoặc giá trị cấu hình trong phản hồi.
+[Danh mục lỗi cấu hình theo tenant](../reference/diagnostics/TENANT_SETTINGS.md) phân biệt khóa chưa đăng ký, giá trị hoặc phiên bản không hợp lệ, cờ bị tắt và xung đột phiên bản. Các lỗi này khác lỗi đọc tệp của `tools.settings`. Lỗi quyền dùng IAM; lỗi DB hoặc hạ tầng ngoài dự kiến dùng cơ chế GraphQL hiện có, không trả SQL hoặc giá trị cấu hình trong phản hồi.
 
-Chạy bộ kiểm thử và sinh Javadoc theo [hướng dẫn phát triển](SOURCE_DOCUMENTATION.md). Tích hợp native qua `tools/testing/native_smoke.py` chạy các phép kiểm tra tại [tenant_settings_assertions.py](../../tools/testing/tenant_settings_assertions.py) trên PostgreSQL riêng, gồm RLS, hai người ghi, rollback kiểm toán, khôi phục mặc định và khởi động lại. Fixture thay đổi chính sách/bảng và tạo trigger gây lỗi có chủ đích; chỉ dùng DB giả lập do fixture tạo.
+Chạy bộ kiểm thử và sinh Javadoc theo [hướng dẫn phát triển](SOURCE_DOCUMENTATION.md). Bộ kiểm thử chạy ứng dụng trực tiếp qua [native_smoke.py](../../tools/testing/native_smoke.py) và thực hiện các phép kiểm tra tại [tenant_settings_assertions.py](../../tools/testing/tenant_settings_assertions.py) trên PostgreSQL biệt lập. Các phép kiểm tra gồm RLS, hai yêu cầu ghi cùng phiên bản, hủy thay đổi khi ghi kiểm toán thất bại, khôi phục mặc định và khởi động lại. Bộ kiểm thử thay đổi chính sách RLS hoặc bảng và tạo trigger gây lỗi có chủ đích; chỉ chạy trên DB thử nghiệm do bộ kiểm thử tạo.
 
 [Điều hướng tài liệu](../INDEX.md)

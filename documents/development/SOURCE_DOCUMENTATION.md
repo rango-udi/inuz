@@ -10,7 +10,7 @@ Chú thích giúp người đọc biết một thành phần dùng để làm g�
 |---|---|
 | Class, interface, enum, record | Trách nhiệm, người gọi, thành phần phối hợp, điều kiện sử dụng và giới hạn. Nêu cách tạo hoặc lấy đối tượng nếu người đọc không thể tự khởi tạo. |
 | Trường dữ liệu và hằng số | Ý nghĩa, đơn vị, nguồn giá trị, khả năng chưa có giá trị, thời điểm thay đổi và phạm vi dùng chung giữa các luồng khi có. Không chỉ chép lại tên hoặc kiểu dữ liệu. |
-| Thành phần record | Dùng `@param` tại Javadoc của record để mô tả từng thành phần; các accessor được sinh dùng chung mô tả này. Không thêm accessor chỉ để viết chú thích. |
+| Thành phần record | Dùng `@param` tại Javadoc của record để mô tả từng thành phần; các phương thức truy xuất được sinh từ record dùng chung mô tả này. Không thêm phương thức truy xuất chỉ để viết chú thích. |
 | Constructor | Các phụ thuộc hoặc dữ liệu cần cấp, kiểm tra được thực hiện, tệp hoặc kết nối được mở và tài nguyên người gọi phải đóng. Constructor rỗng phục vụ JPA hoặc ngăn khởi tạo cũng cần nêu lý do. |
 | Phương thức và hàm | Công việc, dữ liệu đầu vào, kết quả, `null` hoặc tập rỗng, lỗi, quyền, giao dịch, tác động và cách xử lý khi cần gọi lại. Nêu rõ phần nào là nghĩa vụ của người gọi, phần nào được mã kiểm tra. |
 | Getter đơn giản | Có thể dẫn tới trường đã mô tả và bổ sung ý nghĩa của giá trị trả về; không cần một ví dụ cho mỗi getter. |
@@ -51,7 +51,7 @@ TenantContext.current(); // null when there was no outer scope
 
 Ví dụ cần import `els.inuz.platform.tenancy.contract.context.TenantContext`. Nó minh họa ngữ cảnh của một luồng, chưa mở giao dịch hoặc đặt RLS. Truy cập dữ liệu thực tế phải dùng `TenantTransactions` theo [hướng dẫn platform](PLATFORM_GUIDE.md#giao-dịch-quyền-sở-hữu-và-graphql).
 
-Khi một API phụ thuộc Spring, ghi cách đối tượng được cung cấp, như constructor injection của `CurrentUserProvider` hoặc `TenantTransactions`, và các điều kiện cấu hình theo [hướng dẫn khởi tạo](PROJECT_SETUP.md). Ví dụ ghi kiểm toán phải đặt thao tác trong giao dịch; ví dụ làm mới token phải giữ token mới và không gửi lại token đã dùng. Không dùng mật khẩu, token hoặc khóa thật làm dữ liệu minh họa; không hướng dẫn in toàn bộ đối tượng có chứa thông tin xác thực.
+Khi một API phụ thuộc Spring, ghi cách đối tượng được cung cấp, chẳng hạn Spring truyền `CurrentUserProvider` hoặc `TenantTransactions` qua constructor, và các điều kiện cấu hình theo [hướng dẫn khởi tạo](PROJECT_SETUP.md). Ví dụ ghi kiểm toán phải đặt thao tác trong giao dịch; ví dụ làm mới token phải giữ token mới và không gửi lại token đã dùng. Không dùng mật khẩu, token hoặc khóa thật làm dữ liệu minh họa; không hướng dẫn in toàn bộ đối tượng có chứa thông tin xác thực.
 
 ## Tập lệnh và cấu hình xây dựng
 
@@ -71,6 +71,6 @@ Sinh Javadoc bằng JDK 21 qua Gradle Wrapper:
   -d build/docs/jdk-tools tools/launcher/Launch.java tools/testing/TestKeys.java
 ```
 
-Đặt `JAVA_HOME` trỏ tới JDK 21 trước khi chạy. Tài liệu của mỗi dự án nằm tại `<project>/build/docs/javadoc/index.html`, chẳng hạn `platform/core/build/docs/javadoc/index.html`; hai công cụ Java chạy độc lập có tài liệu tại `build/docs/jdk-tools/index.html`. Tác vụ bao gồm thành phần `private` và coi cảnh báo là lỗi. Doclint kiểm tra cú pháp, markup, liên kết và các tag đã viết; tùy chọn `-missing` không kiểm tra thiếu chú thích. Việc này không tự xác nhận nội dung đầy đủ, ví dụ đúng nghiệp vụ hoặc mọi thành phần đều được giải thích. Việc rà soát mã vẫn phải thực hiện theo [nguyên tắc phát triển](DEVELOPMENT_GUIDE.md#kiểm-chứng-tương-ứng-với-loại-thay-đổi).
+Đặt `JAVA_HOME` trỏ tới JDK 21 trước khi chạy. Tài liệu của mỗi dự án nằm tại `<project>/build/docs/javadoc/index.html`, chẳng hạn `platform/core/build/docs/javadoc/index.html`; hai công cụ Java chạy độc lập có tài liệu tại `build/docs/jdk-tools/index.html`. Tác vụ bao gồm thành phần `private` và coi cảnh báo là lỗi. Doclint kiểm tra cú pháp, cách đánh dấu nội dung, liên kết và các thẻ Javadoc đã viết; tùy chọn `-missing` không kiểm tra thiếu chú thích. Việc này không tự xác nhận nội dung đầy đủ, ví dụ đúng nghiệp vụ hoặc mọi thành phần đều được giải thích. Việc rà soát mã vẫn phải thực hiện theo [nguyên tắc phát triển](DEVELOPMENT_GUIDE.md#kiểm-chứng-tương-ứng-với-loại-thay-đổi).
 
 [Điều hướng tài liệu](../INDEX.md)
