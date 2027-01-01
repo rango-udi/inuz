@@ -2,7 +2,7 @@
 
 # Ví dụ biên tập ngôn ngữ và lối hành văn
 
-Các ví dụ minh họa [nguyên tắc ngôn ngữ và cách diễn đạt](LANGUAGE_AND_WRITING.md). Mỗi ví dụ gồm đoạn được trích từ tài liệu nguồn theo bản trình bày đã được xác nhận, nội dung biên tập đã được chủ dự án xác nhận phù hợp với cách viết mong muốn và nhận xét giải thích lý do. Chỉ trích đoạn liên quan để minh họa cách viết; khi biên tập toàn bộ tài liệu, phải đối chiếu và giữ đầy đủ các yêu cầu trong phần còn lại của tài liệu nguồn. Các ví dụ không thay thế đặc tả kỹ thuật.
+Các ví dụ minh họa [nguyên tắc ngôn ngữ và cách diễn đạt](LANGUAGE_AND_WRITING.md). Mỗi ví dụ gồm đoạn trích từ tài liệu nguồn, nội dung sau khi biên tập và nhận xét giải thích lý do. Nguồn và kết quả của từng đợt rà soát được dẫn tại nhóm ví dụ tương ứng. Chỉ trích đoạn liên quan để minh họa cách viết; khi biên tập toàn bộ tài liệu, phải đối chiếu và giữ đầy đủ các yêu cầu trong phần còn lại của tài liệu nguồn. Các ví dụ không thay thế đặc tả kỹ thuật.
 
 Các liên kết nguồn dẫn đến nội dung tại commit cố định của Inuz, để không thay đổi theo những lần sửa sau. Thông tin về lần đánh giá và nơi lưu kết quả nằm trong [ghi chú rà soát](../records/notes/07_0.1.3.0_26122026_language-and-writing-review.md).
 
@@ -237,5 +237,57 @@ Nguồn: [documents/development/PROJECT_SETUP.md — dòng 9](https://github.com
 **Đánh giá**
 
 Bản biên tập giải thích “JDK đầy đủ” bằng những công cụ cần có và nêu việc thiết lập `JAVA_HOME`. Thay “nguồn dependency” và “chạy build” bằng mục đích tải thư viện, biên dịch, kiểm thử và đóng gói. Yêu cầu về Linux, Bash, phiên bản JDK và sử dụng Wrapper không thay đổi. Đoạn trích chỉ gồm ba câu đầu của phần nguồn; quy định Kotlin dùng cho cấu hình Gradle và Java dùng cho mã chương trình vẫn phải được giữ khi sửa toàn đoạn.
+
+## Các ví dụ từ đợt rà soát PR #8–#13
+
+Ví dụ 14–16 được ghi nhận trong đợt [26_0.4.1.0](../records/updates/26_0.4.1.0_01012027_recent-pr-writing-review.md). Các ví dụ áp dụng nguyên tắc về chủ thể, quan hệ giữa điều kiện và phạm vi số liệu; nhận xét cụ thể của từng PR nằm trong các bản cập nhật 20–25 được liên kết tại bản ghi đó.
+
+## Ví dụ 14 — Nêu đúng thành phần thực hiện việc kiểm tra
+
+Nguồn: [documents/development/PLATFORM_GUIDE.md — dòng 56](https://github.com/rango-udi/inuz/blob/2d75fef17897a181e0dac9d0146fb2337781dc34/documents/development/PLATFORM_GUIDE.md#L56).
+
+**Nội dung trước khi biên tập**
+
+> Trạng thái sẵn sàng còn kiểm tra quyền của tài khoản ứng dụng, quyền tạo trong schema, quyền sửa hoặc xóa kiểm toán, quyền xóa toàn bảng và việc bật, bắt buộc RLS cho các bảng dữ liệu tenant.
+
+**Nội dung sau khi biên tập**
+
+> Để xác định ứng dụng có sẵn sàng phục vụ hay không, `DatabaseAccessPolicy` kiểm tra quyền của tài khoản ứng dụng, gồm quyền tạo trong schema, sửa hoặc xóa kiểm toán và xóa toàn bảng; đồng thời kiểm tra các bảng dữ liệu tenant đã bật RLS và bắt buộc áp dụng RLS.
+
+**Đánh giá**
+
+Trạng thái là kết quả đánh giá, không phải thành phần thực hiện kiểm tra. Bản biên tập nêu tên lớp phụ trách và đối tượng được đánh giá, đồng thời giữ các nhóm quyền và hai yêu cầu bật RLS, bắt buộc áp dụng RLS. Đoạn trích chỉ giải thích việc kiểm tra; phần còn lại của hướng dẫn vẫn nêu điều kiện từ chối và giới hạn của phép kiểm tra này.
+
+## Ví dụ 15 — Phân biệt các điều kiện có thể gây cùng một lỗi
+
+Nguồn: [documents/reference/diagnostics/TENANT_SETTINGS.md — dòng 10](https://github.com/rango-udi/inuz/blob/2d75fef17897a181e0dac9d0146fb2337781dc34/documents/reference/diagnostics/TENANT_SETTINGS.md#L10).
+
+**Nội dung trước khi biên tập**
+
+> Giá trị sai kiểu/định dạng, vượt 4096 byte UTF-8, chứa NUL/Unicode lỗi; phiên bản ghi âm hoặc bằng Long.MAX_VALUE; dùng khóa không phải BOOLEAN để kiểm tra cờ
+
+**Nội dung sau khi biên tập**
+
+> Giá trị sai kiểu hoặc định dạng, vượt 4096 byte UTF-8, chứa NUL hoặc Unicode không hợp lệ; phiên bản ghi là số âm hoặc bằng `Long.MAX_VALUE`; hoặc dùng khóa không phải BOOLEAN để kiểm tra cờ
+
+**Đánh giá**
+
+Đoạn trích là ô điều kiện của `INUZ-TENANTSETTINGS-E0002`, không phải toàn bộ dòng chẩn đoán. Dấu gạch chéo và cụm “phiên bản ghi âm” làm người đọc khó nhận ra các trường hợp độc lập. Bản biên tập dùng “hoặc” và “là số âm”, giữ giới hạn 4096 byte UTF-8 cùng giá trị `Long.MAX_VALUE`. Khi sửa cả dòng, vẫn phải giữ mã, mức, thông báo nguồn và cách khôi phục dữ liệu sai kiểu.
+
+## Ví dụ 16 — Nêu rõ đối tượng được tính trong số liệu
+
+Nguồn: [documents/records/updates/22_0.3.2.0_30122026_source-documentation.md — dòng 19](https://github.com/rango-udi/inuz/blob/2d75fef17897a181e0dac9d0146fb2337781dc34/documents/records/updates/22_0.3.2.0_30122026_source-documentation.md#L19).
+
+**Nội dung trước khi biên tập**
+
+> Rà soát 115 tệp Java trong repository. Sau chuẩn hóa, 116 kiểu có tên, 143 trường/hằng số và 391 phương thức/constructor được khai báo có Javadoc; 92 thành phần record có mô tả `@param` tại kiểu sở hữu. Phạm vi gồm platform, tính năng mẫu, ứng dụng mẫu, CLI, launcher, công cụ tạo khóa kiểm thử, plugin build, kiểm thử và dữ liệu cố ý vi phạm kiến trúc. Các lớp cố ý sai nêu rõ mục đích kiểm thử để tránh được dùng như mẫu triển khai.
+
+**Nội dung sau khi biên tập**
+
+> Rà soát 115 tệp Java trong repository. Sau chuẩn hóa, 116 kiểu có tên, 143 khai báo trường dữ liệu và hằng số, cùng 391 khai báo phương thức và constructor có Javadoc; 92 thành phần record có mô tả `@param` tại kiểu sở hữu. Phạm vi gồm platform, tính năng mẫu, ứng dụng mẫu, CLI, launcher, công cụ tạo khóa kiểm thử, plugin build, kiểm thử và dữ liệu cố ý vi phạm kiến trúc. Các lớp cố ý sai nêu rõ mục đích kiểm thử để tránh được dùng như mẫu triển khai.
+
+**Đánh giá**
+
+“143 trường/hằng số” và “391 phương thức/constructor” không nói rõ dấu gạch chéo biểu thị tổng hay lựa chọn. Bản biên tập nêu rõ từng nhóm khai báo được tính chung; không biến tổng 143 thành 143 cho mỗi loại, hoặc tổng 391 thành 391 cho mỗi loại. Giữ cả phạm vi 115 tệp, 116 kiểu, 92 thành phần record và các thành phần kiểm thử được thống kê. Đây là số liệu của đợt gốc, không phải kết quả kiểm kê mới.
 
 [Điều hướng tài liệu](../INDEX.md)

@@ -53,7 +53,7 @@ Sau khi cấu hình kết nối và đóng gói JAR:
 
 Nếu lần cài đặt dừng sau khi đã áp dụng một phần, kiểm tra lịch sử và dữ liệu trước khi tiếp tục. Không xóa schema hoặc sửa dấu kiểm tra của migration để vượt điều kiện từ chối; xác định phương án phục hồi theo [quy tắc vận hành dữ liệu](../operations/OPERATIONS_AND_TESTING.md#sao-lưu-và-phục-hồi).
 
-Migration có số phiên bản riêng cho [kiểm toán](../../platform/core/src/main/resources/db/migration/platform/core/), [IAM](../../platform/iam/src/main/resources/db/migration/platform/iam/), [cấu hình tenant](../../platform/settings/src/main/resources/db/migration/platform/settings/), [dữ liệu mẫu](../../feature/sample/src/main/resources/db/migration/feature/sample/) và [lưu sự kiện](../../app/sample/src/main/resources/db/migration/app/sample/). Hibernate chỉ kiểm tra cấu trúc, không tạo hoặc sửa bảng. Trạng thái sẵn sàng còn kiểm tra quyền của tài khoản ứng dụng, quyền tạo trong schema, quyền sửa hoặc xóa kiểm toán, quyền xóa toàn bảng và việc bật, bắt buộc RLS cho các bảng dữ liệu tenant. Những bảng quản lý danh tính được xác định riêng vì cần phục vụ xác thực trước khi chọn phạm vi dữ liệu nghiệp vụ. Khi điều kiện bảo vệ không đạt, ứng dụng từ chối công việc mới; kiểm tra cấu trúc không thay việc kiểm thử nội dung chính sách RLS.
+Migration có số phiên bản riêng cho [kiểm toán](../../platform/core/src/main/resources/db/migration/platform/core/), [IAM](../../platform/iam/src/main/resources/db/migration/platform/iam/), [cấu hình tenant](../../platform/settings/src/main/resources/db/migration/platform/settings/), [dữ liệu mẫu](../../feature/sample/src/main/resources/db/migration/feature/sample/) và [lưu sự kiện](../../app/sample/src/main/resources/db/migration/app/sample/). Hibernate chỉ kiểm tra cấu trúc, không tạo hoặc sửa bảng. Để xác định ứng dụng có sẵn sàng phục vụ hay không, `DatabaseAccessPolicy` kiểm tra quyền của tài khoản ứng dụng, gồm quyền tạo trong schema, sửa hoặc xóa kiểm toán và xóa toàn bảng; đồng thời kiểm tra các bảng dữ liệu tenant đã bật RLS và bắt buộc áp dụng RLS. Những bảng quản lý danh tính được xác định riêng vì cần phục vụ xác thực trước khi chọn phạm vi dữ liệu nghiệp vụ. Khi điều kiện bảo vệ không đạt, ứng dụng từ chối công việc mới; kiểm tra cấu trúc không thay việc kiểm thử nội dung chính sách RLS.
 
 Tạo một tệp mật khẩu cho chủ tenant, chỉ chủ sở hữu được đọc và ghi. Tệp không thuộc cấu hình được đưa vào Git. Khi ứng dụng đã dừng:
 
@@ -78,7 +78,7 @@ Các địa chỉ nhận yêu cầu `POST` với `Content-Type: application/json
 |---|---|---|
 | `/auth/login` | `username`, `password`, `tenantId` | Kiểm tra mật khẩu, trạng thái tài khoản, tenant và tư cách thành viên; trả `accessToken`, `refreshToken`, `expiresIn`. |
 | `/auth/refresh` | `refreshToken` | Thay token làm mới sau mỗi lần dùng; giữ thời điểm hết hạn cuối của nhóm token. |
-| `/auth/logout` | `refreshToken` | Thu hồi nhóm token; yêu cầu lặp hoặc token không có không tiết lộ nhóm có tồn tại hay không. |
+| `/auth/logout` | `refreshToken` | Thu hồi nhóm token; yêu cầu lặp hoặc token không tìm thấy đều không tiết lộ nhóm có tồn tại hay không. |
 | `/auth/register` | `username`, `password` | Mặc định bị tắt bằng `INUZ_IAM_REGISTRATION_ENABLED=false`. Khi bật, chỉ tạo danh tính, chưa cấp tenant hoặc quyền. |
 | `/iam/members` | `userId`, `role` là `owner` hoặc `viewer` | Cần token truy cập và quyền `iam:manage-members`; đặt vai trò của người dùng trong tenant của người gọi. Không lấy tenant quản trị từ đầu vào. |
 

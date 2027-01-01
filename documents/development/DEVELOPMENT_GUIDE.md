@@ -23,7 +23,7 @@ Những nguyên tắc dưới đây áp dụng khi thiết kế, viết, rà so�
 
 Mã nguồn sử dụng tiếng Anh theo [quy tắc ngôn ngữ](../writing/DOCUMENTATION_GUIDE.md#ngôn-ngữ-và-cách-diễn-đạt). [Quy ước Java](CODE_CONVENTIONS.md) quy định tên lớp, phương thức và thành phần. Tên phải mô tả hành động hoặc đối tượng thực tế. Khi sửa một phần nhỏ, tuân thủ quy ước định dạng của tệp hiện có thay vì định dạng lại cả tệp.
 
-Những lớp cùng giải quyết một vấn đề được tổ chức theo [nhóm trách nhiệm](CODE_CONVENTIONS.md#phân-gói-theo-trách-nhiệm), gồm cả nhóm đã có nội dung và có thể cần thêm nhiều lớp. Mã lỗi công khai thuộc `contract.error` của module sở hữu. Khi chuyển gói, kiểm tra tham chiếu, giao diện Modulith và những tên lớp đã được lưu trong dữ liệu trước khi đổi định danh.
+Tổ chức những lớp cùng giải quyết một vấn đề theo [nhóm trách nhiệm](CODE_CONVENTIONS.md#phân-gói-theo-trách-nhiệm). Có thể bắt đầu một nhóm từ lớp đã có khi xác định được trách nhiệm đó sẽ cần thêm các lớp phối hợp. Mã lỗi công khai thuộc `contract.error` của module sở hữu. Khi chuyển gói, kiểm tra tham chiếu, giao diện Modulith và những tên lớp đã được lưu trong dữ liệu trước khi đổi định danh.
 
 Kiểu, trường, constructor, phương thức và hàm cần có phần giải thích theo [quy ước chú thích mã nguồn](SOURCE_DOCUMENTATION.md). Nêu mục đích, dữ liệu, kết quả, điều kiện, lỗi, quyền và tác động ở mức cần thiết để người đọc sử dụng đúng. Ví dụ phải chỉ ra đầu vào và kết quả cụ thể, cùng nơi lấy các đối tượng phụ thuộc. Chú thích giải thích quy tắc và lý do, không kể lại từng dòng mã hoặc chỉ viết lại tên thành phần.
 

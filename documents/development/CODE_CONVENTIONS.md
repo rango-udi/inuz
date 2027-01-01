@@ -27,7 +27,7 @@ Kiểu, trường dữ liệu, hằng số, constructor và phương thức do d
 
 Trong mỗi lớp kiến trúc như `contract`, `domain`, `application` hoặc `adapter`, nhóm những lớp cùng giải quyết một vấn đề vào gói có tên mô tả trách nhiệm. Tách nhóm khi đã có nhiều lớp cùng chức năng hoặc khi một trách nhiệm đã xác định có thể cần thêm nhiều kiểu dữ liệu, chính sách hay cách xử lý. Có thể bắt đầu nhóm từ một lớp đã tồn tại; không tạo thư mục trống hoặc thêm lớp chỉ để hoàn thiện một cây dự kiến.
 
-Ví dụ, `contract.error` tập hợp danh mục mã lỗi và các giao diện xử lý lỗi công khai. Khi tìm `IamError`, người đọc đi từ module IAM đến `contract.error`; mã lỗi vẫn do IAM sở hữu, không chuyển toàn bộ mã của các module vào core. Bộ ghi nhật ký có sự kiện, lịch tách tệp, giao tiếp với bộ thu và bộ ghi nên cùng thuộc `runtime.logging`.
+Ví dụ, `contract.error` tập hợp danh mục mã lỗi và các giao diện xử lý lỗi công khai. Khi tìm `IamError`, người đọc đi từ module IAM đến `contract.error`; mã lỗi vẫn do IAM sở hữu, không chuyển toàn bộ mã của các module vào core. Các lớp biểu diễn sự kiện nhật ký, tính lịch tách tệp, giao tiếp với bộ thu và ghi tệp cùng phục vụ việc ghi nhật ký, nên được nhóm trong `runtime.logging`.
 
 | Nhóm trách nhiệm | Cách tổ chức |
 |---|---|

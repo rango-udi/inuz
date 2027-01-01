@@ -10,7 +10,7 @@ Cần Bash trên Linux và bộ JDK 21, bao gồm chương trình chạy Java v�
 
 | Vị trí | Trách nhiệm |
 |---|---|
-| `build-logic/` | Quy ước Java, kiểm thử, JaCoCo, tên tệp phân phối, BOM và khóa phiên bản phụ thuộc. |
+| `build-logic/` | Quy ước Java, kiểm thử, JaCoCo, tên tệp phân phối, bộ ràng buộc phiên bản thư viện (BOM) và khóa phiên bản phụ thuộc. |
 | `gradle/` | Danh mục phiên bản, Wrapper và mã SHA-256 kiểm tra thư viện cùng thông tin mô tả. |
 | `platform/core/` | Mã lỗi, thông báo, dữ liệu nền và giao diện ghi kiểm toán. |
 | `platform/tenancy/` | Ngữ cảnh và giao dịch tenant, tích hợp Hibernate và PostgreSQL RLS. |
@@ -18,7 +18,7 @@ Cần Bash trên Linux và bộ JDK 21, bao gồm chương trình chạy Java v�
 | `platform/graphql/` | Kiểu dữ liệu, thông báo lỗi và giới hạn GraphQL. |
 | `platform/settings/` | Khóa, mặc định và giá trị cấu hình ứng dụng theo tenant; quản trị qua GraphQL. |
 | `feature/sample/` | Chức năng mẫu có quyền sở hữu, phân trang, phiên bản, xóa mềm và sự kiện. |
-| `app/sample/` | Ghép module, cấu hình từ settings, kiểm tra khả năng phục vụ và thành phần nhận sự kiện. |
+| `app/sample/` | Ghép module, đọc cấu hình từ `inuz.settings`, kiểm tra khả năng phục vụ và tiếp nhận sự kiện. |
 | `tools/runtime/`, `tools/launcher/` | CLI, đọc cấu hình, tiến trình chạy trực tiếp và bộ thu, ghi nhật ký dùng chung; khởi chạy CLI bằng JDK trước khi có JAR. |
 | `tools/testing/` | Môi trường PostgreSQL thử nghiệm, khóa tạm và các kiểm tra tích hợp. |
 
@@ -66,7 +66,7 @@ Sau khi đã cấp cấu hình và tệp mật khẩu riêng cho chủ tenant:
 ./inuz stop --app
 ```
 
-`db migrate` chỉ hỗ trợ khởi tạo và bộ migration đã áp dụng đầy đủ; chưa hỗ trợ nâng cấu trúc đã có dữ liệu bằng cách bỏ qua bước sao lưu. `iam bootstrap` tạo chủ tenant trong tiến trình không mở HTTP và dùng tài khoản migration. Cả hai yêu cầu ứng dụng thuộc quyền quản lý đã dừng. Các bước, quyền và giao diện HTTP được giải thích tại [hướng dẫn platform](PLATFORM_GUIDE.md).
+`db migrate` chỉ hỗ trợ cài đặt đầu hoặc chạy lại khi toàn bộ migration đã được áp dụng. Nếu DB đã có lịch sử áp dụng nhưng còn migration chờ, lệnh từ chối; việc nâng DB đang có dữ liệu cần quy trình sao lưu và cập nhật riêng. `iam bootstrap` tạo chủ tenant trong tiến trình không mở HTTP và dùng tài khoản migration. Cả hai yêu cầu ứng dụng thuộc quyền quản lý đã dừng. Các bước, quyền và giao diện HTTP được giải thích tại [hướng dẫn platform](PLATFORM_GUIDE.md).
 
 `validate --env` kiểm tra cú pháp, kiểu và quan hệ cấu hình. `validate --all` kiểm tra thêm JDK, JAR, tệp khóa, bí mật, chứng thư và cổng; chưa xác nhận cơ sở dữ liệu hoặc chữ ký hoạt động. `start --wait` chỉ đạt khi đúng tiến trình trả kết quả sẵn sàng, phép truy vấn PostgreSQL và ghi tệp đạt. Khởi chạy không có `--wait` chỉ xác nhận đã tạo tiến trình. `status` phân biệt `STOPPED`, `RUNNING_NOT_READY`, `READY`.
 
@@ -76,7 +76,7 @@ CLI lưu PID, thời điểm bắt đầu, dự án, định danh lần chạy v
 
 CLI và backend dùng một bộ thu cục bộ qua Unix-domain socket, một bộ ghi và hạn mức chung. Bộ thu kiểm tra chủ sở hữu, xác nhận sau ghi và nhận diện sự kiện gửi lại bằng tối đa 4.096 mã gần nhất, loại mã quá 5 phút. Mã đã bị loại không còn được dùng để phát hiện ghi lặp. Cấu hình byte, lịch tách tệp, múi giờ và nhãn theo [hợp đồng ghi nhật ký](../operations/LOGGING.md).
 
-Ứng dụng kiểm tra khả năng lưu tệp trước khi nhận công việc. Chính sách `stop` từ chối công việc mới và dừng an toàn khi không ghi được; `stderr` cho phép chuyển cách báo theo lựa chọn rõ ràng. Không ghi toàn bộ yêu cầu, mật khẩu, token hoặc chuỗi lời gọi hàm thô. Nhật ký kiểm toán trong cơ sở dữ liệu có quy tắc riêng, không bị xóa theo hạn mức tệp.
+Ứng dụng kiểm tra khả năng lưu tệp trước khi nhận công việc. Chính sách `stop` từ chối công việc mới và dừng an toàn khi không ghi được; `stderr` cho phép chuyển sang ghi ở đầu ra lỗi chuẩn theo lựa chọn của người vận hành. Không ghi toàn bộ yêu cầu, mật khẩu, token hoặc chuỗi lời gọi hàm thô. Nhật ký kiểm toán trong cơ sở dữ liệu có quy tắc riêng, không bị xóa theo hạn mức tệp.
 
 | Phạm vi | Cách xử lý |
 |---|---|
