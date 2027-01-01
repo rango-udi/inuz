@@ -19,6 +19,7 @@ Cần Bash và JDK 21 đầy đủ. Khởi tạo cấu hình cục bộ rồi ki
 
 ## Tài liệu
 
+- [Hiểu tenant lần đầu](documents/reference/TENANT_CONCEPTS.md) và [cấu hình ứng dụng theo tenant](documents/development/TENANT_SETTINGS_GUIDE.md).
 - [Thiết kế hệ thống, API và dữ liệu](documents/design/INDEX.md).
 - [Vận hành dịch vụ](documents/operations/INDEX.md).
 - [Cấu hình tập trung](documents/operations/SETTINGS.md), [nhật ký dạng tệp](documents/operations/LOGGING.md) và [mã lỗi, cảnh báo](documents/reference/diagnostics/INDEX.md).

@@ -6,6 +6,7 @@ Tra cứu các đợt theo định danh `no._version`: số thứ tự ở đầ
 
 | Định danh bản cập nhật | Bản cập nhật | Bản ghi liên quan |
 |---|---|---|
+| `27_0.4.2.0` | [Giải thích tenant và hướng dẫn cấu hình theo từng bước](27_0.4.2.0_01012027_tenant-settings-learning-guide.md) | — |
 | `26_0.4.1.0` | [Rà soát ngôn ngữ trong PR #8–#13](26_0.4.1.0_01012027_recent-pr-writing-review.md) | — |
 | `25_0.4.0.0` | [Cấu hình ứng dụng theo tenant và cờ tạo bản ghi mẫu](25_0.4.0.0_31122026_tenant-settings.md) | — |
 | `24_0.3.3.1` | [Thêm số 0 cho tiền tố từ 1 đến 9](24_0.3.3.1_30122026_padded-sequences.md) | — |
