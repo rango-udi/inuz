@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 
 /**
  * Text-serialized process ownership record; PID alone never authorizes signalling another process.
@@ -26,6 +28,9 @@ import java.util.*;
  */
 public record ProcessState(
         long pid, Instant started, String project, String commandIdentity, String artifactSha256) {
+    /** Maximum passive observation when an exiting process has lost identity metadata. */
+    private static final long EXIT_OBSERVATION_NANOS = TimeUnit.MILLISECONDS.toNanos(100);
+
     /**
      * Creates a record without an associated artifact digest.
      *
@@ -140,34 +145,72 @@ public record ProcessState(
 
     /**
      * Obtains a handle only after verifying that a live process still matches the recorded
-     * invocation.
+     * invocation. Missing identity metadata may be observed passively for up to 100 ms to confirm
+     * termination; no unverified handle is returned, and interruption remains set.
      *
      * @return the matching live handle, or empty for an absent/dead/zombie process
      * @throws RuntimeFailure if a live PID belongs to a different or unverifiable invocation
      */
     public Optional<ProcessHandle> verified() {
-        var handle = ProcessHandle.of(pid).filter(ProcessHandle::isAlive);
-        if (handle.isEmpty()) return Optional.empty();
-        var info = handle.get().info();
-        if (info.startInstant().filter(started::equals).isPresent()) {
-            Path stat = Path.of("/proc", Long.toString(pid), "stat");
-            try {
-                if (Files.exists(stat)) {
-                    String status = Files.readString(stat);
-                    if (status.substring(status.lastIndexOf(')') + 1).trim().startsWith("Z "))
-                        return Optional.empty();
-                }
-            } catch (IOException ignored) {
-                /* Continue with the portable identity checks. */
-            }
-        }
+        return ProcessHandle.of(pid).flatMap(this::verified);
+    }
+
+    /**
+     * Verifies one observed handle. Process metadata can disappear after the first liveness check;
+     * observe exit for at most 100 ms before rejecting missing identity metadata. Observation never
+     * signals the process or authorizes an unverified handle.
+     *
+     * @param handle the handle observed for this record's PID
+     * @return the verified live handle, or empty if it has stopped
+     * @throws RuntimeFailure if a running process cannot be matched to the recorded invocation
+     */
+    Optional<ProcessHandle> verified(ProcessHandle handle) {
+        if (handle.pid() != pid) throw new RuntimeFailure("INUZ-CLI-E0004", 5, "");
+        if (stopped(handle)) return Optional.empty();
+        var info = handle.info();
         boolean same =
                 info.startInstant().filter(started::equals).isPresent()
                         && info.arguments()
                                 .map(args -> Arrays.asList(args).contains(commandIdentity))
                                 .orElse(false)
                         && info.user().map(System.getProperty("user.name")::equals).orElse(false);
-        if (!same) throw new RuntimeFailure("INUZ-CLI-E0004", 5, "");
-        return handle;
+        if (!same) {
+            if (stopped(handle)) return Optional.empty();
+            if ((info.startInstant().isEmpty()
+                            || info.arguments().isEmpty()
+                            || info.user().isEmpty())
+                    && awaitExit(handle)) return Optional.empty();
+            throw new RuntimeFailure("INUZ-CLI-E0004", 5, "");
+        }
+        return Optional.of(handle);
+    }
+
+    /**
+     * Allows kernel process teardown to finish after metadata disappears. A live unverified process
+     * is still refused when the bound expires; interruption is preserved for the caller.
+     */
+    private boolean awaitExit(ProcessHandle handle) {
+        long deadline = System.nanoTime() + EXIT_OBSERVATION_NANOS;
+        do {
+            if (stopped(handle)) return true;
+            if (Thread.currentThread().isInterrupted()) return false;
+            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(1));
+        } while (System.nanoTime() < deadline);
+        return stopped(handle);
+    }
+
+    /** Checks termination without signalling; unreadable /proc never authorizes a live process. */
+    private boolean stopped(ProcessHandle handle) {
+        if (!handle.isAlive()) return true;
+        Path stat = Path.of("/proc", Long.toString(pid), "stat");
+        try {
+            if (Files.exists(stat)) {
+                String status = Files.readString(stat);
+                return status.substring(status.lastIndexOf(')') + 1).trim().startsWith("Z ");
+            }
+        } catch (IOException ignored) {
+            /* Fall back to liveness and identity checks on platforms without readable /proc. */
+        }
+        return false;
     }
 }

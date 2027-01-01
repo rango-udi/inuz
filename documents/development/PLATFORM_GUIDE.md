@@ -2,7 +2,7 @@
 
 # Sử dụng phần lõi platform
 
-Phần lõi kết hợp cấu hình dùng chung, tài khoản và quyền theo tổ chức sử dụng hệ thống (tenant), giao dịch có phạm vi tenant, GraphQL và nhật ký kiểm toán. Ứng dụng mẫu dùng `feature/sample` để minh họa tạo, đọc, sửa và xóa mềm dữ liệu. Chức năng này phục vụ kiểm chứng cách ghép module; nghiệp vụ của sản phẩm được bổ sung theo cùng các ranh giới.
+Phần lõi kết hợp cấu hình dùng chung, tài khoản và quyền theo tổ chức sử dụng hệ thống ([tenant](../reference/TENANT_CONCEPTS.md)), giao dịch có phạm vi tenant, GraphQL và nhật ký kiểm toán. Ứng dụng mẫu dùng `feature/sample` để minh họa tạo, đọc, sửa và xóa mềm dữ liệu. Chức năng này phục vụ kiểm chứng cách ghép module; nghiệp vụ của sản phẩm được bổ sung theo cùng các ranh giới.
 
 Chuẩn bị JDK, PostgreSQL, khóa và cấu hình theo [hướng dẫn khởi tạo](PROJECT_SETUP.md). Các lệnh dưới đây dùng một tệp `inuz.settings`; thông tin xác thực không được đặt trong đối số lệnh hoặc đưa vào Git.
 

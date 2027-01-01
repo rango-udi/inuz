@@ -1,113 +1,344 @@
 [Điều hướng tài liệu](../INDEX.md)
 
-# Cấu hình ứng dụng theo tenant
+# Sử dụng cấu hình ứng dụng theo tenant
 
-`platform/settings` lưu giá trị ứng dụng cho từng tenant và kiểm soát các chức năng đã được đưa vào ứng dụng. Module không đọc hoặc thay thế tệp [inuz.settings](../operations/SETTINGS.md): tệp này tiếp tục quản lý cổng, DB, logging, khóa và bí mật vận hành. Cấu hình tenant chỉ dành cho giá trị không bí mật do module đăng ký trong mã.
+Cấu hình theo [tenant](../reference/TENANT_CONCEPTS.md) là những lựa chọn chung của một tổ chức khi sử dụng ứng dụng. Ví dụ, quản trị viên có thể tạm dừng việc tạo bản ghi mẫu trong tổ chức của mình, trong khi tổ chức khác vẫn tiếp tục tạo. Tài liệu này giải thích vì sao cần các lựa chọn đó, cách đọc giá trị đang dùng và cách thay đổi qua API.
 
-Ứng dụng mẫu dùng khóa `sample.entries.create-enabled` để cho phép hoặc tắt thao tác tạo bản ghi. Mặc định là `true`; tắt ở tenant A không tắt tenant B, không thu hồi quyền đọc và không chặn cập nhật hoặc xóa bản ghi đã có. Cờ được đọc từ DB trong giao dịch tạo bản ghi, không dùng bộ nhớ đệm. Một thao tác đã đọc cờ trước khi quản trị viên tắt có thể tiếp tục hoàn tất; thay đổi không hủy công việc đang thực hiện.
+Nếu chưa quen với tenant, bắt đầu từ [ví dụ hai tổ chức](../reference/TENANT_CONCEPTS.md#một-ví-dụ-với-hai-tổ-chức) và [tài khoản, thành viên, vai trò, quyền](../reference/TENANT_CONCEPTS.md#tài-khoản-thành-viên-vai-trò-và-quyền). Người muốn thêm khóa vào mã nguồn đọc tiếp [tích hợp cấu hình tenant](TENANT_SETTINGS_DEVELOPMENT.md); người vận hành muốn đổi cổng, kết nối DB hoặc khóa xác thực đọc [inuz.settings](../operations/SETTINGS.md).
 
-## Đăng ký khóa và ghép module
+## Vì sao có cấu hình theo tenant?
 
-Ứng dụng chọn `:platform:settings` trong Gradle; module chức năng sử dụng [hợp đồng công khai](../../platform/settings/src/main/java/els/inuz/platform/settings/contract/). Các gói `contract.definition`, `contract.value`, `contract.error` cùng công bố giao diện Modulith `contract`. Module không phụ thuộc ngược vào tính năng mẫu.
+Mã nguồn xác định những chức năng ứng dụng có thể thực hiện. Trong số đó, một số hành vi cần được mỗi tổ chức lựa chọn mà không phải sửa chương trình hoặc khởi động lại cả ứng dụng. Cấu hình tenant lưu lựa chọn ấy và cho mã nghiệp vụ đọc khi xử lý yêu cầu.
 
-Một bean `SettingDefinitionProvider` của module khai báo các định nghĩa. Ví dụ dưới dùng đúng các kiểu đã có; cần import từ `els.inuz.platform.settings.contract.definition`, `java.util.Collection`, `java.util.List` và `org.springframework.stereotype.Component`:
+Ứng dụng mẫu cung cấp khóa `sample.entries.create-enabled`. Khóa là tên ổn định để API và chương trình cùng xác định một lựa chọn; ở đây lựa chọn là có tiếp nhận bản ghi mẫu mới hay không. Nó được đăng ký với kiểu `BOOLEAN`, nghĩa là chỉ nhận hai giá trị chuỗi `"true"` và `"false"`, mặc định là `"true"`.
 
-```java
-@Component
-final class ExampleSettings implements SettingDefinitionProvider {
-    public Collection<SettingDefinition> definitions() {
-        return List.of(new SettingDefinition(
-                "example.orders.create-enabled", SettingType.BOOLEAN, "true"));
-    }
+| Lựa chọn của tenant | Hành vi của tính năng mẫu |
+|---|---|
+| Chưa từng thay đổi khóa | Dùng mặc định `"true"`; người có `sample:write` có thể tạo bản ghi. |
+| Đặt `"false"` | Từ chối tạo mới trước khi lưu bản ghi hoặc công bố sự kiện tạo. |
+| Khôi phục mặc định | Dùng mặc định do module đăng ký; với mã hiện tại là `"true"`. |
+
+Tắt cờ tạo mới không xóa bản ghi đã có và không chặn các thao tác đọc, sửa hoặc xóa chúng theo quyền hiện hành. Bật cờ cũng không cấp quyền cho người đang thiếu `sample:write`. Đây là [cờ chức năng](../reference/GLOSSARY.md), không phải cách cài thêm hoặc gỡ module khỏi ứng dụng.
+
+## Phân biệt với tệp inuz.settings
+
+Hai loại cấu hình phục vụ hai công việc khác nhau:
+
+| Câu hỏi | Cấu hình vận hành `inuz.settings` | Cấu hình ứng dụng theo tenant |
+|---|---|---|
+| Ai thay đổi? | Người vận hành môi trường chạy. | Người có quyền `settings:write` trong tenant. |
+| Ví dụ | Cổng API, địa chỉ DB, khóa JWT, chính sách tệp nhật ký. | `sample.entries.create-enabled`. |
+| Lưu ở đâu? | Một tệp cấu hình được bảo vệ; có thể nhận giá trị từ môi trường khi chính sách cho phép. | Dữ liệu PostgreSQL của tenant, qua module `platform/settings`. |
+| Phạm vi | Tiến trình và môi trường được tệp cấu hình chọn. | Chỉ tenant của yêu cầu đã xác thực. |
+| Áp dụng thế nào? | Theo [quy tắc kiểm tra và khởi động](../operations/SETTINGS.md#kiểm-tra-và-áp-dụng) của cấu hình vận hành. | Giá trị đã ghi thành công được đọc ở yêu cầu sử dụng tiếp theo, không cần khởi động lại ứng dụng. |
+| Có chứa bí mật không? | Mật khẩu hoặc đường dẫn tới bí mật phải tuân theo quyền tệp và chính sách vận hành. | Chỉ dành cho dữ liệu không bí mật; người có quyền đọc cấu hình có thể xem giá trị và mặc định. |
+
+Không tạo một tệp `inuz.settings` hay `.env` cho mỗi tenant để đổi cờ này. Người quản trị dùng API; `inuz.settings` vẫn là nguồn cấu hình vận hành. Module cũng không tự nhận diện hoặc che một chuỗi mà người phát triển dùng sai để lưu mật khẩu.
+
+## Giá trị mặc định, giá trị ghi đè và phiên bản
+
+API trả sáu trường sau cho mỗi khóa:
+
+| Trường | Cách hiểu | Ví dụ |
+|---|---|---|
+| `key` | Tên lựa chọn đã được module đăng ký. | `sample.entries.create-enabled` |
+| `type` | Kiểu để hiểu nội dung chuỗi giá trị. | `BOOLEAN` |
+| `value` | Giá trị đang có hiệu lực ở tenant của người gọi. | `"false"` |
+| `defaultValue` | Giá trị do mã module đăng ký, được dùng khi tenant không có giá trị ghi đè. | `"true"` |
+| `version` | Số phiên bản ghi của khóa trong tenant, dùng để kiểm tra yêu cầu sửa có dựa trên dữ liệu vừa đọc hay không. | `1` |
+| `overridden` | Có giá trị ghi đè do tenant đặt hay đang theo mặc định. | `true` là có ghi đè; `false` là theo mặc định. |
+
+`value` và `defaultValue` luôn là chuỗi, kể cả khi `type` là `BOOLEAN` hoặc `INTEGER`. Vì vậy, dữ liệu gửi có `"value": "false"`, không phải `"value": false`. Trường `overridden` lại là boolean của JSON nên dùng `true` hoặc `false` không có dấu nháy.
+
+Một chuỗi thao tác từ trạng thái chưa từng ghi có kết quả như sau. Bảng giả định không có người khác sửa đồng thời:
+
+| Thời điểm | `value` | `defaultValue` | `version` | `overridden` |
+|---|---|---|---|---|
+| Đọc lần đầu | `"true"` | `"true"` | `0` | `false` |
+| Đặt `"false"` với phiên bản vừa đọc là 0 | `"false"` | `"true"` | `1` | `true` |
+| Khôi phục mặc định với phiên bản vừa đọc là 1 | `"true"` | `"true"` | `2` | `false` |
+
+Phiên bản 0 nghĩa là khóa chưa từng được ghi cho tenant đó, không phải phiên bản phần mềm hoặc phiên bản tài liệu. Khôi phục mặc định vẫn tăng phiên bản; yêu cầu cũ dùng số 0 không được chấp nhận chỉ vì giá trị đã trở lại `"true"`.
+
+Đặt rõ giá trị bằng mặc định cũng khác khôi phục mặc định. Nếu đặt `"true"`, `overridden` là `true`: tenant đã chọn giữ giá trị đó. Nếu khôi phục, `overridden` là `false`: tenant theo mặc định của mã. Khi một bản triển khai về sau đổi mặc định, những tenant theo mặc định dùng giá trị mới, còn giá trị ghi đè vẫn được giữ. Thay mặc định là thay đổi mã cần triển khai, không phải thao tác API của quản trị viên.
+
+## Chuẩn bị trước khi thao tác
+
+Người vận hành cần hoàn tất [chuẩn bị DB, khóa và chủ tenant](PROJECT_SETUP.md#chuẩn-bị-postgresql-khóa-và-chủ-tenant), chọn module settings và khởi động ứng dụng sẵn sàng phục vụ. Hướng dẫn dưới dùng tài khoản `local-owner` trong tenant `local`, tương ứng ví dụ khởi tạo và chế độ một tenant của tệp mẫu. Nếu môi trường dùng tenant hoặc tài khoản khác, thay bằng thông tin đã được cấp; ví dụ không tự tạo chúng.
+
+Vai trò `owner` mới có quyền đọc và ghi cấu hình; `viewer` mới có quyền đọc. Quyền cần dùng thực tế là `settings:read` và `settings:write`, không chỉ tên vai trò. Một tenant đã có từ trước khi thêm module không tự nhận quyền mới; cần quy trình quản trị quyền đã được cho phép. Không bật đăng ký công khai chỉ để thử cấu hình.
+
+Ví dụ địa chỉ khi chạy trực tiếp trên máy phát triển với cổng mẫu là `http://127.0.0.1:18720`. Nếu cổng, máy chủ hoặc phương thức truy cập khác, dùng địa chỉ triển khai đã được cấp và kết nối HTTPS khi truyền thông tin xác thực qua mạng. Các thao tác sau có thể gửi bằng ứng dụng khách HTTP có chế độ GraphQL; không cần viết mã chương trình hoặc sửa DB.
+
+### Đăng nhập vào đúng tenant
+
+Gửi `POST` tới `/auth/login`, đặt `Content-Type: application/json`, và dùng nội dung JSON:
+
+```json
+{
+  "username": "local-owner",
+  "password": "<your-owner-password>",
+  "tenantId": "local"
 }
 ```
 
-Đây là ví dụ thêm khóa cho một module mới, không phải khóa đã đăng ký trong ứng dụng mẫu. [Khai báo thực tế của tính năng mẫu](../../feature/sample/src/main/java/els/inuz/feature/sample/config/SampleSettingDefinitions.java) chỉ đăng ký `sample.entries.create-enabled`. Ứng dụng khách không được tạo định nghĩa hoặc thay mặc định qua API. Khóa trùng, mặc định sai kiểu hoặc hơn 100 khóa trong ứng dụng làm khởi động thất bại; danh mục được cố định khi ứng dụng khởi động và sắp xếp theo tên khóa.
+Thay giá trị mật khẩu minh họa bằng mật khẩu đã được cấp trong công cụ có cách lưu thông tin xác thực phù hợp. Kết quả thành công chứa `accessToken`, `refreshToken` và `expiresIn`; lấy `accessToken` cho các bước dưới. Không đưa token hoặc mật khẩu vào Git, ảnh chụp chia sẻ hoặc nhật ký. Xem [cơ chế đăng nhập chọn tenant](../reference/TENANT_CONCEPTS.md#đăng-nhập-và-tenant-của-yêu-cầu) nếu tài khoản tham gia nhiều tổ chức.
 
-| Thành phần | Giới hạn |
+### Chuẩn bị yêu cầu GraphQL
+
+[GraphQL](../reference/GLOSSARY.md) là cách API tiếp nhận truy vấn đọc hoặc thao tác thay đổi và trả dữ liệu JSON. Truy vấn đọc dùng từ khóa `query`, thao tác thay đổi dùng `mutation`; `variables` là các giá trị đầu vào được cung cấp cho thao tác. Tất cả ví dụ dưới gửi `POST` tới `/graphql`, chẳng hạn `http://127.0.0.1:18720/graphql` trên máy phát triển đã nêu. Dùng các trường HTTP:
+
+| Trường HTTP | Giá trị |
 |---|---|
-| Khóa | Không quá 128 ký tự ASCII, có ít nhất hai phần phân cách bằng dấu chấm. Mỗi phần bắt đầu bằng chữ thường, tiếp theo là chữ thường, số hoặc dấu gạch ngang. |
-| `BOOLEAN` | Chuỗi đúng `true` hoặc `false`; không chấp nhận `TRUE`, `1`, khoảng trắng hoặc dòng mới. |
-| `INTEGER` | Chuỗi số nguyên có dấu trong miền `long` của Java: −9223372036854775808 đến 9223372036854775807. Không có dấu `+`, số 0 đệm, `-0` hoặc phần thập phân. |
-| `STRING` | Văn bản Unicode hợp lệ, có thể rỗng hoặc chứa dòng mới. Không thực thi, nội suy hoặc tra cứu tệp từ nội dung. |
-| Mọi giá trị và mặc định | Tối đa 4096 byte UTF-8; từ chối NUL và cặp surrogate không hợp lệ. Giá trị được giữ nguyên văn; chương trình không tự cắt khoảng trắng hoặc chuyển kiểu. |
+| `Content-Type` | `application/json` |
+| `Authorization` | `Bearer <access-token>`; thay phần trong dấu nhọn bằng token vừa nhận. |
+| `Accept-Language` | `en` để đối chiếu thông báo nguồn; có thể dùng `vi-VN` để nhận bản dịch tiếng Việt. |
 
-Định nghĩa không đánh dấu hoặc che bí mật: người phát triển phải giữ mật khẩu, token và khóa trong cơ chế cấu hình vận hành. Quyền `settings:read` cho phép đọc cả giá trị và mặc định của các khóa đã đăng ký.
+Trong công cụ có trình soạn GraphQL, dán khối `graphql` vào ô truy vấn và khối biến vào ô variables. Nếu gửi JSON thông thường, dùng đối tượng có hai trường `query` và `variables` như ví dụ ở bước đọc dưới đây. Các truy vấn cấu hình không có `tenantId`: máy chủ lấy tenant từ token đã xác minh. Không thêm hoặc đổi `X-Tenant-Id` để chuyển tenant.
 
-## Quyền và nguồn tenant
+## Đọc giá trị đang có hiệu lực
 
-API lấy tenant từ danh tính đã được máy chủ xác minh theo [hướng dẫn IAM](PLATFORM_GUIDE.md#đăng-nhập-và-quản-lý-thành-viên). Input không có `tenantId`, vai trò hoặc chủ sở hữu. Quyền `settings:read` cho phép tra cứu; `settings:write` cho phép đặt và khôi phục mặc định. Các quyền được khai báo qua `PermissionProvider`; khởi tạo tenant mới cấp cả hai cho `owner`, chỉ cấp quyền đọc cho `viewer`. Thêm module không tự sửa vai trò của tenant đã tồn tại.
-
-Mã nội bộ dùng `TenantSettings` trong `TenantContext` đã được xác minh. Trong lambda ghi của `TenantTransactions`, câu lệnh sau kiểm tra cờ trước khi lưu dữ liệu:
-
-```java
-settings.requireEnabled("sample.entries.create-enabled");
-```
-
-Ở đây `settings` là bean `TenantSettings` được Spring cấp qua constructor, không phải bộ đọc `inuz.settings`. [SampleService.create](../../feature/sample/src/main/java/els/inuz/feature/sample/application/SampleService.java) kiểm tra `sample:write`, mở giao dịch tenant, kiểm tra cờ rồi mới lưu bản ghi và công bố sự kiện. Cờ không thay thế kiểm tra quyền. Tác vụ nền cũng phải xác minh nguồn tenant trước khi mở phạm vi; không lấy mã tenant tùy ý từ dữ liệu người dùng.
-
-## Tra cứu và thay đổi qua GraphQL
-
-Chuẩn bị DB, khóa và tài khoản owner theo [hướng dẫn khởi tạo](PROJECT_SETUP.md) và [lệnh khởi tạo danh tính](PLATFORM_GUIDE.md). Gửi các truy vấn sau đến `/graphql` với `Authorization: Bearer <access-token>` của tenant cần quản lý; dùng token đã được cấp, không đưa token vào Git hoặc log. Định nghĩa API nằm tại [schema settings](../../platform/settings/src/main/resources/graphql/settings/schema.graphqls).
-
-Đọc giá trị cùng phiên bản trước khi thay đổi:
+Dùng truy vấn sau trước khi thay đổi:
 
 ```graphql
-query {
-  tenantSetting(key: "sample.entries.create-enabled") {
+query ReadTenantSetting($key: String!) {
+  tenantSetting(key: $key) {
     key type value defaultValue version overridden
   }
 }
 ```
 
-Với tenant chưa từng ghi khóa này, kết quả có `type: BOOLEAN`, `value: "true"`, `defaultValue: "true"`, `version: 0`, `overridden: false`. `tenantSettings` trả danh sách các khóa đang được ứng dụng đăng ký, tối đa 100 phần tử; không trả hàng của khóa đã bị gỡ khỏi mã. Giá trị luôn là chuỗi; trường `type` xác định cách hiểu chuỗi đó.
+Biến của truy vấn:
 
-Khi đã xác nhận phiên bản là 0, tắt tạo bản ghi bằng:
+```json
+{"key": "sample.entries.create-enabled"}
+```
 
-```graphql
-mutation {
-  setTenantSetting(input: {
-    key: "sample.entries.create-enabled", value: "false", version: 0
-  }) {
-    setting { value version overridden }
-    userErrors { code message action }
+Nếu công cụ chỉ gửi JSON, đây là toàn bộ nội dung yêu cầu tương đương:
+
+```json
+{
+  "query": "query ReadTenantSetting($key: String!) { tenantSetting(key: $key) { key type value defaultValue version overridden } }",
+  "variables": {"key": "sample.entries.create-enabled"}
+}
+```
+
+Với tenant chưa từng ghi khóa, phản hồi là:
+
+```json
+{
+  "data": {
+    "tenantSetting": {
+      "key": "sample.entries.create-enabled",
+      "type": "BOOLEAN",
+      "value": "true",
+      "defaultValue": "true",
+      "version": 0,
+      "overridden": false
+    }
   }
 }
 ```
 
-Kết quả thành công có giá trị `"false"`, phiên bản 1 và `overridden: true`. Tạo bản ghi ở tenant này trả `INUZ-TENANTSETTINGS-E0003` và không lưu bản ghi hoặc sự kiện tạo. Cùng khóa ở tenant khác vẫn lấy giá trị của tenant đó.
-
-Để khôi phục mặc định khi phiên bản vừa đọc là 1:
+Nếu phiên bản khác 0, tenant đã từng ghi khóa. Dùng đúng số vừa nhận cho thao tác tiếp theo, không dùng số 0 trong ví dụ để ghi đè tình trạng hiện có. Khi cần xem toàn bộ khóa được ứng dụng đăng ký, dùng:
 
 ```graphql
-mutation {
-  resetTenantSetting(input: {
-    key: "sample.entries.create-enabled", version: 1
-  }) {
+query ListTenantSettings {
+  tenantSettings { key type value defaultValue version overridden }
+}
+```
+
+Danh sách tối đa 100 khóa, sắp theo tên. Ứng dụng mẫu hiện đăng ký một khóa đã nêu; các khóa minh họa cho module tương lai không vì xuất hiện trong tài liệu mà trở thành khóa được API chấp nhận.
+
+## Tắt việc tạo bản ghi mẫu
+
+Thao tác này thay đổi hành vi thật của tenant đang đăng nhập. Chỉ thử trong tenant được phép thay đổi. Giả sử bước đọc vừa trả phiên bản 0, gửi:
+
+```graphql
+mutation SetTenantSetting($input: SetTenantSettingInput!) {
+  setTenantSetting(input: $input) {
     setting { value defaultValue version overridden }
     userErrors { code message action }
   }
 }
 ```
 
-Kết quả có giá trị `"true"`, phiên bản 2 và `overridden: false`. Khôi phục mặc định không xóa hàng hoặc đưa phiên bản về 0: yêu cầu cũ mang phiên bản 0 vẫn bị từ chối sau khi đặt giá trị rồi khôi phục mặc định. Đặt lại cùng giá trị hoặc khôi phục một khóa chưa có hàng vẫn là một lần ghi, tăng phiên bản và có kiểm toán. Mặc định thuộc mã; khi triển khai mặc định mới, những hàng không có giá trị ghi đè sẽ dùng mặc định mới.
+Biến:
 
-Mỗi lần ghi phải gửi phiên bản vừa đọc. Nếu hai yêu cầu cùng dùng một phiên bản, chỉ một yêu cầu thành công; yêu cầu còn lại nhận `INUZ-TENANTSETTINGS-W0001`. Đọc lại trước khi quyết định thay đổi tiếp, không tự gửi lại thao tác chưa biết kết quả. `Accept-Language` chọn thông báo theo [quy tắc bản dịch](../design/LOCALIZATION.md), mã lỗi không đổi.
+```json
+{
+  "input": {
+    "key": "sample.entries.create-enabled",
+    "value": "false",
+    "version": 0
+  }
+}
+```
 
-## Lưu trữ, giao dịch và kiểm toán
+Nếu gửi JSON thông thường, dùng toàn bộ nội dung yêu cầu:
 
-[Migration V10000](../../platform/settings/src/main/resources/db/migration/platform/settings/V10000__tenant_settings.sql) tạo bảng `tenant_settings`, khóa duy nhất `(tenant_id, setting_key)`, tham chiếu tenant IAM và RLS bắt buộc. Tài khoản ứng dụng chỉ được cấp các quyền SELECT, INSERT và UPDATE; không có DELETE, TRUNCATE hoặc quyền tắt RLS. JDBC có điều kiện tenant rõ ràng và dùng cùng kết nối giao dịch đã được `TenantTransactions` thiết lập; RLS tiếp tục bảo vệ SQL không có điều kiện tenant.
+```json
+{
+  "query": "mutation SetTenantSetting($input: SetTenantSettingInput!) { setTenantSetting(input: $input) { setting { value defaultValue version overridden } userErrors { code message action } } }",
+  "variables": {
+    "input": {"key": "sample.entries.create-enabled", "value": "false", "version": 0}
+  }
+}
+```
 
-Mỗi hàng có ID UUIDv7 ổn định, giá trị ghi đè có thể null và bộ đếm phiên bản dương. Khi khóa chưa từng được ghi cho một tenant, API trả giá trị mặc định và phiên bản 0; không cần tạo sẵn hàng cho mọi tenant. Giá trị null đánh dấu việc khôi phục mặc định; chuỗi rỗng là một giá trị STRING riêng. Giá trị được đọc lại theo kiểu đăng ký; dữ liệu lưu không hợp lệ bị từ chối trước khi áp dụng.
+Kết quả thành công:
 
-Thay đổi giá trị và ghi kiểm toán cùng thành công; nếu một bước thất bại, giao dịch hủy cả hai thay đổi. Kiểm toán chỉ ghi tenant, người thực hiện, thao tác `settings.value.changed`/`settings.value.reset` và ID hàng, không ghi giá trị hoặc mặc định. Nhật ký kỹ thuật của module có chủ sở hữu `platform.settings`, dùng các nhãn backend hiện có theo [quy tắc ghi nhật ký](../operations/LOGGING.md); khi dùng tệp cấu hình cũ, bổ sung chủ sở hữu này vào `INUZ_LOG_PACKAGES` nếu cần phân loại theo gói.
+```json
+{
+  "data": {
+    "setTenantSetting": {
+      "setting": {
+        "value": "false",
+        "defaultValue": "true",
+        "version": 1,
+        "overridden": true
+      },
+      "userErrors": []
+    }
+  }
+}
+```
 
-Ứng dụng mẫu đưa vị trí migration mới vào thao tác offline, nạp tài nguyên thông báo và từ chối phục vụ khi bảng settings thiếu hoặc mất RLS. `db migrate` vẫn chỉ hỗ trợ cài mới hoặc bộ đã áp dụng đầy đủ, không tự nâng DB đã có dữ liệu khi có migration chờ. Giữ các tệp đã áp dụng và thực hiện quy trình nâng cấp/sao lưu riêng theo [quy tắc vận hành](../operations/OPERATIONS_AND_TESTING.md#sao-lưu-và-phục-hồi).
+Để kiểm tra tác động, với cùng token và tài khoản có `sample:write`, gửi thao tác tạo:
 
-## Lỗi và kiểm chứng
+```graphql
+mutation CreateSampleForSettings {
+  createSampleEntry(input: {title: "Settings walkthrough", body: "Example"}) {
+    entry { id }
+    userErrors { code }
+  }
+}
+```
 
-[Danh mục lỗi cấu hình theo tenant](../reference/diagnostics/TENANT_SETTINGS.md) phân biệt khóa chưa đăng ký, giá trị hoặc phiên bản không hợp lệ, cờ bị tắt và xung đột phiên bản. Các lỗi này khác lỗi đọc tệp của `tools.settings`. Lỗi quyền dùng IAM; lỗi DB hoặc hạ tầng ngoài dự kiến dùng cơ chế GraphQL hiện có, không trả SQL hoặc giá trị cấu hình trong phản hồi.
+Khi cờ đã tắt, phản hồi của thao tác trên là:
 
-Chạy bộ kiểm thử và sinh Javadoc theo [hướng dẫn phát triển](SOURCE_DOCUMENTATION.md). Bộ kiểm thử chạy ứng dụng trực tiếp qua [native_smoke.py](../../tools/testing/native_smoke.py) và thực hiện các phép kiểm tra tại [tenant_settings_assertions.py](../../tools/testing/tenant_settings_assertions.py) trên PostgreSQL biệt lập. Các phép kiểm tra gồm RLS, hai yêu cầu ghi cùng phiên bản, hủy thay đổi khi ghi kiểm toán thất bại, khôi phục mặc định và khởi động lại. Bộ kiểm thử thay đổi chính sách RLS hoặc bảng và tạo trigger gây lỗi có chủ đích; chỉ chạy trên DB thử nghiệm do bộ kiểm thử tạo.
+```json
+{
+  "data": {
+    "createSampleEntry": {
+      "entry": null,
+      "userErrors": [{"code": "INUZ-TENANTSETTINGS-E0003"}]
+    }
+  }
+}
+```
+
+Không có bản ghi mới hoặc sự kiện tạo được lưu bởi thao tác này. Nếu người gọi thiếu quyền tạo, lỗi quyền có thể xuất hiện trước khi chương trình đọc cờ; vì vậy không dùng tài khoản chỉ có quyền đọc để kiểm chứng tác động này.
+
+Giá trị đã ghi thành công được đọc từ DB ở lần sử dụng tiếp theo, không cần chạy lại `start`. Một thao tác đã đọc cờ trước khi cờ bị tắt vẫn có thể hoàn tất; cờ không hủy công việc đang thực hiện.
+
+## Khôi phục mặc định
+
+Đọc lại khóa để lấy phiên bản hiện hành. Nếu không có thay đổi khác sau bước trên, phiên bản là 1. Gửi:
+
+```graphql
+mutation ResetTenantSetting($input: ResetTenantSettingInput!) {
+  resetTenantSetting(input: $input) {
+    setting { value defaultValue version overridden }
+    userErrors { code message action }
+  }
+}
+```
+
+Biến:
+
+```json
+{
+  "input": {
+    "key": "sample.entries.create-enabled",
+    "version": 1
+  }
+}
+```
+
+Nếu gửi JSON thông thường, nội dung yêu cầu là:
+
+```json
+{
+  "query": "mutation ResetTenantSetting($input: ResetTenantSettingInput!) { resetTenantSetting(input: $input) { setting { value defaultValue version overridden } userErrors { code message action } } }",
+  "variables": {
+    "input": {"key": "sample.entries.create-enabled", "version": 1}
+  }
+}
+```
+
+Kết quả thành công:
+
+```json
+{
+  "data": {
+    "resetTenantSetting": {
+      "setting": {
+        "value": "true",
+        "defaultValue": "true",
+        "version": 2,
+        "overridden": false
+      },
+      "userErrors": []
+    }
+  }
+}
+```
+
+Đọc lại bằng truy vấn ở bước đầu để xác nhận. Lúc này thao tác tạo được tiếp nhận nếu người gọi có quyền và dữ liệu hợp lệ; thao tác kiểm tra tạo sẽ lưu một bản ghi thật nếu thành công.
+
+Khôi phục không xóa lịch sử phiên bản hoặc đưa số về 0. Nếu khôi phục một khóa chưa từng ghi, hoặc đặt lại cùng giá trị đang có, chương trình vẫn coi đó là một lần ghi thành công: phiên bản tăng và có ghi kiểm toán. Chi tiết lưu hàng khôi phục nằm tại [quy tắc lưu trữ](TENANT_SETTINGS_DEVELOPMENT.md#lưu-trữ-giao-dịch-và-kiểm-toán).
+
+## Khi hai quản trị viên sửa cùng một khóa
+
+Phiên bản giúp tránh việc người thứ hai vô tình ghi đè quyết định mới của người thứ nhất:
+
+| Thứ tự | Quản trị viên A | Quản trị viên B | Kết quả |
+|---|---|---|---|
+| 1 | Đọc phiên bản 2. | Cũng đọc phiên bản 2. | Hai người cùng biết trạng thái lúc đọc. |
+| 2 | Đặt một giá trị với phiên bản 2. | Chưa gửi thao tác. | A thành công, phiên bản lên 3. |
+| 3 | Không đổi thêm. | Gửi thay đổi dựa trên phiên bản 2. | B nhận `INUZ-TENANTSETTINGS-W0001`, không ghi đè giá trị của A. |
+
+B cần đọc lại giá trị và phiên bản, xem thay đổi của A rồi mới quyết định có ghi tiếp hay không. Không chỉ thay số thành 3 và gửi lại mà chưa xem giá trị mới. Dù mã có mức WARN, thao tác nhận mã này đã bị từ chối; `setting` trong phần kết quả là null.
+
+Khi mất kết nối hoặc hết thời gian chờ, cũng đọc lại trước khi thực hiện tiếp. Không nhận được phản hồi không chứng minh thao tác trước chưa ghi thành công.
+
+## Kiểm tra hai tenant có lựa chọn độc lập
+
+Trong môi trường nhiều tenant đã được người vận hành chuẩn bị, đăng nhập vào A và B bằng các tài khoản có tư cách thành viên, rồi giữ token của hai phiên tách biệt. Dùng cùng một truy vấn đọc, nhưng thay token trong `Authorization` bằng token của tenant cần kiểm tra.
+
+| Trạng thái giả định trước khi thử | Đọc bằng token A | Đọc bằng token B |
+|---|---|---|
+| Cả hai chưa từng ghi khóa | `"true"`, phiên bản 0. | `"true"`, phiên bản 0. |
+| A đặt `"false"` với phiên bản 0, B không sửa | `"false"`, phiên bản 1, có ghi đè. | `"true"`, phiên bản 0, theo mặc định. |
+| A khôi phục với phiên bản 1 | `"true"`, phiên bản 2, theo mặc định. | Vẫn `"true"`, phiên bản 0. |
+
+Đây là tình huống hai tenant khác với phần thao tác một tenant `local` ở trên. Chế độ `single` không cho dùng tenant thứ hai để làm phép thử này. Không đổi cấu hình hoặc tạo tài khoản trên môi trường dùng thật chỉ để tái hiện bảng minh họa.
+
+## Kiểu giá trị, lỗi và cách xử lý
+
+Chương trình chỉ nhận khóa đã được module đăng ký và giá trị đúng kiểu của khóa đó:
+
+| Kiểu | Giá trị chuỗi hợp lệ để minh họa | Giá trị không hợp lệ để minh họa |
+|---|---|---|
+| `BOOLEAN` | `"true"`, `"false"` | `"TRUE"`, `"1"`, `" false "` |
+| `INTEGER` | `"0"`, `"12"`, `"-3"` trong miền `long` của Java. | `"01"`, `"+3"`, `"-0"`, `"1.5"` |
+| `STRING` | Văn bản Unicode hợp lệ, kể cả chuỗi rỗng. | Ký tự điều khiển NUL (U+0000), Unicode không hợp lệ hoặc vượt giới hạn byte. |
+
+Các ví dụ INTEGER và STRING chỉ giải thích kiểu, không phải giá trị có thể gửi cho cờ BOOLEAN của tính năng mẫu. Mọi giá trị và mặc định tối đa 4096 byte UTF-8. Tập kiểu và giới hạn đầy đủ của khóa nằm tại [đăng ký định nghĩa](TENANT_SETTINGS_DEVELOPMENT.md#đăng-ký-khóa-và-ghép-module).
+
+Khi đọc phản hồi, kiểm tra cả mã HTTP, trường GraphQL `errors` và `userErrors` của thao tác thay đổi. HTTP 200 không tự chứng minh thao tác ghi thành công. Ví dụ, xung đột phiên bản có thể nằm trong `userErrors`; lỗi truy vấn khóa chưa đăng ký nằm trong `errors`. Trường `setting` chỉ có giá trị khi thao tác thay đổi thành công.
+
+| Dấu hiệu | Cách kiểm tra và thực hiện tiếp |
+|---|---|
+| HTTP 401 | Kiểm tra token, hạn sử dụng và cách gửi `Authorization`; đăng nhập lại theo chính sách của môi trường. |
+| `INUZ-IAM-E0004` | Người gọi thiếu quyền. Đối chiếu `settings:read`, `settings:write` hoặc quyền tính năng đang thử; bật cờ không sửa lỗi quyền. |
+| `INUZ-TENANTSETTINGS-E0001` | Khóa chưa được đăng ký. Đọc danh sách khóa; không tự tạo khóa mới qua API. |
+| `INUZ-TENANTSETTINGS-E0002` | Kiểm tra kiểu chuỗi, giới hạn và phiên bản vừa đọc. Với BOOLEAN, thử đúng chuỗi `"true"` hoặc `"false"`. |
+| `INUZ-TENANTSETTINGS-E0003` | Chức năng đang bị cờ tắt; chỉ người có quyền quản trị phù hợp mới quyết định bật lại. |
+| `INUZ-TENANTSETTINGS-W0001` | Đọc lại giá trị và phiên bản, đánh giá thay đổi rồi mới quyết định ghi tiếp. |
+| HTTP 503 | Ứng dụng chưa đủ điều kiện phục vụ; người vận hành kiểm tra DB, [RLS](../design/TENANCY_AND_DATA.md#lựa-chọn-của-inuz-shared-schema-với-hai-lớp-bảo-vệ) và khả năng ghi nhật ký. Không gửi lặp thao tác ghi khi chưa biết kết quả. |
+
+[Mã chẩn đoán đầy đủ](../reference/diagnostics/TENANT_SETTINGS.md) còn nêu lỗi đăng ký định nghĩa khi khởi động và cách xử lý dữ liệu lưu sai kiểu. Không sửa trực tiếp bảng hoặc tắt RLS để bỏ qua một lỗi API. Khi cần phát triển khóa mới, theo [hướng dẫn tích hợp module](TENANT_SETTINGS_DEVELOPMENT.md).
 
 [Điều hướng tài liệu](../INDEX.md)

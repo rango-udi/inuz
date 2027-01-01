@@ -5,7 +5,9 @@
 | Nhu cầu | Tài liệu |
 |---|---|
 | Sử dụng IAM, quyền và dữ liệu theo tenant | [Phần lõi platform](PLATFORM_GUIDE.md) |
-| Đăng ký và quản lý cấu hình ứng dụng theo tenant | [Cấu hình tenant](TENANT_SETTINGS_GUIDE.md) |
+| Hiểu tenant, thành viên, vai trò và quyền | [Khái niệm tenant](../reference/TENANT_CONCEPTS.md) |
+| Đọc, thay đổi và khôi phục cấu hình ứng dụng của tenant | [Hướng dẫn quản trị cấu hình tenant](TENANT_SETTINGS_GUIDE.md) |
+| Thêm khóa và dùng cấu hình trong mã nghiệp vụ | [Tích hợp cấu hình tenant](TENANT_SETTINGS_DEVELOPMENT.md) |
 | Khởi tạo, kiểm thử và chạy khung trực tiếp | [Khởi tạo và chạy khung dự án](PROJECT_SETUP.md) |
 | Xác định mục tiêu sửa đổi, giới hạn độ phức tạp và cách kiểm chứng | [Nguyên tắc phát triển và bảo trì mã nguồn](DEVELOPMENT_GUIDE.md) |
 | Đặt tên và tổ chức lớp Java | [Quy ước mã nguồn Java](CODE_CONVENTIONS.md) |

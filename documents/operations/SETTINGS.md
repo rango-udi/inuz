@@ -6,7 +6,7 @@
 
 Phạm vi đã triển khai và cách chạy khung hiện tại được ghi tại [hướng dẫn khởi tạo](../development/PROJECT_SETUP.md). Các phần chưa có mã trong hướng dẫn đó vẫn là yêu cầu của hợp đồng, chưa phải chức năng đã hoàn tất.
 
-Cấu hình ứng dụng không bí mật thuộc từng tenant được quản lý riêng qua [platform/settings](../development/TENANT_SETTINGS_GUIDE.md), chẳng hạn cờ cho phép tạo bản ghi mẫu. Các giá trị này không thay tệp vận hành, không cấp biến môi trường và không được dùng để lưu mật khẩu hoặc khóa kết nối.
+Cấu hình ứng dụng không bí mật thuộc từng [tenant](../reference/TENANT_CONCEPTS.md) được quản lý qua [hướng dẫn cấu hình tenant](../development/TENANT_SETTINGS_GUIDE.md), chẳng hạn cờ cho phép tạo bản ghi mẫu. Các giá trị này không thay tệp vận hành, không cấp biến môi trường và không được dùng để lưu mật khẩu hoặc khóa kết nối.
 
 ## Định dạng và phạm vi
 

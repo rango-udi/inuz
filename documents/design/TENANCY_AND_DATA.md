@@ -4,6 +4,8 @@
 
 Inuz cần tách dữ liệu của từng tổ chức sử dụng hệ thống (tenant). Tài liệu xác định cách phân tách dữ liệu, tổ chức bảng và mở rộng khả năng phục vụ khi lượng dữ liệu hoặc số yêu cầu tăng.
 
+Nếu chưa quen với khái niệm tenant, đọc [ví dụ và các khái niệm cơ bản](../reference/TENANT_CONCEPTS.md) trước phần thiết kế bên dưới. Cách sử dụng cấu hình chung của một tổ chức được giải thích tại [hướng dẫn cấu hình tenant](../development/TENANT_SETTINGS_GUIDE.md).
+
 ## Multi-tenancy
 
 ### Ba mô hình cô lập dữ liệu
