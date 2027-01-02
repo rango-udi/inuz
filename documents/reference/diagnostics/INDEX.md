@@ -19,6 +19,7 @@ Danh mục đăng ký các lỗi/cảnh báo có thể xác định từ hợp �
 | `platform.iam` / `IAM` | [platform.iam](PLATFORM.md#platformiam) |
 | `platform.graphql` / `GRAPHQL` | [platform.graphql](PLATFORM.md#platformgraphql) |
 | `platform.settings` / `TENANTSETTINGS` | [Cấu hình ứng dụng theo tenant](TENANT_SETTINGS.md) |
+| `platform.notification` / `NOTIFICATION` | [Hộp thư thông báo](NOTIFICATION.md) |
 | `feature.sample` / `SAMPLE` | [feature.sample](PLATFORM.md#featuresample) |
 
 Các giao diện HTTP và GraphQL đã triển khai được mô tả tại [hướng dẫn platform](../../development/PLATFORM_GUIDE.md). Danh mục còn bao gồm mã cho các thao tác dự kiến; việc mã đã được đăng ký không chứng minh thao tác đã có trong phần mềm.
@@ -27,7 +28,7 @@ Các giao diện HTTP và GraphQL đã triển khai được mô tả tại [hư
 
 Mã có dạng `INUZ-<OWNER>-<E|W><NNNN>`, ví dụ `INUZ-SETTINGS-E0003`. `E` là lỗi, mức log `ERROR`; `W` là cảnh báo, mức log `WARN`. Mã không thay đổi theo ngôn ngữ và không được tái sử dụng cho điều kiện khác. Chủ sở hữu là phạm vi của lỗi gốc, không phải mọi lớp đi qua khi truyền lỗi. Gói gọi lại giữ mã gốc và bổ sung bối cảnh an toàn, không đổi tất cả lỗi thành mã chung của CLI hoặc GraphQL.
 
-Mỗi chủ sở hữu có `E9999` cho lỗi chưa ánh xạ. Trường hợp này phải giữ nguyên nhân ở phía được phép truy cập và cung cấp traceId hoặc runId cho việc chẩn đoán; thông báo công khai không có chuỗi lời gọi hàm hoặc thông tin xác thực. Ghi nhận tần suất dùng mã dự phòng để bổ sung mã cụ thể khi xác định được nguyên nhân. Không bắt lỗi tổng quát rồi báo thành công hoặc bỏ qua lỗi.
+Các chủ sở hữu có thể đăng ký `E9999` cho lỗi chưa ánh xạ. Module settings và notification dùng mã hệ thống của GraphQL cho lỗi hạ tầng ngoài dự kiến, không khai báo thêm mã dự phòng chưa có thành phần xử lý. Trường hợp dùng mã dự phòng phải giữ nguyên nhân ở phía được phép truy cập và cung cấp traceId hoặc runId cho việc chẩn đoán; thông báo công khai không có chuỗi lời gọi hàm hoặc thông tin xác thực. Ghi nhận tần suất dùng mã dự phòng để bổ sung mã cụ thể khi xác định được nguyên nhân. Không bắt lỗi tổng quát rồi báo thành công hoặc bỏ qua lỗi.
 
 Nhãn nhật ký là danh mục độc lập theo [hợp đồng ghi nhật ký](../../operations/LOGGING.md#dòng-nhật-ký-và-nhãn-phẳng), độc lập với mã gói. Lỗi backend dùng `[ERR]`, nhưng mã có thể thuộc IAM hoặc TENANCY. Lỗi xác định thư viện phụ thuộc dùng `[GRADLE-DEPENDENCIES-ERR]`, không ghi lặp cùng sự kiện dưới `[GRADLE-ERR]`. Việc tên nhãn có tiền tố giống nhau không tạo quan hệ cha-con.
 

@@ -60,6 +60,7 @@ public final class LoggingBridge extends AppenderBase<ILoggingEvent> {
                         "platform.iam",
                         "platform.graphql",
                         "platform.settings",
+                        "platform.notification",
                         "feature.sample")) {
             if (event.getLoggerName().startsWith("els.inuz." + candidate + ".")) {
                 owner = candidate;

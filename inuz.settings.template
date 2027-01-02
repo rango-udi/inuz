@@ -215,7 +215,7 @@ INUZ_LOG_ROOT=.inuz/logs
 INUZ_LOG_ROUTING=single
 
 # Registered package IDs for package routing, comma-separated. IDs map to safe subdirectories; arbitrary logger names never create directories.
-INUZ_LOG_PACKAGES=platform.core,platform.tenancy,platform.iam,platform.graphql,platform.settings,feature.sample,tools.cli,tools.gradle,tools.dependencies,tools.docker,tools.settings,tools.logging
+INUZ_LOG_PACKAGES=platform.core,platform.tenancy,platform.iam,platform.graphql,platform.settings,platform.notification,feature.sample,tools.cli,tools.gradle,tools.dependencies,tools.docker,tools.settings,tools.logging
 
 # File encoding/layout: jsonl or text. Both are UTF-8 and contain exactly one flat [TAG] classification per event.
 INUZ_LOG_FORMAT=jsonl

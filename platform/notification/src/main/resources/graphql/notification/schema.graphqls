@@ -1,0 +1,11 @@
+extend type Query {
+    notifications(first: Int! = 20, after: String, unreadOnly: Boolean! = false): NotificationConnection!
+    notification(id: ID!): InAppNotification
+    unreadNotificationCount: Long!
+}
+extend type Mutation { markNotificationRead(input: MarkNotificationReadInput!): NotificationPayload! }
+input MarkNotificationReadInput { id: ID! }
+type InAppNotification { id: ID!, title: String!, body: String!, languageTag: String!, resourceId: ID!, createdAt: DateTime!, readAt: DateTime, read: Boolean! }
+type NotificationEdge { cursor: String!, node: InAppNotification! }
+type NotificationConnection { edges: [NotificationEdge!]!, pageInfo: PageInfo! }
+type NotificationPayload { notification: InAppNotification, userErrors: [UserError!]! }

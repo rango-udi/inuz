@@ -15,6 +15,7 @@ Chuẩn bị JDK, PostgreSQL, khóa và cấu hình theo [hướng dẫn khởi 
 | `platform/iam` | Mật khẩu, JWT, token làm mới, thành viên và quyền; cung cấp danh tính đã được máy chủ xác minh. | `CurrentUser`, `CurrentUserProvider`, `PermissionProvider`, `IdentityAdministration`. |
 | `platform/graphql` | Kiểu dùng chung, chuyển lỗi, ngôn ngữ và giới hạn thực thi GraphQL. | Các kiểu trong schema; không công bố entity JPA qua ranh giới module. |
 | `platform/settings` | Cấu hình ứng dụng không bí mật theo tenant, kiểm tra kiểu, phiên bản ghi và kiểm toán. | `SettingDefinitionProvider`, `SettingDefinition`, `SettingType`, `SettingValue`, `TenantSettings`; xem [hướng dẫn cấu hình tenant](TENANT_SETTINGS_GUIDE.md). |
+| `platform/notification` | Hộp thư theo tenant và người nhận; giao thông báo không lặp, phân trang và xác nhận đã đọc. | `InAppNotifications`, `Delivery`, `NotificationView`; xem [hướng dẫn hộp thư](NOTIFICATION_GUIDE.md). |
 | `feature/sample` | Dữ liệu mẫu thuộc tenant và người tạo; phân trang, kiểm tra phiên bản, xóa mềm và sự kiện sau khi tạo. | Sự kiện `SampleEntryCreated`; giao diện GraphQL của chức năng mẫu. |
 
 Các thư viện đăng ký cấu hình qua `AutoConfiguration.imports`. Mỗi module có dữ liệu đăng ký phạm vi entity của mình; ứng dụng không phải quét toàn bộ các gói `els.inuz`. Ứng dụng mẫu bổ sung entity lưu sự kiện của Modulith theo chế độ `UPDATE` và bộ phiên bản đã chọn. Thay phiên bản hoặc chế độ lưu sự kiện cần đối chiếu ánh xạ entity với migration tương ứng.
@@ -28,6 +29,8 @@ Các kiểu công khai được phân gói theo [trách nhiệm](CODE_CONVENTION
 | `platform/core` | `contract.error`, `contract.audit`, `contract.persistence`, `contract.money`, `contract.operation`. |
 | `platform/iam` | `contract.error`, `contract.identity`, `contract.permission`. |
 | `platform/tenancy` | `contract.error`, `contract.context`, `contract.transaction`, `contract.persistence`. |
+| `platform/settings` | `contract.error`, `contract.definition`, `contract.value`. |
+| `platform/notification` | `contract.error`, `contract.delivery`, `contract.inbox`. |
 
 Mỗi gói con công khai khai báo cùng tên giao diện Modulith `contract`; mã lỗi của IAM và tenancy vẫn thuộc module của mình. Khi dùng các lớp Java, import theo gói con, chẳng hạn `els.inuz.platform.core.contract.error.ErrorCode` hoặc `els.inuz.platform.iam.contract.identity.CurrentUser`.
 
@@ -53,7 +56,7 @@ Sau khi cấu hình kết nối và đóng gói JAR:
 
 Nếu lần cài đặt dừng sau khi đã áp dụng một phần, kiểm tra lịch sử và dữ liệu trước khi tiếp tục. Không xóa schema hoặc sửa dấu kiểm tra của migration để vượt điều kiện từ chối; xác định phương án phục hồi theo [quy tắc vận hành dữ liệu](../operations/OPERATIONS_AND_TESTING.md#sao-lưu-và-phục-hồi).
 
-Migration có số phiên bản riêng cho [kiểm toán](../../platform/core/src/main/resources/db/migration/platform/core/), [IAM](../../platform/iam/src/main/resources/db/migration/platform/iam/), [cấu hình tenant](../../platform/settings/src/main/resources/db/migration/platform/settings/), [dữ liệu mẫu](../../feature/sample/src/main/resources/db/migration/feature/sample/) và [lưu sự kiện](../../app/sample/src/main/resources/db/migration/app/sample/). Hibernate chỉ kiểm tra cấu trúc, không tạo hoặc sửa bảng. Để xác định ứng dụng có sẵn sàng phục vụ hay không, `DatabaseAccessPolicy` kiểm tra quyền của tài khoản ứng dụng, gồm quyền tạo trong schema, sửa hoặc xóa kiểm toán và xóa toàn bảng; đồng thời kiểm tra các bảng dữ liệu tenant đã bật RLS và bắt buộc áp dụng RLS. Những bảng quản lý danh tính được xác định riêng vì cần phục vụ xác thực trước khi chọn phạm vi dữ liệu nghiệp vụ. Khi điều kiện bảo vệ không đạt, ứng dụng từ chối công việc mới; kiểm tra cấu trúc không thay việc kiểm thử nội dung chính sách RLS.
+Migration có số phiên bản riêng cho [kiểm toán](../../platform/core/src/main/resources/db/migration/platform/core/), [IAM](../../platform/iam/src/main/resources/db/migration/platform/iam/), [cấu hình tenant](../../platform/settings/src/main/resources/db/migration/platform/settings/), [hộp thư](../../platform/notification/src/main/resources/db/migration/platform/notification/), [dữ liệu mẫu](../../feature/sample/src/main/resources/db/migration/feature/sample/) và [lưu sự kiện](../../app/sample/src/main/resources/db/migration/app/sample/). Hibernate chỉ kiểm tra cấu trúc, không tạo hoặc sửa bảng. Để xác định ứng dụng có sẵn sàng phục vụ hay không, `DatabaseAccessPolicy` kiểm tra quyền của tài khoản ứng dụng, gồm quyền tạo trong schema, sửa hoặc xóa kiểm toán và xóa toàn bảng; đồng thời kiểm tra các bảng dữ liệu tenant đã bật RLS và bắt buộc áp dụng RLS. Những bảng quản lý danh tính được xác định riêng vì cần phục vụ xác thực trước khi chọn phạm vi dữ liệu nghiệp vụ. Khi điều kiện bảo vệ không đạt, ứng dụng từ chối công việc mới; kiểm tra cấu trúc không thay việc kiểm thử nội dung chính sách RLS.
 
 Tạo một tệp mật khẩu cho chủ tenant, chỉ chủ sở hữu được đọc và ghi. Tệp không thuộc cấu hình được đưa vào Git. Khi ứng dụng đã dừng:
 
@@ -121,7 +124,9 @@ Giới hạn dung lượng được áp dụng trước khi phân tích JSON. Đ
 
 ## Sự kiện và kiểm toán
 
-Tạo dữ liệu mẫu công bố `SampleEntryCreated` trong giao dịch ghi dữ liệu. Modulith lưu trạng thái chuyển giao trong cùng giao dịch. Thành phần nhận của ứng dụng mở phạm vi tenant riêng, ghi kiểm toán và dùng `eventId` để tránh tạo thêm bản ghi khi nhận lại cùng sự kiện. Không dựa vào ngữ cảnh của yêu cầu HTTP đã kết thúc.
+Tạo dữ liệu mẫu công bố `SampleEntryCreated` trong giao dịch ghi dữ liệu. Modulith lưu trạng thái chuyển giao trong cùng giao dịch. Thành phần nhận của ứng dụng mở phạm vi tenant riêng, ghi kiểm toán tạo bản ghi và giao thông báo cho người tạo trong cùng một giao dịch. Nếu giao thông báo hoặc ghi kiểm toán lỗi, giao dịch nhận bị hủy nhưng bản ghi nguồn đã tạo vẫn tồn tại. `eventId` ngăn ghi kiểm toán và thông báo lặp; hộp thư giữ nội dung cùng lần đọc đầu khi gửi lại.
+
+Sự kiện chụp ngôn ngữ từ yêu cầu tạo; bộ nhận không dùng ngữ cảnh của yêu cầu HTTP đã kết thúc. Tên kiểu sự kiện và định danh bộ nhận giữ nguyên để đọc các bản công bố đã lưu; JSON cũ thiếu ngôn ngữ dùng tiếng Anh. Xem [ngôn ngữ và sự kiện được gửi lại](NOTIFICATION_GUIDE.md#ngôn-ngữ-và-sự-kiện-được-gửi-lại).
 
 Chế độ một ứng dụng cho phép gửi lại sự kiện chưa hoàn tất khi khởi động lại. Điều này không phải bảo đảm sự kiện chỉ được nhận một lần. Việc gửi lại trên nhiều máy cần điều phối riêng. Bảng lưu sự kiện dùng migration khớp với Modulith 2.2.0 và chế độ `UPDATE`.
 

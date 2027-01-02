@@ -88,7 +88,9 @@ class SampleController {
      */
     @MutationMapping
     Payload createSampleEntry(@Argument Input input, Locale locale) {
-        return result(() -> service.create(input.title(), input.body(), input.parentId()), locale);
+        return result(
+                () -> service.create(input.title(), input.body(), input.parentId(), locale),
+                locale);
     }
 
     /**

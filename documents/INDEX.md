@@ -6,6 +6,7 @@
 | Chọn công nghệ để xây nền tảng MVP | [Bộ công nghệ nền tảng](design/FOUNDATION_MVP.md) | Phạm vi khung và lõi, bộ phiên bản, thư viện phụ thuộc, toàn vẹn dữ liệu và điều kiện nghiệm thu. |
 | Lần đầu tìm hiểu tenant | [Khái niệm tenant](reference/TENANT_CONCEPTS.md) | Ví dụ hai tổ chức, tài khoản, thành viên, vai trò, quyền và cách chọn tenant khi đăng nhập. |
 | Đọc hoặc thay đổi cấu hình của tổ chức | [Hướng dẫn cấu hình tenant](development/TENANT_SETTINGS_GUIDE.md) | Mục đích, mặc định và ghi đè, thao tác GraphQL, phiên bản ghi, lỗi và kết quả cần kiểm tra. |
+| Sử dụng hộp thư thông báo | [Hướng dẫn thông báo trong ứng dụng](development/NOTIFICATION_GUIDE.md) | Tạo thông báo mẫu, đọc hộp thư, phân trang, xác nhận đã đọc, ngôn ngữ và xử lý sự kiện gửi lại. |
 | Thiết kế API, dữ liệu hoặc quyền truy cập | [Hợp đồng và dữ liệu](design/INDEX.md#api-dữ-liệu-và-quyền-truy-cập) | GraphQL, cô lập tenant, danh tính, phân quyền và bản dịch. |
 | Chuẩn bị hoặc vận hành dịch vụ | [Vận hành](operations/INDEX.md) | Hợp đồng CLI, cấu hình môi trường, cổng, sao lưu, phục hồi và xử lý sự cố. |
 | Cấu hình chế độ chạy và nhật ký | [Cấu hình](operations/SETTINGS.md), [chạy trực tiếp hoặc Docker](operations/RUNTIME_MODES.md), [nhật ký dạng tệp](operations/LOGGING.md) | Một tệp cấu hình, chính sách dung lượng, lịch tách tệp và điểm tích hợp dịch vụ. |

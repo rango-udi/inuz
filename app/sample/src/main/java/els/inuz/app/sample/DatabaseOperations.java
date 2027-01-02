@@ -57,6 +57,7 @@ final class DatabaseOperations {
                                     "classpath:db/migration/platform/core",
                                     "classpath:db/migration/platform/iam",
                                     "classpath:db/migration/platform/settings",
+                                    "classpath:db/migration/platform/notification",
                                     "classpath:db/migration/feature/sample",
                                     "classpath:db/migration/app/sample")
                             .placeholders(Map.of("appRole", role))
