@@ -6,6 +6,7 @@ Tra cứu các đợt theo định danh `no._version`: số thứ tự ở đầ
 
 | Định danh bản cập nhật | Bản cập nhật | Bản ghi liên quan |
 |---|---|---|
+| `28_0.5.0.0` | [Hộp thư thông báo trong ứng dụng](28_0.5.0.0_02012027_in-app-notifications.md) | — |
 | `27_0.4.2.0` | [Hướng dẫn tenant và sửa lỗi xác minh tiến trình](27_0.4.2.0_01012027_tenant-settings-learning-guide.md) | — |
 | `26_0.4.1.0` | [Rà soát ngôn ngữ trong PR #8–#13](26_0.4.1.0_01012027_recent-pr-writing-review.md) | — |
 | `25_0.4.0.0` | [Cấu hình ứng dụng theo tenant và cờ tạo bản ghi mẫu](25_0.4.0.0_31122026_tenant-settings.md) | — |
