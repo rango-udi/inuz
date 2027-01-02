@@ -23,9 +23,10 @@ class MigrationResourcesTest {
         var resources =
                 new PathMatchingResourcePatternResolver()
                         .getResources("classpath*:db/migration/**/*.sql");
-        assertTrue(resources.length >= 5, "Selected module migrations must be present");
+        assertTrue(resources.length >= 6, "Selected module migrations must be present");
         var versions = new HashMap<MigrationVersion, String>();
         boolean settingsFound = false;
+        boolean notificationFound = false;
         for (var resource : resources) {
             var match = VERSION.matcher(Objects.requireNonNull(resource.getFilename()));
             assertTrue(match.matches(), resource.toString());
@@ -34,7 +35,11 @@ class MigrationResourcesTest {
                     versions.putIfAbsent(version, resource.toString()),
                     "Duplicate migration version " + version);
             settingsFound |= resource.getURL().toString().contains("/platform/settings/");
+            notificationFound |= resource.getURL().toString().contains("/platform/notification/");
         }
         assertTrue(settingsFound, "The selected settings module must contribute its migration");
+        assertTrue(
+                notificationFound,
+                "The selected notification module must contribute its migration");
     }
 }

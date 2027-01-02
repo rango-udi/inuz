@@ -17,6 +17,7 @@ Cần Bash trên Linux và bộ JDK 21, bao gồm chương trình chạy Java v�
 | `platform/iam/` | Tài khoản, mật khẩu, JWT, thành viên và quyền. |
 | `platform/graphql/` | Kiểu dữ liệu, thông báo lỗi và giới hạn GraphQL. |
 | `platform/settings/` | Khóa, mặc định và giá trị cấu hình ứng dụng theo tenant; quản trị qua GraphQL. |
+| `platform/notification/` | Hộp thư theo tenant và người nhận, giao thông báo một lần theo sự kiện và xác nhận đã đọc; xem [hướng dẫn sử dụng](NOTIFICATION_GUIDE.md). |
 | `feature/sample/` | Chức năng mẫu có quyền sở hữu, phân trang, phiên bản, xóa mềm và sự kiện. |
 | `app/sample/` | Ghép module, đọc cấu hình từ `inuz.settings`, kiểm tra khả năng phục vụ và tiếp nhận sự kiện. |
 | `tools/runtime/`, `tools/launcher/` | CLI, đọc cấu hình, tiến trình chạy trực tiếp và bộ thu, ghi nhật ký dùng chung; khởi chạy CLI bằng JDK trước khi có JAR. |
@@ -108,6 +109,6 @@ python3 tools/testing/native_smoke.py
 python3 tools/testing/native_smoke.py --separate-management --single-tenant
 ```
 
-Tập lệnh tạo PostgreSQL biệt lập theo image và mã digest đã khóa, tài khoản hạn chế, khóa tạm và cấu hình riêng; Docker bị loại khỏi `PATH` của CLI. Kiểm tra gồm migration, IAM, quyền, ORM và RLS, giao dịch, sự kiện, giới hạn, nhật ký và vòng đời. Môi trường thử không dùng cấu hình hoặc dữ liệu thực của bản mã nguồn. Chỉ dọn trạng thái sau khi xác minh tiến trình đã dừng; `--keep-failed` giữ tệp thử nghiệm riêng khi cần chẩn đoán. Các khóa do `TestKeys.java` tạo chỉ dùng cho môi trường thử.
+Tập lệnh tạo PostgreSQL biệt lập theo image và mã digest đã khóa, tài khoản hạn chế, khóa tạm và cấu hình riêng; Docker bị loại khỏi `PATH` của CLI. Kiểm tra gồm migration, IAM, quyền, ORM và RLS, giao dịch, sự kiện, cấu hình tenant, hộp thư thông báo, giới hạn, nhật ký và vòng đời. Môi trường thử không dùng cấu hình hoặc dữ liệu thực của bản mã nguồn. Chỉ dọn trạng thái sau khi xác minh tiến trình đã dừng; `--keep-failed` giữ tệp thử nghiệm riêng khi cần chẩn đoán. Các khóa do `TestKeys.java` tạo chỉ dùng cho môi trường thử.
 
 [Điều hướng tài liệu](../INDEX.md)

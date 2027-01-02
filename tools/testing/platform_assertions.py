@@ -250,6 +250,7 @@ def exercise(port, password, single, docker, container, environment, database_pa
     assert "errors" in failed
     assert sql("select count(*) from inuz.sample_entry where title='rollback-event';").stdout.strip()=="0"
     assert sql("select count(*) from inuz.event_publication;").stdout.strip()=="2"
+    assert sql("select count(*) from inuz.in_app_notifications;").stdout.strip()=="2"
     assert sql("DROP TRIGGER fixture_commit_failure ON inuz.sample_entry; DROP FUNCTION inuz.fixture_commit_failure();").returncode==0
     # Replay the same trusted persisted events after restart; event IDs prevent a second audit row.
     assert sql("update inuz.event_publication set completion_date=null,status='PUBLISHED';").returncode==0
@@ -275,4 +276,6 @@ def exercise(port, password, single, docker, container, environment, database_pa
     checks += ["request_byte_limit", "content_type_guard"]
     from tenant_settings_assertions import exercise as exercise_settings
     checks += exercise_settings(gql, http, sql, login, single, restart)
+    from notification_assertions import exercise as exercise_notifications
+    checks += exercise_notifications(gql, http, sql, login, single, restart)
     return {"checks": checks, "count": len(checks)}

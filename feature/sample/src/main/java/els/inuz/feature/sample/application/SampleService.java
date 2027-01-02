@@ -208,6 +208,19 @@ public class SampleService {
      * @throws BusinessException if permission, parent scope or content checks fail
      */
     public Entry create(String title, String body, UUID parent) {
+        return create(title, body, parent, Locale.ENGLISH);
+    }
+
+    /**
+     * Creates with a captured delivery language for asynchronous event processing.
+     *
+     * @param title required validated title
+     * @param body literal entry content
+     * @param parent optional active same-owner parent
+     * @param locale source-request locale; unsupported/missing languages use English
+     * @return the committed entry view, subject to an enclosing transaction
+     */
+    public Entry create(String title, String body, UUID parent, Locale locale) {
         var user = current.required();
         user.require("sample:write");
         return transactions.write(
@@ -221,7 +234,11 @@ public class SampleService {
                     repository.flush();
                     events.publishEvent(
                             new SampleEntryCreated(
-                                    UUID.randomUUID(), user.tenantId(), user.id(), entry.getId()));
+                                    UUID.randomUUID(),
+                                    user.tenantId(),
+                                    user.id(),
+                                    entry.getId(),
+                                    locale == null ? "en" : locale.toLanguageTag()));
                     return view(entry);
                 });
     }
